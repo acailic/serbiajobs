@@ -1710,7 +1710,7 @@ def make_table(cells: dict) -> dict:
     }
 
 
-CELLS = {("TOTAL", 2024): 2897.5, ("TOTAL", 2025): 2869.5, ("OC1", 2025): 114.5, ("OC11", 2025): 9.7, ("OC12", 2024): (20.5, "bu"),
+CELLS = {("TOTAL", 2024): 2897.5, ("TOTAL", 2025): 2869.5, ("OC1", 2025): 114.5, ("OC11", 2025): 9.7, ("OC12", 2024): (20.5, "bu"), ("OC13", 2024): (48.0, "b"),
          ("OC12", 2025): 20.1, ("OC13", 2025): 48.6, ("OC14", 2025): 36.1, ("OC1-5", 2025): 958.6,
          ("OC0", 2025): 20.3, ("OC01", 2025): (3.4, "u"), ("OC02", 2025): (3.1, "u"), ("OC03", 2025): 13.8,
          ("OC6", 2025): 300.0, ("OC61", 2025): 295.5, ("OC62", 2025): 4.5, ("OC63", 2025): None, ("NRP", 2025): None}
@@ -1748,6 +1748,7 @@ class LfsTests(unittest.TestCase):
         self.assertEqual(cells["63"], {"employed": None, "reliability": "ok"})
         flagged = lfs.read_eurostat(make_table(CELLS))[2024]
         self.assertEqual(flagged["12"], {"employed": 20500, "reliability": "low"})  # a break in the series as well
+        self.assertEqual(flagged["13"], {"employed": 48000, "reliability": "low"})  # a break on its own as well
 
     def test_a_table_with_more_than_one_category_of_another_dimension_is_an_error(self):
         table = make_table(CELLS)
@@ -1856,7 +1857,7 @@ def read_eurostat(table: dict) -> dict[int, dict]:
                 flat = str(_flat({"isco08": i, "time": t}, order, size))
                 value = values.get(flat)
                 cells[code] = {"employed": None if value is None else round(value * 1000),
-                               "reliability": "low" if "u" in status.get(flat, "") else "ok"}  # "u", and "bu", a break in the series
+                               "reliability": "low" if status.get(flat) else "ok"}  # any flag the source gives is a caveat on the value
     return out
 
 
