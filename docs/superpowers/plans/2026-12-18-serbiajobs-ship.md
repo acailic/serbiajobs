@@ -95,7 +95,7 @@ keš. Za probu ocene modela: `uv run python -m pipeline score --limit 5`.
 ## Testovi
 
 ```
-uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -b
 node --test "tests/js/**/*.test.js"
 ```
 
@@ -546,7 +546,7 @@ Expected: `key: present`, then `3`, then `.env`. Stop if the key is missing: the
 
 ```bash
 uv run python -m pipeline all --data-only
-uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -b
 node --test "tests/js/**/*.test.js"
 ```
 
@@ -596,7 +596,7 @@ Expected: `built site/data.json (427 occupations), 427 pages and docs/build-repo
 - [ ] **Step 6: The tests, the browser and the pictures**
 
 ```bash
-uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -b
 node --test "tests/js/**/*.test.js"
 NODE_PATH=$HOME/.nvm/versions/node/v22.23.4/lib/node_modules node scripts/smoke.mjs
 NODE_PATH=$HOME/.nvm/versions/node/v22.23.4/lib/node_modules node scripts/shots.mjs

@@ -12,7 +12,7 @@
 
 - The design is `docs/superpowers/specs/2026-12-18-serbiajobs-design.md`. Read it first.
 - Python 3.11 or later. The only dependency is `openpyxl`; HTTP, JSON and the rest come from the standard library. `pdftotext` is a system dependency.
-- Tests use `unittest` and run with `uv run python -m unittest discover -s tests` from the repository root.
+- Tests use `unittest` and run with `uv run python -m unittest discover -s tests -b` from the repository root. The `-b` is unittest's own buffer: the stages print their progress on stdout and unittest reports on stderr, so a passing run prints nothing but the report, and a failing test shows the output of its stage.
 - Docstrings and comments are in English. Text that the site shows is authored in Serbian Latin; Cyrillic is generated with `pipeline.core.srtext`.
 - Nothing is copied from karpathy/jobs: it has no licence. The scoring rubric in Task 4 is written from scratch.
 - Requests to the RZS dissemination database (data.stat.gov.rs) go out at most one every 1.1 seconds, with the user agent `serbiajobs/0.1 (open data pipeline)`; that server answers 403 to curl's default agent. The two PDFs from publikacije.stat.gov.rs are ordinary downloads.
@@ -1092,7 +1092,7 @@ if __name__ == "__main__":
 
 - [ ] **Step 17: Run every test**
 
-Run: `uv run python -m unittest discover -s tests`
+Run: `uv run python -m unittest discover -s tests -b`
 Expected: `Ran 20 tests … OK`.
 
 - [ ] **Step 18: Commit**
@@ -1148,7 +1148,7 @@ if __name__ == "__main__":
 
 - [ ] **Step 2: Run the test and see it fail**
 
-Run: `uv run python -m unittest discover -s tests`
+Run: `uv run python -m unittest discover -s tests -b`
 Expected: one error, `ImportError: cannot import name 'pdf' from 'pipeline.core'`.
 
 - [ ] **Step 3: Write the helper**
@@ -1172,7 +1172,7 @@ def pdf_text(pdf: Path) -> list[str]:
 
 - [ ] **Step 4: Run every test**
 
-Run: `uv run python -m unittest discover -s tests`
+Run: `uv run python -m unittest discover -s tests -b`
 Expected: `Ran 21 tests … OK`.
 
 - [ ] **Step 5: Commit and report**
@@ -1646,7 +1646,7 @@ Expected: `Ran 4 tests … OK`.
 
 ```bash
 uv sync
-uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -b
 uv run python -m pipeline occupations
 python3 -c "import json; d = json.load(open('data/interim/occupations.json')); o = d['occupations'][0]; print(o['code'], o['name'], len(d['names']))"
 ```
@@ -2106,7 +2106,7 @@ git commit -m "Read mean wages by major group from the RZS bulletin"
 
 ```bash
 uv sync
-uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -b
 uv run python -m pipeline lfs
 uv run python -m pipeline wages
 ```
@@ -2443,7 +2443,7 @@ SERBIAJOBS_MODEL=glm-5.3-flash
 
 - [ ] **Step 4: Run the tests to see them pass, then commit**
 
-Run: `uv run python -m unittest discover -s tests`
+Run: `uv run python -m unittest discover -s tests -b`
 Expected: `Ran 31 tests … OK`.
 
 ```bash
@@ -3150,7 +3150,7 @@ def run(*, data_only: bool = False) -> bool:
 
 - [ ] **Step 9: Run every test, then commit**
 
-Run: `uv run python -m unittest discover -s tests`
+Run: `uv run python -m unittest discover -s tests -b`
 Expected: `Ran 36 tests … OK`.
 
 ```bash
