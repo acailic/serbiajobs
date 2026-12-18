@@ -1,8 +1,6 @@
 # serbiajobs — AI i zanimanja u Srbiji
 
-Interaktivna mapa tržišta rada Srbije, obojena po izloženosti zanimanja veštačkoj inteligenciji. Inspiracija je
-[karpathy/jobs](https://github.com/karpathy/jobs), mapa američkih zanimanja koju je napravio Andrej Karpathy. Iz nje
-ništa nije preuzeto, jer taj repozitorijum nema licencu.
+Interaktivna mapa tržišta rada Srbije, obojena po izloženosti zanimanja veštačkoj inteligenciji.
 
 ![Mapa: deset glavnih grupa zanimanja obojenih po izloženosti veštačkoj inteligenciji](docs/images/map.png)
 
@@ -98,11 +96,22 @@ licenci i izjava nalazi se u [NOTICE.md](NOTICE.md).
 
 ## English
 
-serbiajobs is an interactive map of Serbia's labour market coloured by each occupation's exposure to AI, the Serbian
-counterpart of [karpathy/jobs](https://github.com/karpathy/jobs) (nothing is taken from it, as that repository has no
-licence). Ten ISCO-08 major groups and 43 sub-major groups are sized by the number of employed (Labour Force Survey
-2025, from the Statistical Office of the Republic of Serbia and Eurostat), 427 occupations carry an ILO exposure
-score and a 0–10 score with a Serbian rationale from a language model, and each major group carries its mean annual
-wage (Structure of Earnings Survey 2022). The interface is in Serbian, Latin or Cyrillic. Build with
+serbiajobs is an interactive map of Serbia's labour market coloured by each occupation's exposure to AI. Ten ISCO-08
+major groups and 43 sub-major groups are sized by the number of employed (Labour Force Survey 2025, from the
+Statistical Office of the Republic of Serbia and Eurostat), 427 occupations carry an ILO exposure score and a 0–10
+score with a Serbian rationale from a language model, and each major group carries its mean annual wage (Structure
+of Earnings Survey 2022). The interface is in Serbian, Latin or Cyrillic. Build with
 `uv run python -m pipeline all --data-only`, `score`, `build` and `check`; serve with `serve`. The design and the
 plans are in `docs/superpowers/`, the method in `docs/METHOD.md`.
+
+## Inspiracija
+
+Inspiracija je [karpathy/jobs](https://github.com/karpathy/jobs), mapa američkih zanimanja koju je napravio Andrej
+Karpathy: 342 zanimanja iz priručnika američkog BLS-a (Occupational Outlook Handbook), svako sa ocenom izloženosti
+veštačkoj inteligenciji od 0 do 10 i obrazloženjem koji je napisao jezički model. Ova mapa je ista zamisao za Srbiju:
+površina pločice je broj zaposlenih, a uz ocenu modela svako zanimanje nosi i ocenu ILO-a. Iz karpathy/jobs ništa nije
+preuzeto, jer taj repozitorijum nema licencu.
+
+Inspiration: [karpathy/jobs](https://github.com/karpathy/jobs), Andrej Karpathy's map of American occupations — 342
+occupations from the BLS handbook, each with a 0–10 score of its exposure to AI and a rationale written by a language
+model. This map is the same idea for Serbia; nothing is taken from karpathy/jobs, as that repository has no licence.
