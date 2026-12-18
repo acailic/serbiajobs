@@ -1,0 +1,459 @@
+# Build report
+
+Built 2026-12-18T12:10:26+00:00, with the Labour Force Survey of 2025.
+
+## Counts
+
+- occupations: 427
+- sub-major groups: 43
+- groups: 10
+
+## Occupations without a Serbian name
+
+- 1113 Traditional Chiefs and Heads of Villages
+- 2240 Paramedical Practitioners
+
+## Occupations without a model score
+
+- 1111 Nosioci izvršnih i zakonodavnih funkcija
+- 1112 Visoki državni službenici (funkcioneri)
+- 1113 Traditional Chiefs and Heads of Villages
+- 1114 Visoki funkcioneri organizacija od posebnog interesa
+- 1120 Direktori poslovnih subjekata i izvršni direktori
+- 1211 Finansijski direktori (rukovodioci/direktori finansija)
+- 1212 Rukovodioci/direktori za ljudske resurse (kadrovske poslove)
+- 1213 Rukovodioci/direktori programske politike i planiranja
+- 1219 Rukovodioci/direktori poslovnih usluga i administracije, nerazvrstani na drugom mestu
+- 1221 Rukovodioci/direktori prodaje i marketinga
+- 1222 Rukovodioci/direktori reklamno-propagandnih aktivnosti i odnosa sa javnošću
+- 1223 Rukovodioci/direktori istraživačko-razvojnih aktivnosti
+- 1311 Rukovodioci/direktori proizvodnje u poljoprivredi i šumarstvu
+- 1312 Rukovodioci/direktori proizvodnje u ribarstvu (uzgoju i izlovu ribe)
+- 1321 Rukovodioci/direktori u prerađivačkoj industriji
+- 1322 Rukovodioci/direktori u oblasti rudarstva
+- 1323 Rukovodioci/direktori u oblasti građevinarstva
+- 1324 Rukovodioci/direktori nabavke i distribucije
+- 1330 Rukovodioci/direktori u oblasti informaciono-komunikacionih tehnologija
+- 1341 Rukovodioci/direktori stručnih službi u ustanovama za brigu o deci i mladima
+- 1342 Rukovodioci/direktori stručnih službi u zdravstvenim ustanovama
+- 1343 Rukovodioci/direktori stručnih službi u ustanovama za brigu o odraslim i starim licima
+- 1344 Rukovodioci/direktori stručnih službi u ustanovama socijalne zaštite
+- 1345 Rukovodioci/direktori stručnih službi u obrazovnim ustanovama
+- 1346 Rukovodioci/direktori stručnih službi u oblasti finansijskih i osiguravajućih ustanova
+- 1349 Rukovodioci/direktori stručnih službi u zdravstvu, socijalnoj zaštiti, obrazovanju, finansijama, osiguranju, naučnoistraživačkoj delatnosti i kulturi, nerazvrstani na drugom mestu
+- 1411 Rukovodioci/direktori hotela
+- 1412 Rukovodioci/direktori restorana
+- 1420 Rukovodioci/direktori veleprodaje i maloprodaje
+- 1431 Rukovodioci/direktori sportskih, rekreativnih i zabavnih centara
+- 2111 Fizičari i astronomi
+- 2112 Meteorolozi
+- 2113 Hemičari i fizikohemičari
+- 2114 Geolozi i geofizičari
+- 2120 Matematičari, aktuari (stručnjaci osiguranja) i statističari
+- 2131 Biolozi, botaničari, zoolozi i srodni stručnjaci
+- 2132 Stručnjaci i savetodavci u oblasti poljoprivrede, šumarstva i ribarstva
+- 2133 Ekolozi
+- 2141 Industrijski i procesni inženjeri
+- 2142 Građevinski inženjeri
+- 2143 Inženjeri za zaštitu životne sredine
+- 2144 Mašinski inženjeri
+- 2145 Hemijski inženjeri i tehnolozi
+- 2146 Inženjeri rudarstva, metalurgije i srodni stručnjaci
+- 2149 Stručnjaci tehničkih nauka (osim elektrotehničkih), nerazvrstani na drugom mestu
+- 2151 Inženjeri elektrotehnike i elektroenergetike
+- 2152 Inženjeri elektronike
+- 2153 Inženjeri telekomunikacija
+- 2161 Arhitekte
+- 2162 Inženjeri za pejzažnu arhitekturu
+- 2163 Industrijski dizajneri i kreatori
+- 2164 Urbanisti i saobraćajni projektanti
+- 2165 Kartografi i geodeti
+- 2166 Grafički i multimedijski dizajneri
+- 2211 Doktori opšte medicine
+- 2212 Doktori medicine - specijalisti
+- 2221 Stručnjaci zdravstvene nege - medicinske sestre
+- 2222 Strukovne ginekološko-akušerske sestre i strukovne babice
+- 2230 Doktori stručnjaci tradicionalne i alternativne medicine
+- 2240 Paramedical Practitioners
+- 2250 Doktori veterinarske medicine
+- 2261 Stomatolozi
+- 2262 Farmaceuti
+- 2263 Sanitarno-ekološki inženjeri-specijalisti
+- 2264 Fizioterapeuti
+- 2265 Dijetetičari i nutricionisti
+- 2266 Audiolozi i logopedi
+- 2267 Optometričari
+- 2269 Zdravstveni stručnjaci, nerazvrstani na drugom mestu
+- 2310 Nastavnici akademskih studija
+- 2320 Nastavnici strukovnih studija i srednjeg stručnog obrazovanja
+- 2330 Nastavnici srednjeg opšteg i umetničkog obrazovanja
+- 2341 Nastavnici u osnovnom obrazovanju
+- 2342 Vaspitači u predškolskom obrazovanju
+- 2351 Andragozi, pedagozi i stručnjaci za sistemska pitanja obrazovanja i vaspitanja
+- 2352 Nastavnici i vaspitači za decu sa posebnim potrebama
+- 2353 Nastavnici jezika van formalnog obrazovanja
+- 2354 Nastavnici muzike van formalnog obrazovanja
+- 2355 Nastavnici umetnosti van formalnog obrazovanja
+- 2356 Instruktori informacionih tehnologija
+- 2359 Stručnjaci za obrazovanje i vaspitanje, nerazvrstani na drugom mestu
+- 2411 Računovodstveni stručnjaci
+- 2412 Finansijski i investicioni savetnici
+- 2413 Finansijski analitičari
+- 2421 Analitičari organizacije i upravljanja
+- 2422 Stručnjaci strateškog planiranja
+- 2423 Stručnjaci za karijerno vođenje i savetovanje
+- 2424 Stručnjaci za obuku i profesionalni razvoj
+- 2431 Stručnjaci za propagandne aktivnosti i marketing
+- 2432 Stručnjaci za odnose sa javnošću
+- 2433 Stručnjaci za prodaju tehničke i medicinske opreme (osim IKT)
+- 2434 Stručnjaci za prodaju informaciono-komunikacione tehnologije (IKT)
+- 2511 Sistem-analitičari
+- 2512 Stručnjaci za razvoj softvera (projektanti softvera i analitičari)
+- 2513 Stručnjaci za razvoj internetskih aplikacija i multimedijalnih sadržaja
+- 2514 Programeri aplikacija
+- 2519 Projektanti softvera i aplikacija i analitičari, nerazvrstani na drugom mestu
+- 2521 Dizajneri i administratori baza podataka
+- 2522 Sistem-administratori
+- 2523 Stručnjaci za računarske mreže
+- 2529 Stručnjaci za baze podataka i mreže, nerazvrstani na drugom mestu
+- 2611 Advokati
+- 2612 Sudije
+- 2619 Pravnici, nerazvrstani na drugom mestu
+- 2621 Arhivisti i kustosi
+- 2622 Bibliotekari, dokumentalisti i srodni
+- 2631 Stručnjaci ekonomije
+- 2632 Sociolozi, arheolozi, antropolozi i srodni stručnjaci
+- 2633 Filozofi, istoričari i politikolozi
+- 2634 Psiholozi
+- 2635 Stručnjaci za socijalni rad i savetovanje
+- 2636 Verski stručnjaci, velikodostojnici i teolozi
+- 2641 Književnici i srodni
+- 2642 Novinari i urednici
+- 2643 Prevodioci, tumači i ostali lingvisti
+- 2651 Likovni umetnici (slikari i vajari)
+- 2652 Muzičari - instrumentalisti, pevači i kompozitori
+- 2653 Plesači i koreografi
+- 2654 Filmski i pozorišni režiseri, producenti i srodni
+- 2655 Glumci
+- 2656 Spikeri na radiju, televiziji i drugim medijima
+- 2659 Umetnici, nerazvrstani na drugom mestu
+- 3111 Stručni saradnici i tehničari u oblasti fizike i hemije
+- 3112 Stručni saradnici i tehničari u građevinarstvu
+- 3113 Stručni saradnici i tehničari u elektrotehnici
+- 3114 Stručni saradnici i tehničari u elektronici
+- 3115 Stručni saradnici i tehničari u mašinstvu
+- 3116 Stručni saradnici i tehničari hemijskih tehnologija
+- 3117 Stručni saradnici i tehničari u rudarstvu i metalurgiji
+- 3118 Tehnički crtači
+- 3119 Stručni saradnici i tehničari u fizici i tehničkim naukama, nerazvrstani na drugom mestu
+- 3121 Nadzornici rudnika
+- 3122 Nadzornici proizvodnje u prerađivačkoj industriji
+- 3123 Građevinski nadzornici
+- 3131 Operateri postrojenja za proizvodnju energije
+- 3132 Operateri peći za spaljivanje otpada i operateri prerade vode
+- 3133 Kontrolori hemijskih postrojenja i procesa
+- 3134 Operateri postrojenja za rafinisanje nafte i prirodnog gasa
+- 3135 Kontrolori metalurških procesa
+- 3141 Stručni saradnici i tehničari u biološkim naukama (osim medicinskih)
+- 3142 Stručni saradnici i tehničari u poljoprivredi
+- 3143 Stručni saradnici i tehničari u šumarstvu
+- 3151 Brodski inženjeri i tehničari
+- 3152 Brodski oficiri palube i navigatori
+- 3153 Piloti aviona i srodna zanimanja
+- 3154 Kontrolori letenja
+- 3155 Inženjeri i tehničari elektronike za bezbednost avio-saobraćaja
+- 3211 Inženjeri medicinske radiologije i radiološki tehničari
+- 3212 Strukovni inženjeri i tehničari medicinske laboratorije
+- 3213 Farmaceutski tehničari
+- 3214 Medicinski i zubni tehničari-protetičari
+- 3221 Medicinske sestre-tehničari
+- 3222 Babice
+- 3230 Tehničari tradicionalne i alternativne medicine
+- 3240 Veterinarski tehničari i pomoćnici
+- 3251 Stomatološke sestre-tehničari
+- 3252 Medicinski tehničari za zdravstvene informacije i kartoteku
+- 3253 Strukovne patronažne sestre i patronažne sestre-tehničari
+- 3254 Optičari
+- 3255 Fizioterapeutski tehničari
+- 3256 Medicinski pomoćnici
+- 3257 Inspektori zaštite životne sredine i sanitarni inspektori
+- 3258 Zdravstveni tehničari u vozilu hitne pomoći
+- 3259 Zdravstveni tehničari, nerazvrstani na drugom mestu
+- 3311 Finansijski dileri, dileri hartijima od vrednosti i brokeri
+- 3312 Stručni saradnici za kreditne poslove i zajmove
+- 3313 Stručni saradnici računovodstva i knjigovodstva
+- 3314 Stručni saradnici u statistici, matematici i aktuarstvu
+- 3315 Procenitelji vrednosti i procenitelji štete
+- 3321 Zastupnici osiguranja
+- 3322 Komercijalni i trgovinski zastupnici
+- 3323 Nabavljači
+- 3324 Trgovinski posrednici
+- 3331 Špediteri i saradnici na poslovima carinjenja
+- 3332 Organizatori konferencija i drugih događaja
+- 3333 Posrednici u zapošljavanju
+- 3334 Agenti za nekretnine
+- 3339 Agenti poslovnih usluga, nerazvrstani na drugom mestu
+- 3341 Šefovi administrativnih poslova
+- 3342 Sekretari za pravne poslove
+- 3343 Administrativni i poslovni sekretari
+- 3344 Sekretari za medicinske poslove
+- 3351 Carinski i pogranični inspektori
+- 3352 Poreski državni službenici
+- 3353 Državni službenici socijalnog osiguranja
+- 3354 Državni službenici za izdavanje dozvola i isprava
+- 3355 Policijski inspektori
+- 3359 Carinski, poreski i srodni državni službenici, nerazvrstani na drugom mestu
+- 3411 Stručni saradnici u oblasti prava i srodni
+- 3412 Stručni saradnici u oblasti socijalnog rada
+- 3413 Bogoslovi i pomoćnici verskih službenika
+- 3421 Sportisti
+- 3422 Sportski treneri, instruktori, sudije i službenici
+- 3423 Instruktori fitnesa i rekreacije i voditelji sportskih aktivnosti
+- 3431 Fotografi
+- 3432 Dizajneri enterijera i dekorateri
+- 3433 Galerijski, bibliotečki, arhivski i muzejski saradnici i saradnici drugih ustanova zaštite kulturnog nasleđa
+- 3434 Glavni kuvari, kulinari i kulinarski tehničari
+- 3511 Operateri informaciono-komunikacione tehnologije (IKT)
+- 3512 Stručni saradnici i tehničari informaciono-komunikacione tehnologije za korisničku podršku
+- 3513 Stručni saradnici i tehničari za kompjuterske mreže i sisteme
+- 3514 Veb-tehničari
+- 3521 Stručni saradnici i tehničari emitovanja i audio-vizuelne tehnike
+- 3522 Stručni saradnici i tehničari za telekomunikacionu tehniku
+- 4110 Službenici za opšte administrativne poslove
+- 4120 Administrativno-tehnički sekretari
+- 4131 Daktilografi i operateri za obradu teksta
+- 4132 Operateri unosa podataka
+- 4211 Bankarski i srodni šalterski službenici
+- 4212 Kladioničari, krupijei i srodni
+- 4213 Zalagaoničari
+- 4214 Naplaćivači dugova i srodni
+- 4221 Službenici turističkih agencija i srodni
+- 4222 Službenici u informativnim centrima
+- 4223 Telefonisti
+- 4224 Hotelski recepcioneri
+- 4225 Službenici za zahteve i reklamacije
+- 4226 Recepcioneri na prijavnicama
+- 4227 Anketari
+- 4229 Službenici na informisanju stranaka i srodni, nerazvrstani na drugom mestu
+- 4311 Računovodstveni i knjigovodstveni službenici
+- 4312 Statistički, finansijski i službenici osiguranja
+- 4313 Službenici za obračun zarada
+- 4321 Skladištari
+- 4322 Službenici za planiranje i evidentiranje u proizvodnji i srodni
+- 4323 Službenici koordiniranja i evidentiranja transporta
+- 4411 Bibliotečki službenici
+- 4412 Poštari – službenici na obavljanju poštanskih usluga
+- 4413 Šifranti, korektori i srodni
+- 4414 Pisari i srodni
+- 4415 Službenici za razvrstavanje, arhiviranje i kopiranje dokumenata
+- 4416 Službenici za kadrovske poslove
+- 4419 Administrativni službenici, nerazvrstani na drugom mestu
+- 5111 Zemaljski, avio i brodski stjuardi
+- 5112 Kondukteri i kontrolori voznih isprava
+- 5113 Turistički vodiči i pratioci na putovanjima
+- 5120 Kuvari
+- 5131 Konobari
+- 5132 Barmeni
+- 5141 Frizeri i srodni
+- 5142 Kozmetičari i srodni
+- 5151 Nadzornici održavanja čistoće u poslovnim prostorima
+- 5152 Kućepazitelji u domaćinstvima
+- 5153 Kućepazitelji u stambenim i poslovnim zgradama
+- 5161 Astrolozi, proroci i srodni
+- 5162 Lični pratioci i lični sobari
+- 5163 Pogrebnici i srodni
+- 5164 Zanimanja za negu i čuvanje kućnih ljubimaca
+- 5165 Instruktori vožnje drumskih motornih vozila
+- 5169 Zanimanja ličnih usluga, nerazvrstana na drugom mestu
+- 5211 Prodavci na tezgama i pijacama
+- 5212 Prodavci hrane na ulici i drugim javnim mestima
+- 5221 Trgovci – vlasnici trgovina
+- 5222 Poslovođe prodavnica
+- 5223 Prodavci u prodavnicama
+- 5230 Kasiri i biletari
+- 5241 Manekeni i modeli
+- 5242 Demonstratori proizvoda
+- 5243 Trgovački putnici
+- 5244 Prodavci kataloške prodaje
+- 5245 Točioci goriva
+- 5246 Prodavci brze hrane
+- 5311 Zanimanja za negu i čuvanje dece
+- 5312 Pedagoški asistenti
+- 5321 Zanimanja za ličnu zdravstvenu negu i pomoć u zdravstvenim i srodnim ustanovama
+- 5322 Zanimanja za ličnu zdravstvenu negu i pomoć u kući
+- 5329 Zanimanja za ličnu zdravstvenu negu i pomoć, nerazvrstana na drugom mestu
+- 5411 Vatrogasci
+- 5412 Policajci
+- 5413 Čuvari zatvora
+- 5414 Radnici fizičko-tehničkog obezbeđenja
+- 5419 Zanimanja obezbeđenja i zaštite, nerazvrstana na drugom mestu
+- 6111 Uzgajivači ratarskih kultura i povrća
+- 6112 Voćari, vinogradari i srodni
+- 6113 Baštovani, rasadničari i zanimanja hortikulture
+- 6114 Uzgajivači mešovitih biljnih kultura
+- 6121 Uzgajivači stoke i proizvođači mleka
+- 6122 Uzgajivači živine
+- 6123 Uzgajivači pčela i svilenih buba
+- 6129 Tržišno orijentisani uzgajivači životinja, nerazvrstani na drugom mestu
+- 6130 Tržišno orijentisani ratarsko-stočarski proizvođači
+- 6210 Šumari i srodni
+- 6221 Uzgajivači riba i vodenih kultura
+- 6222 Ribari na rekama i jezerima
+- 6223 Ribari na moru
+- 6224 Lovci i zamkari
+- 6310 Zemljoradnici za sopstvene potrebe
+- 6320 Uzgajivači stoke za sopstvene potrebe
+- 6330 Ratarsko-stočarski proizvođači za sopstvene potrebe
+- 6340 Ribari, lovci, zamkari i sakupljači šumskih plodova za sopstvene potrebe
+- 7111 Graditelji manjih i montažnih objekata
+- 7112 Zidari
+- 7113 Obrađivači kamena i kamenoresci
+- 7114 Armirači, betonirci i finišeri betona
+- 7115 Tesari i građevinski stolari
+- 7119 Izvođači osnovnih građevinskih radova, nerazvrstani na drugom mestu
+- 7121 Krovopokrivači
+- 7122 Podopolagači i keramičari
+- 7123 Gipsari i fasaderi
+- 7124 Izolateri
+- 7125 Stakloresci i zastakljivači
+- 7126 Vodoinstalateri i monteri cevovoda
+- 7127 Instalateri i mehaničari sistema za klimatizaciju
+- 7131 Moleri i srodni
+- 7132 Farbari i lakireri
+- 7133 Čistači fasada i dimovoda
+- 7211 Kalupari, jezgrari i livci
+- 7212 Zavarivači i rezači plamenom
+- 7213 Limari
+- 7214 Monteri metalnih konstrukcija
+- 7215 Monteri čelične užadi i kablova
+- 7221 Kovači i preseri metala
+- 7222 Alatničari i srodni
+- 7223 Podešavači i upravljači alatnim mašinama
+- 7224 Brusači, polireri i oštrači alata
+- 7231 Auto-mehaničari
+- 7232 Avio-mehaničari
+- 7233 Mehaničari poljoprivrednih i industrijskih mašina
+- 7234 Mehaničari za popravku bicikala i srodni
+- 7311 Precizni mehaničari
+- 7312 Izrađivači i štimeri muzičkih instrumenata
+- 7313 Juveliri i izrađivači nakita
+- 7314 Grnčari i srodni
+- 7315 Izrađivači i obrađivači stakla
+- 7316 Firmopisci, dekorateri i graveri
+- 7317 Obrađivači drveta i drugih prirodnih materijala ručnim alatom
+- 7318 Izrađivači i obrađivači tekstila, kože i srodnih materijala ručnim alatom
+- 7321 Zanimanja pripreme za štampu
+- 7322 Štampari
+- 7323 Dorađivači štampe i knjigovesci
+- 7411 Električari i elektroinstalateri u objektima
+- 7412 Elektromehaničari i podešavači
+- 7413 Instalateri i serviseri električnih instalacija i mreža
+- 7421 Mehaničari i serviseri elektronskih mašina, instrumenata i opreme
+- 7422 Instalateri i serviseri informaciono-komunikacionih uređaja
+- 7511 Mesari i srodni
+- 7512 Pekari, poslastičari i srodni
+- 7513 Proizvođači mlečnih proizvoda
+- 7514 Prerađivači voća i povrća i srodni
+- 7515 Degustatori i ocenjivači hrane i pića
+- 7516 Prerađivači duvana i proizvođači duvanskih proizvoda
+- 7521 Zanimanja primarne obrade drveta
+- 7522 Stolari i srodni
+- 7523 Rukovaoci i podešavači mašina za obradu drveta
+- 7531 Krojači, krznari i šeširdžije
+- 7532 Modelari, šabloneri i rezači odeće i srodni
+- 7533 Šivači, vezioci i srodni
+- 7534 Tapetari i srodni
+- 7535 Štavljači i obrađivači kože i krzna
+- 7536 Obućari, kožni galanteristi i srodni
+- 7541 Ronioci
+- 7542 Mineri
+- 7543 Ispitivači kvaliteta i ocenjivači proizvoda, osim hrane i pića
+- 7544 Zaprašivači i suzbijači štetočina i korova
+- 7549 Zanimanja srodna zanatskim, nerazvrstana na drugom mestu
+- 8111 Rudari i rukovaoci postrojenjima u rudnicima i kamenolomima
+- 8112 Rukovaoci postrojenjima za preradu nemetala
+- 8113 Rukovaoci opremom za dubinsko bušenje i srodni
+- 8114 Rukovaoci mašinama u proizvodnji cementa, kamena i drugih nemetala
+- 8121 Rukovaoci metalurškim pećima i srodni
+- 8122 Rukovaoci mašinama i uređajima za doradu metala
+- 8131 Rukovaoci mašinama i uređajima za proizvodnju hemijskih proizvoda
+- 8132 Rukovaoci mašinama i uređajima za proizvodnju foto-materijala i izradu fotografija
+- 8141 Rukovaoci mašinama za proizvodnju i preradu gume
+- 8142 Rukovaoci mašinama za proizvodnju i preradu plastike
+- 8143 Rukovaoci mašinama za proizvodnju predmeta od papira
+- 8151 Rukovaoci mašinama za pripremu vlakana, predenje i namotavanje
+- 8152 Rukovaoci mašinama za tkanje i pletenje
+- 8153 Rukovaoci mašinama za šivenje u industriji
+- 8154 Rukovaoci mašinama za doradu prediva i tekstila
+- 8155 Rukovaoci mašinama za pripremu i obradu kože i krzna
+- 8156 Rukovaoci mašinama za proizvodnju obuće i kožne galanterije
+- 8157 Rukovaoci mašinama za uslužno pranje i peglanje veša
+- 8159 Rukovaoci mašinama za proizvodnju tekstila, obradu kože i krzna i srodna zanimanja, nerazvrstana na drugom mestu
+- 8160 Rukovaoci mašinama za proizvodnju prehrambenih i srodnih proizvoda
+- 8171 Rukovaoci mašinama i uređajima u procesu proizvodnje papirne mase i papira
+- 8172 Rukovaoci mašinama i uređajima u procesu obrade i prerade drveta
+- 8181 Rukovaoci mašinama i uređajima u procesu proizvodnje stakla i keramike
+- 8182 Rukovaoci parnim mašinama i kotlovima
+- 8183 Rukovaoci mašinama za pakovanje, flaširanje i etiketiranje
+- 8211 Monteri mehaničkih mašina
+- 8212 Monteri električne i elektronske opreme
+- 8219 Monteri proizvoda, nerazvrstani na drugom mestu
+- 8311 Mašinovođe
+- 8312 Železnički kočničari, signalisti i skretničari
+- 8321 Vozači motocikala
+- 8322 Vozači automobila, taksija i dostavnih vozila
+- 8331 Vozači autobusa, trolejbusa i tramvaja
+- 8332 Vozači teških teretnih vozila i kamiona
+- 8341 Rukovaoci poljoprivrednom i šumskom mehanizacijom
+- 8342 Rukovaoci mehanizacijom za zemljane radove i srodni
+- 8343 Rukovaoci dizalicama, kranovima i srodni
+- 8344 Rukovaoci pretovarnom mehanizacijom
+- 8350 Brodska posada i srodni
+- 9111 Kućne pomoćnice i čistači u domaćinstvima
+- 9112 Čistači i pomoćno osoblje u hotelima, preduzećima i drugim zatvorenim prostorima
+- 9121 Perači i pegleri rublja, ručno
+- 9122 Čistači i perači vozila
+- 9123 Perači prozora
+- 9129 Ostali čistači i pomoćno osoblje
+- 9211 Jednostavna zanimanja u ratarstvu
+- 9212 Jednostavna zanimanja u stočarstvu
+- 9213 Jednostavna zanimanja u ratarsko-stočarskoj proizvodnji
+- 9214 Jednostavna zanimanja u vrtlarstvu i hortikulturi
+- 9215 Jednostavna zanimanja u šumarstvu
+- 9216 Jednostavna zanimanja u ribarstvu
+- 9311 Jednostavna zanimanja u rudnicima i kamenolomima
+- 9312 Jednostavna zanimanja na gradilištima niskogradnje
+- 9313 Jednostavna zanimanja na gradilištima visokogradnje
+- 9321 Pakeri, ručno
+- 9329 Ostala jednostavna zanimanja u prerađivačkoj industriji
+- 9331 Rukovaoci vozilima na mehanički pogon
+- 9332 Upravljači zaprežnim vozilima
+- 9333 Manipulanti teretom
+- 9334 Manipulanti robom u trgovini
+- 9411 Pripremači brze hrane
+- 9412 Kuhinjski pomoćnici
+- 9510 Jednostavna uslužna zanimanja koja se obavljaju na ulici
+- 9520 Ulični prodavci neprehrambenih proizvoda
+- 9611 Zanimanja na sakupljanju i odvoženju otpada
+- 9612 Sakupljači sekundarnih sirovina
+- 9613 Čistači ulica i srodni
+- 9621 Kuriri, dostavljači i bagažisti
+- 9622 Jednostavna zanimanja za sporedne poslove
+- 9623 Čitači brojila i opsluživači automata
+- 9624 Vodonoše i sakupljači ogrevnog drveta
+- 9629 Jednostavna zanimanja, nerazvrstana na drugom mestu
+
+## Not published or less reliable
+
+- sub-major group 63 Poljoprivredna i ribarska zanimanja za sopstvene potrebe: not published
+- sub-major group 95 Jednostavna trgovačka i uslužna zanimanja koja se obavljaju na ulici: not published
+- sub-major group 01 Oficiri vojske: less reliable
+- sub-major group 02 Podoficiri vojske: less reliable
+- wage of group 6 Poljoprivrednici, šumari, ribari i srodni: low
+- wage of group 0 Vojna zanimanja: none
+
+## The 30 highest scores of the model
+
+
+## The 30 lowest scores of the model
+
