@@ -253,3 +253,4 @@ Written while the three plans were prepared and everything in them was run on th
 6. **The script button changes the address too**, so that it works also when the address carries `?script=cyr` or `?script=lat`.
 7. **`scripts/smoke.mjs`** runs the 24 checks of section 7 in headless Chromium, at 1,366 and at 360 pixels, and `scripts/shots.mjs` takes the six pictures of `docs/images/`. Both need Playwright, which is installed on the machine and is not a dependency of the project. They are run by hand, not in continuous integration.
 8. **`tests/js/script.test.js`** compares the page's transliteration with every Serbian name in `site/data.json` when that file exists.
+9. **`package.json` at the root** says only that the JavaScript files are ES modules — no scripts, no dependencies — because Node 22 otherwise prints a warning for every file it has to guess about. There is still no build step.

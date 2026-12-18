@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - The design is `docs/superpowers/specs/2026-12-18-serbiajobs-design.md`. Read section 7 first.
-- No build step, no bundler and no `package.json`. At runtime the site asks nothing from any other server: no CDN and no web fonts.
+- No build step and no bundler. The one `package.json`, at the root of the repository, says only that the JavaScript files are ES modules, so that neither Node nor a reader has to guess: it has no scripts and no dependencies. At runtime the site asks nothing from any other server: no CDN and no web fonts.
 - Comments and identifiers are in English. Text that the page shows is authored in Serbian Latin.
 - Cyrillic is never typed by hand. `site/js/script.js` carries the tables and the rules of `pipeline/core/srtext.py`, and `tests/js/script.test.js` runs the same cases against it, plus every Serbian name of `site/data.json` when that file exists. The file below is complete: the tables were generated from the Python module.
 - The honesty rule of section 4: every number carries one label, **RZS**, **ILO** or **model**; a value that was not published says `nije objavljeno`, a value the source flagged says `manje pouzdano`. Nothing on the page is estimated. The only arithmetic is the unweighted mean of the scores of a tile and rounding for display.
@@ -45,6 +45,7 @@ Written by the pipeline's `build` stage and committed. The site reads it and cha
 
 **Files:**
 - Download: `site/vendor/d3.v7.min.js`, `site/vendor/d3.LICENSE`
+- Create: `package.json`
 - Create: `site/js/script.js`, `site/js/strings.js`, `site/js/format.js`, `site/js/address.js`, `site/js/search.js`, `site/js/treemap.js`, `site/js/panel.js`, `site/js/about.js`
 - Create: `tests/js/sample.js`, `tests/js/script.test.js`, `tests/js/format.test.js`, `tests/js/address.test.js`, `tests/js/search.test.js`, `tests/js/treemap.test.js`, `tests/js/panel.test.js`, `tests/js/about.test.js`
 
@@ -58,7 +59,7 @@ Written by the pipeline's `build` stage and committed. The site reads it and cha
 - `panel.js`: `escapeHtml(text)`, `NEUTRAL`, `textOf(bilingual)`, `prepare(data, layer)` → a view with `value`, `fill`, `number`, `group`, `submajor`, `occupation`, `submajorsOf`, `occupationsOf`, `jobFill`; `card(view, occupation)`, `panel(view, selection)`, `legendHtml(view)`, `tooltipText(view, member)`.
 - `about.js`: `rzsSource()`, `methodHtml(data)`, `footerHtml(data)`.
 
-- [ ] **Step 1: Download d3 with its licence**
+- [ ] **Step 1: Download d3 with its licence, and declare the module type**
 
 ```bash
 mkdir -p site/vendor
@@ -66,6 +67,18 @@ curl -sSfL -o site/vendor/d3.v7.min.js https://cdn.jsdelivr.net/npm/d3@7.9.0/dis
 curl -sSfL -o site/vendor/d3.LICENSE https://cdn.jsdelivr.net/npm/d3@7.9.0/LICENSE
 sha256sum site/vendor/d3.v7.min.js site/vendor/d3.LICENSE
 ```
+
+Then create `package.json` at the root of the repository:
+
+```json
+{
+  "name": "serbiajobs",
+  "private": true,
+  "type": "module"
+}
+```
+
+Without it, Node 22 prints `MODULE_TYPELESS_PACKAGE_JSON` for every file it has to guess about.
 
 Expected: `f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539` for `d3.v7.min.js` (279,706 bytes) and `3e6849627f74ff73c257a3ae1efb574015d94fc1035c05ec3c15805165efcbc4` for `d3.LICENSE` (731 bytes). Stop and report if either differs: the site must not ship a file nobody has looked at.
 
@@ -380,13 +393,18 @@ Create `tests/js/treemap.test.js`:
 
 ```javascript
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { colorFor, layout, mean, occupationValue, scaleMax, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
 
-// d3 is vendored as a script for the browser; in Node it is loaded as a CommonJS module.
-const require = createRequire(import.meta.url);
-const d3 = require("../../site/vendor/d3.v7.min.js");
+// d3 is vendored as a script for the browser. In Node it runs the way a browser runs a classic script: a require()
+// would read it as an ES module, because this package declares that type.
+const d3 = (() => {
+  const module = { exports: {} };
+  const source = readFileSync(new URL("../../site/vendor/d3.v7.min.js", import.meta.url), "utf8");
+  new Function("module", "exports", source)(module, module.exports);
+  return module.exports;
+})();
 
 const occupation = (score, model) => ({ ilo: { score }, llm: model === null ? null : { score: model } });
 
@@ -1280,7 +1298,7 @@ Expected: `# tests 42`, `# pass 41`, `# skipped 1` while `site/data.json` does n
 - [ ] **Step 6: Commit**
 
 ```bash
-git add site/vendor site/js tests/js
+git add package.json site/vendor site/js tests/js
 git commit -m "Add the modules of the site and their tests"
 ```
 
