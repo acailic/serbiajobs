@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { colorFor, layout, mean, occupationValue, scaleMax, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
+
+// d3 is vendored as a script for the browser; in Node it is loaded as a CommonJS module.
+const require = createRequire(import.meta.url);
+const d3 = require("../../site/vendor/d3.v7.min.js");
+
+const occupation = (score, model) => ({ ilo: { score }, llm: model === null ? null : { score: model } });
+
+test("The mean leaves out what has no value, and is null when nothing has one", () => {
+  assert.equal(mean([2, 4]), 3);
+  assert.equal(mean([2, null, 4, undefined]), 3);
+  assert.equal(mean([null]), null);
+  assert.equal(mean([]), null);
+});
+
+test("A tile's value is the unweighted mean of the scores of its occupations", () => {
+  // 90, 40 and 60 in one sub-major group, 30 in a smaller one: 55, whatever the sizes of the groups.
+  const inside = [occupation(0.9, 9), occupation(0.4, null), occupation(0.6, 5), occupation(0.3, 2)];
+  assert.equal(tileValue(inside, "ilo"), 55);
+  assert.equal(tileValue(inside, "model"), mean([9, 5, 2]));
+  assert.equal(tileValue([occupation(0.5, null)], "model"), null);
+  assert.equal(tileValue(inside, "wage"), null);  // wages belong to a major group
+  assert.equal(occupationValue(occupation(0.4266, 7), "ilo"), 43);
+});
+
+test("Colour: light is low, dark is high, the top of the scale is the last step", () => {
+  assert.equal(colorFor("ilo", 0, 100), "#ffffb2");
+  assert.equal(colorFor("ilo", 39, 100), "#fecc5c");
+  assert.equal(colorFor("ilo", 54, 100), "#fd8d3c");
+  assert.equal(colorFor("ilo", 100, 100), "#bd0026");
+  assert.equal(colorFor("model", 10, 10), "#bd0026");
+  assert.equal(colorFor("wage", 0, 2000000), "#edf8e9");
+  assert.equal(colorFor("wage", 2000000, 2000000), "#006d2c");
+  assert.equal(colorFor("ilo", null, 100), "#d9d9d9");
+  assert.equal(colorFor("model", undefined, 10), "#d9d9d9");
+});
+
+test("The top of the wage scale is the highest mean wage, rounded up to a hundred thousand", () => {
+  const groups = [{ wage_annual_mean: 2009371 }, { wage_annual_mean: 879025 }, { wage_annual_mean: null }];
+  assert.equal(wageMax(groups), 2100000);
+  assert.equal(scaleMax("wage", groups), 2100000);
+  assert.equal(scaleMax("ilo", groups), 100);
+  assert.equal(scaleMax("model", groups), 10);
+});
+
+test("The number of a tile, and the words under it", () => {
+  assert.deepEqual([valueText("ilo", 54.4), valueCaption("ilo", 54.4)], ["54", "od 100"]);
+  assert.deepEqual([valueText("model", 6.5), valueCaption("model", 6.5)], ["7", "od 10"]);
+  assert.deepEqual([valueText("wage", 2009371), valueCaption("wage", 2009371)], ["2.009.371", "dinara godišnje"]);
+  assert.deepEqual([valueText("wage", null), valueCaption("wage", null)], ["nije objavljeno", ""]);
+  assert.deepEqual([valueText("ilo", null), valueCaption("ilo", null)], ["bez ocene ILO-a", ""]);
+  assert.deepEqual([valueText("model", null), valueCaption("model", null)], ["model nije dao ocenu", ""]);
+});
+
+test("Layout: tiles fill the width by their value and a tile without a value is a strip on the right", () => {
+  const members = [{ code: "11", value: 60 }, { code: "12", value: 30 }, { code: "13", value: 10 }, { code: "63", value: null }];
+  const tiles = layout(d3, members, 400, 200);
+  assert.deepEqual(tiles.map((tile) => tile.code), ["11", "12", "13", "63"]);
+  const strip = tiles.find((tile) => tile.code === "63");
+  assert.ok(strip.strip);
+  assert.equal(strip.width, 14);
+  assert.equal(strip.x, 400 - 14);
+  assert.equal(strip.height, 200);
+  const plain = tiles.filter((tile) => !tile.strip);
+  for (const tile of plain) {
+    assert.ok(tile.x >= 0 && tile.y >= 0 && tile.x + tile.width <= 400 - 16 + 1e-6 && tile.y + tile.height <= 200 + 1e-6);
+    assert.ok(!tile.strip);
+  }
+  for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {  // no two tiles overlap
+    const [first, second] = [plain[a], plain[b]];
+    const apart = first.x + first.width <= second.x + 1e-6 || second.x + second.width <= first.x + 1e-6 ||
+      first.y + first.height <= second.y + 1e-6 || second.y + second.height <= first.y + 1e-6;
+    assert.ok(apart, `${first.code} overlaps ${second.code}`);
+  }
+  const total = plain.reduce((sum, tile) => sum + tile.width * tile.height, 0);
+  assert.ok(total > (400 - 16) * 200 * 0.9 && total <= (400 - 16) * 200, String(total));
+  // The biggest tile has the biggest area.
+  const area = (code) => { const tile = tiles.find((t) => t.code === code); return tile.width * tile.height; };
+  assert.ok(area("11") > area("12") && area("12") > area("13"));
+});
+
+test("Layout: nothing without a value means no strip; nothing with a value means strips only", () => {
+  const tiles = layout(d3, [{ code: "95", value: null }, { code: "25", value: 100 }], 300, 150);
+  assert.equal(tiles.filter((tile) => tile.strip).length, 1);
+  assert.equal(tiles.find((tile) => tile.code === "25").width, 300 - 16);
+  const only = layout(d3, [{ code: "95", value: null }], 300, 150);
+  assert.deepEqual(only.map((tile) => tile.code), ["95"]);
+});
