@@ -1710,7 +1710,7 @@ def make_table(cells: dict) -> dict:
     }
 
 
-CELLS = {("TOTAL", 2024): 2897.5, ("TOTAL", 2025): 2869.5, ("OC1", 2025): 114.5, ("OC11", 2025): 9.7,
+CELLS = {("TOTAL", 2024): 2897.5, ("TOTAL", 2025): 2869.5, ("OC1", 2025): 114.5, ("OC11", 2025): 9.7, ("OC12", 2024): (20.5, "bu"),
          ("OC12", 2025): 20.1, ("OC13", 2025): 48.6, ("OC14", 2025): 36.1, ("OC1-5", 2025): 958.6,
          ("OC0", 2025): 20.3, ("OC01", 2025): (3.4, "u"), ("OC02", 2025): (3.1, "u"), ("OC03", 2025): 13.8,
          ("OC6", 2025): 300.0, ("OC61", 2025): 295.5, ("OC62", 2025): 4.5, ("OC63", 2025): None, ("NRP", 2025): None}
@@ -1746,6 +1746,16 @@ class LfsTests(unittest.TestCase):
         cells = lfs.read_eurostat(make_table(CELLS))[2025]
         self.assertEqual(cells["01"], {"employed": 3400, "reliability": "low"})
         self.assertEqual(cells["63"], {"employed": None, "reliability": "ok"})
+        flagged = lfs.read_eurostat(make_table(CELLS))[2024]
+        self.assertEqual(flagged["12"], {"employed": 20500, "reliability": "low"})  # a break in the series as well
+
+    def test_a_table_with_more_than_one_category_of_another_dimension_is_an_error(self):
+        table = make_table(CELLS)
+        table["id"].insert(0, "sex")
+        table["size"].insert(0, 2)
+        table["dimension"]["sex"] = {"category": {"index": {"T": 0, "F": 1}}}
+        with self.assertRaises(ValueError):
+            lfs.read_eurostat(table)
 
     def test_the_total_the_aggregates_and_the_non_response_are_not_codes(self):
         cells = lfs.read_eurostat(make_table(CELLS))[2025]
@@ -1832,6 +1842,9 @@ def _flat(positions: dict[str, int], order: list[str], size: list[int]) -> int:
 def read_eurostat(table: dict) -> dict[int, dict]:
     """{year: {code: {"employed": persons or None, "reliability": "ok" or "low"}}} for every year and code."""
     order, size = table["id"], table["size"]
+    for dim, n in zip(order, size):  # the table was asked for one category of everything but ISCO and time
+        if dim not in ("isco08", "time") and n != 1:
+            raise ValueError(f"the table has {n} categories of {dim} where one was asked for")
     index = {dim: table["dimension"][dim]["category"]["index"] for dim in order}
     values, status = table.get("value", {}), table.get("status", {})
     out: dict[int, dict] = {}
@@ -1843,7 +1856,7 @@ def read_eurostat(table: dict) -> dict[int, dict]:
                 flat = str(_flat({"isco08": i, "time": t}, order, size))
                 value = values.get(flat)
                 cells[code] = {"employed": None if value is None else round(value * 1000),
-                               "reliability": "low" if status.get(flat) == "u" else "ok"}
+                               "reliability": "low" if "u" in status.get(flat, "") else "ok"}  # "u", and "bu", a break in the series
     return out
 
 
@@ -1967,6 +1980,10 @@ class WageTests(unittest.TestCase):
                  "Рударство 1500000 1 2 3 1400000 4 25", "Мушкарци"] + BLOCK
         self.assertEqual(wages.parse(lines)["wages"]["1"]["mean"], 2269852)
 
+    def test_a_national_mean_that_no_major_group_follows_is_an_error(self):
+        with self.assertRaises(ValueError):
+            wages.parse(["Укупно", "Свега 1366633 33145 31910 0,95 1108667 0,88 26", "Мушкарци"])
+
     def test_a_missing_major_group_is_an_error(self):
         lines = [line for line in BLOCK if not line.startswith("Занатлије")]
         with self.assertRaises(ValueError):
@@ -2062,7 +2079,9 @@ def parse(lines: list[str]) -> dict:
     """
     table = rows(lines)
     totals = [i for i, (name, numbers) in enumerate(table) if name == TOTAL and numbers[:1] == [TOTAL_MEAN]]
-    start = next(i for i in totals if i + 1 < len(table) and table[i + 1][0] in ROWS)
+    start = next((i for i in totals if i + 1 < len(table) and table[i + 1][0] in ROWS), None)
+    if start is None:
+        raise ValueError(f"no '{TOTAL}' row with the mean {TOTAL_MEAN} is followed by a major group")
     found: dict[str, dict] = {}
     for name, numbers in table[start + 1:]:
         if name in BLOCKS:
@@ -2111,7 +2130,7 @@ uv run python -m pipeline lfs
 uv run python -m pipeline wages
 ```
 
-Expected: `Ran 36 tests … OK`; then `lfs 2025: 2,869,500 employed in 10 groups and 43 sub-major groups; not published: ['63', '95']`; then `wages 2022, mean annual by major group: 1 2269852, 2 2009371, 3 1527707, 4 1232331, 5 910168, 6 1052973, 7 1111831, 8 1073386, 9 879025, 0 -`.
+Expected: `Ran 38 tests … OK`; then `lfs 2025: 2,869,500 employed in 10 groups and 43 sub-major groups; not published: ['63', '95']`; then `wages 2022, mean annual by major group: 1 2269852, 2 2009371, 3 1527707, 4 1232331, 5 910168, 6 1052973, 7 1111831, 8 1073386, 9 879025, 0 -`.
 
 - [ ] **Step 10: Report**
 
