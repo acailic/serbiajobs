@@ -114,4 +114,8 @@ test("The legend has five steps from low to high and says what the colourless ti
   assert.ok(html.includes("zarada podgrupe nije objavljena"));
   assert.ok(legendHtml(prepare(data, "model")).includes("model nije dao ocenu"));
   assert.ok(legendHtml(prepare(data, "ilo")).includes("0 – 100"));
+  const poor = sample();  // no group has a wage: the legend still has five steps and no "undefined"
+  poor.groups.forEach((group) => { group.wage_annual_mean = null; group.wage_annual_median = null; });
+  const bare = legendHtml(prepare(poor, "wage"));
+  assert.ok(!bare.includes("undefined") && bare.includes("0 – 100.000 visoko"), bare);
 });

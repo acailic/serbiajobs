@@ -33,6 +33,15 @@ test("In Cyrillic the Serbian text changes script; the citation, the model and t
   }
 });
 
+test("The model's name and the retrieval date come from the data: they are escaped", () => {
+  const odd = sample();
+  odd.meta.llm.model = "<b>glm</b>";
+  odd.meta.lfs.retrieved = "2026-12-18T10:20:57+00:00";
+  assert.ok(methodHtml(odd).includes("<code>&lt;b&gt;glm&lt;/b&gt;</code>"));
+  assert.ok(!methodHtml(odd).includes("<b>glm</b>"));
+  assert.ok(footerHtml(odd).includes("preuzeto 2026-12-18,"));
+});
+
 test("The footer carries the sources, the Eurostat dataset with its date, and the attribution of RZS", () => {
   const html = footerHtml(data);
   assert.ok(html.includes("© Eurostat"));

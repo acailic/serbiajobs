@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { colorFor, layout, mean, occupationValue, scaleMax, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
 
-// d3 is vendored as a script for the browser; in Node it is loaded as a CommonJS module.
-const require = createRequire(import.meta.url);
-const d3 = require("../../site/vendor/d3.v7.min.js");
+// d3 is vendored as a script for the browser. In Node it runs the way a browser runs a classic script: a require()
+// would read it as an ES module, because this package declares that type.
+const d3 = (() => {
+  const module = { exports: {} };
+  const source = readFileSync(new URL("../../site/vendor/d3.v7.min.js", import.meta.url), "utf8");
+  new Function("module", "exports", source)(module, module.exports);
+  return module.exports;
+})();
 
 const occupation = (score, model) => ({ ilo: { score }, llm: model === null ? null : { score: model } });
 
@@ -41,6 +46,7 @@ test("Colour: light is low, dark is high, the top of the scale is the last step"
 test("The top of the wage scale is the highest mean wage, rounded up to a hundred thousand", () => {
   const groups = [{ wage_annual_mean: 2009371 }, { wage_annual_mean: 879025 }, { wage_annual_mean: null }];
   assert.equal(wageMax(groups), 2100000);
+  assert.equal(wageMax([{ wage_annual_mean: null }]), 100000);  // no wage at all is still a scale
   assert.equal(scaleMax("wage", groups), 2100000);
   assert.equal(scaleMax("ilo", groups), 100);
   assert.equal(scaleMax("model", groups), 10);

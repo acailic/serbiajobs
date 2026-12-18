@@ -25,7 +25,7 @@ export const tileValue = (occupations, layer) =>
 
 export function wageMax(groups) {
   const top = Math.max(0, ...groups.map((group) => group.wage_annual_mean ?? 0));
-  return Math.ceil(top / 100000) * 100000;
+  return Math.max(100000, Math.ceil(top / 100000) * 100000);  // never zero: the legend divides by it
 }
 
 export function scaleMax(layer, groups) {

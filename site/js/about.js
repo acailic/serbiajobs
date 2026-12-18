@@ -1,4 +1,5 @@
 // "Odakle brojevi": where every number comes from, and the footer with the sources and the attributions.
+import { escapeHtml } from "./panel.js";
 import { t, ui } from "./strings.js";
 
 const ILO_REPOSITORY = "https://github.com/pgmyrek/2025_GenAI_scores_ISCO08";
@@ -38,7 +39,7 @@ export function methodHtml(data) {
   const lfsYear = data.meta.lfs.year;
   const wageYear = data.meta.wages.year;
   const count = data.meta.counts.occupations;
-  const model = data.meta.llm.model ? raw(`<code>${data.meta.llm.model}</code>`) : "–";
+  const model = data.meta.llm.model ? raw(`<code>${escapeHtml(data.meta.llm.model)}</code>`) : "–";
   return `<h2>${ui("methodTitle")}</h2>` +
     p("Svaki broj na ovoj mapi nosi jednu od tri oznake: RZS, ILO ili model.") +
     `<dl class="labels">` +
@@ -85,7 +86,7 @@ export function methodHtml(data) {
 }
 
 export function footerHtml(data) {
-  const retrieved = String(data.meta.lfs.retrieved ?? "").slice(0, 10);
+  const retrieved = raw(escapeHtml(String(data.meta.lfs.retrieved ?? "").slice(0, 10)));
   return `<footer>` +
     p("Izvori: ", raw(`<a href="${RZS_DATABASE}">`), "Republički zavod za statistiku", raw("</a>"),
       " (Anketa o radnoj snazi ", String(data.meta.lfs.year), ", ", raw(`<a href="${RZS_BULLETIN}">`),
