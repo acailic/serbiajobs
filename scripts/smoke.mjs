@@ -213,6 +213,9 @@ try {
   check("the first viewport at 1440 × 900 holds the title, the finding, the search, the legend, the chart and the sources",
     await inView("#app h1") && await inView(".finding") && await inView("#search") &&
     await inView(".legend") && await inView("#map") && await inView(".sources"));
+  check("a source mark's box encloses its glyphs, in the legend and in the finding",
+    (await page.evaluate(() => document.querySelector(".legend-row .src").getBoundingClientRect().height)) >= 12 &&
+    (await page.evaluate(() => document.querySelector(".finding .fig .src").getBoundingClientRect().height)) >= 12);
   const foreign = [];
   page.on("request", (request) => {
     if (!request.url().startsWith(ORIGIN) && !request.url().startsWith("data:")) foreign.push(request.url());

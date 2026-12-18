@@ -47,6 +47,21 @@ test("An occupation has no finding", () => {
   assert.equal(finding(prepare(data, "ilo"), "2512"), null);
 });
 
+test("When no group holds a value, the finding is only the sentence with the employed", () => {
+  const bare = sample();
+  bare.occupations = [];  // no scored occupation: no group has an ilo or a model value
+  for (const layer of ["ilo", "model"]) {
+    const lines = finding(prepare(bare, layer), null);
+    assert.equal(lines.length, 1, lines.join(" | "));
+    assert.equal(text(lines[0]), "U Srbiji je 2025. radilo 1.600 ljudi.");
+  }
+  const noWage = sample();
+  noWage.groups.forEach((group) => { group.wage_annual_mean = null; group.wage_annual_median = null; });
+  const lines = finding(prepare(noWage, "wage"), null);
+  assert.equal(lines.length, 1, lines.join(" | "));
+  assert.equal(text(lines[0]), "U Srbiji je 2025. radilo 1.600 ljudi.");
+});
+
 test("In Cyrillic the finding fills its placeholders before the text changes script", () => {
   globalThis.location = { search: "?script=cyr" };
   try {

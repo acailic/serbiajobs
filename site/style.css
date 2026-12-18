@@ -47,10 +47,11 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 /* The folio: the left column and the figure */
 .folio { display: grid; grid-template-columns: var(--column) minmax(0, 1fr); gap: 0 var(--gap); align-items: start; margin: 38px var(--margin) 0; }
 .column { padding-top: 10px; }
-.crumbs { margin: -10px 0 5px; font-size: 13px; color: var(--ink-soft); }
+.crumbs { margin: 0 0 .5rem; font-size: 13px; color: var(--ink-soft); }
 .crumbs button { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .crumbs button:hover, .crumbs button:focus-visible { color: var(--oxblood); }
 .crumbs span { color: var(--ink); }
+.figure .crumbs { margin: -10px 0 5px; }
 .ptitle { margin: 0 0 7px; font-size: 13.5px; font-style: italic; letter-spacing: .02em; }
 
 /* The finding */
@@ -63,7 +64,6 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .finding .fig .src { margin-left: .18em; }
 .num, .fig-lead { white-space: nowrap; }
 .fig-lead { font-size: clamp(44px, 4.5vw, 64px); line-height: 1; }
-.fig-lead .src { font-size: max(11px, .16em); }
 .finding .flag { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: .6em; white-space: nowrap; }
 
 /* The search */
@@ -113,6 +113,7 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 
 /* The chart */
 /* The chart gives its height to the sources row that closes the first viewport (about y = 786). */
+/* Deviation from D3, accepted: the constant is 430, not 360, because the sources row closes the first viewport. */
 .map { position: relative; width: 100%; height: clamp(360px, calc(100vh - 430px), 540px); }
 .map-svg { display: block; width: 100%; height: 100%; }
 .tile { cursor: pointer; animation: tile-in 180ms ease-out both; }
@@ -139,7 +140,9 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .source-note.open { opacity: 1; transform: none; }
 
 /* The raised marks of the sources */
-.src { vertical-align: super; font-family: var(--sans); font-size: .52em; font-weight: 700; line-height: 0; margin-left: .25em; letter-spacing: .08em; color: inherit; border-bottom: 1px dotted currentcolor; }
+/* The raised mark of a source. The box encloses its glyphs (a real line height and a little padding,
+   so the hit target is the label's own size); vertical-align super keeps it raised at .52em. */
+.src { vertical-align: super; font-family: var(--sans); font-size: .52em; font-weight: 700; line-height: 1.2; padding: 2px 1px; margin-left: .25em; letter-spacing: .08em; color: inherit; border-bottom: 1px dotted currentcolor; }
 button.src:hover, button.src:focus-visible { color: var(--oxblood); }
 .src:empty::after { content: attr(data-label); }
 
@@ -169,9 +172,6 @@ footer:not(.notes) p { margin: .35rem 0; }
 
 /* The branches of the panel that stay until the tables and the entry of Task 3 */
 .hint { color: var(--ink-soft); font-size: .88rem; }
-.crumbs { margin: 0 0 .6rem; font-size: .95rem; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
-.crumbs button, .card .crumbs button { padding: 0; border: 0; background: none; color: var(--oxblood); text-decoration: underline; text-underline-offset: .15em; }
-.crumbs span { font-weight: 600; }
 #panel h2, .column h2 { margin: 0; font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
 #panel h3, .column h3 { margin: 1.1rem 0 .4rem; font-family: var(--sans); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
 #panel > h2, .column > h2 { margin-top: 28px; }

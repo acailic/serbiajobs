@@ -41,7 +41,7 @@ function wholeMap(view) {
   }
   const ranked = view.data.groups.map((group) => [group, view.value(group)]).filter(([, value]) => !missing(value))
     .sort((a, b) => b[1] - a[1]);
-  if (!ranked.length) return [root(), say("findingNoScore")];
+  if (!ranked.length) return [root(true)];  // nothing is claimed that the data does not state
   const [best, value] = ranked[0];
   const shown = view.layer === "model" ? decimal(value) : rounded(value);
   return [root(true), say(view.layer === "model" ? "findingTopModel" : "findingTopIlo",

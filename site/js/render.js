@@ -32,16 +32,17 @@ export function drawMap(d3, container, members, describe, onOpen) {
   tile.filter((d) => d.strip && d.height >= 120).append("text").attr("class", "strip-label")
     .attr("transform", `translate(${STRIP_WIDTH - 3}, ${height - 8}) rotate(-90)`).text(describe.strip);
 
+  // A click or a key on the source mark inside a tile belongs to the mark, never to the tile:
+  // the mark opens the note of its source, and the tile must not open with it — nor show its tooltip.
+  const fromMark = (event) => Boolean(event.target.closest(".src"));
   const move = (event, d) => {
+    if (fromMark(event)) return;
     const [x, y] = d3.pointer(event, container);
     tooltip.attr("hidden", null).text(describe.text(d))
       .style("left", x > width / 2 ? "" : `${x + 14}px`)
       .style("right", x > width / 2 ? `${width - x + 14}px` : "")
       .style("top", `${Math.min(y + 16, height - 48)}px`);
   };
-  // A click or a key on the source mark inside a tile belongs to the mark, never to the tile:
-  // the mark opens the note of its source, and the tile must not open with it.
-  const fromMark = (event) => Boolean(event.target.closest(".src"));
   tile.on("click", (event, d) => { if (!fromMark(event)) onOpen(d.code); })
     .on("keydown", (event, d) => {
       if (fromMark(event)) return;
@@ -51,8 +52,11 @@ export function drawMap(d3, container, members, describe, onOpen) {
       }
     })
     .on("mouseenter", move).on("mousemove", move).on("mouseleave", () => tooltip.attr("hidden", ""))
-    .on("focus", (event, d) => tooltip.attr("hidden", null).text(describe.text(d))
-      .style("left", `${Math.min(d.x + 6, width / 2)}px`).style("right", "")
-      .style("top", `${Math.min(d.y + 6, height - 64)}px`))
+    .on("focus", (event, d) => {
+      if (fromMark(event)) return;
+      tooltip.attr("hidden", null).text(describe.text(d))
+        .style("left", `${Math.min(d.x + 6, width / 2)}px`).style("right", "")
+        .style("top", `${Math.min(d.y + 6, height - 64)}px`);
+    })
     .on("blur", () => tooltip.attr("hidden", ""));
 }
