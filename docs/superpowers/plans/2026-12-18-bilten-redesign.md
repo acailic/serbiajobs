@@ -74,7 +74,7 @@ Deltas from the sketch, each forced by the craft floor: the kicker "Ukupno zapos
 
 ### D3 The chart
 
-- `#map` gets its height from CSS: `clamp(360px, calc(100vh - 360px), 540px)` in two columns, `clamp(300px, 60vw, 460px)` in one. `drawMap` reads `container.clientHeight`.
+- `#map` gets its height from CSS: `clamp(360px, calc(100vh - 430px), 540px)` in two columns (accepted deviation from 360: the sources row closes the first viewport), `clamp(300px, 60vw, 460px)` in one. `drawMap` reads `container.clientHeight`.
 - A rectangle: fill from the ramp; `stroke: rgba(28,26,23,.55)`, 1 px; the selected one `stroke: var(--oxblood)`, 2 px; on hover and focus the stroke becomes the ink. No other effect.
 - A rectangle's label, when it is at least 72 × 48: the name (serif 700, 12–26 px by the rectangle's size, as today), then at the bottom its figures, each `figure(value, source)` in serif 700 tabular, 18–56 px by size: the layer's value (ILO score, model score or wage) and the number of employed. In the wage layer a sub-major group prints only its employed. A rectangle without a value prints no figure.
 - A sub-major group with no published number stays the strip on the right with "nije objavljeno".
@@ -112,7 +112,7 @@ An ILO average is rounded to a whole number; a model average has one decimal and
 
 - `mark(source)` is `<button type="button" class="src" data-source="rzs" aria-label="Izvor RZS" aria-expanded="false">RZS</button>` with `rzs` → `t("RZS")`, `ilo` → `ILO`, `model` → `t("model")`. It is set raised (`vertical-align: super; font-size: .52em`) in the narrow sans, weight 700, with a 1 px dotted underline.
 - One note for the page, `<aside id="source-note" class="source-note" role="note" hidden>`, opens beside the mark that was activated (tapping the same mark again, `Esc`, or a click outside closes it). Its text is one sentence: `noteRzs` = "Republički zavod za statistiku: broj zaposlenih je iz Ankete o radnoj snazi za {lfs}. godinu, a zarade iz Istraživanja o strukturi zarada za {wages}. godinu.", `noteIlo` = "Međunarodna organizacija rada: ocena izloženosti po zanimanju, iz radne sveske 140 (2025).", `noteModel` = "Jezički model {model}: ocena od 0 do 10 je njegovo mišljenje o zadacima zanimanja, ne merenje." The RZS note carries the link to the RZS database, the ILO note the link to the repository (both constants move from `about.js` to `figures.js` as exports).
-- `legendHtml(view)` is the legend and the layer switch in one: three rows (`<button type="button" class="legend-row" data-layer="ilo" aria-pressed="true">`), each with the five steps of its ramp, the layer's name, its source mark, and the ends "0 – 100", "0 – 10" or "0 – {wage max}". The active row has its name in oxblood and an oxblood rule under it. Under the rows one sentence says what the colour means and names the colourless rectangle: `bez ocene ILO-a`, `model nije dao ocenu` or `zarada podgrupe nije objavljena`.
+- `legendHtml(view)` is the legend and the layer switch in one: three rows (`<div class="legend-row">` holding two sibling buttons: `<button type="button" class="legend-layer" data-layer="ilo" aria-pressed="true">` and the source `mark()` — a button cannot sit inside a button), the layer button with the five steps of its ramp, the layer's name and the ends "0 – 100", "0 – 10" or "0 – {wage max}". The active row has its name in oxblood and an oxblood rule under it. Under the rows one sentence says what the colour means and names the colourless rectangle: `bez ocene ILO-a`, `model nije dao ocenu` or `zarada podgrupe nije objavljena`.
 
 ### D7 Tables
 
@@ -133,7 +133,7 @@ At `#/4132` the entry replaces the finding in the left column: the path (`ui("cr
 ### D9 The notes and the method
 
 - Under the chart: `chartNote(view, selection)`: "Napomena. Površina pravougaonika odgovara broju zaposlenih{RZS}; boja je prosečna ocena izloženosti veštačkoj inteligenciji{ILO} po zanimanjima grupe." (model: "…boja je prosečna ocena modela{model} po zanimanjima grupe."; wage: "…boja je prosečna godišnja zarada glavne grupe{RZS}; podgrupe nemaju objavljenu zaradu.").
-- The notes at the bottom hold: the sentence `ui("areaNote")`, the sentence "Ništa na ovoj mapi nije naša procena.", the three sources with their marks, `Odakle brojevi?` and `GitHub`.
+- The sources block sits directly under the chart's note, inside the first viewport, and the table of the level comes after it: the three sources with their marks and notes, the sentence "Ništa na ovoj mapi nije naša procena.", `Odakle brojevi?` and `GitHub`. `ui("areaNote")` and `footerHtml(data)` close the document.
 - `Odakle brojevi?` is a button (`#open-method`, `aria-expanded`, `aria-controls="method"`) that shows `<section id="method" class="method" hidden>` under the notes and scrolls to it; `Esc` hides it. `methodHtml(data)` from `about.js` is its content, unchanged in substance.
 - `footerHtml(data)` stays the last block.
 
