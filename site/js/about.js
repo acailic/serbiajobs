@@ -1,9 +1,8 @@
 // "Odakle brojevi": where every number comes from, and the footer with the sources and the attributions.
+import { ILO_REPOSITORY, RZS_DATABASE } from "./figures.js";
 import { escapeHtml } from "./panel.js";
 import { t, ui } from "./strings.js";
 
-const ILO_REPOSITORY = "https://github.com/pgmyrek/2025_GenAI_scores_ISCO08";
-const RZS_DATABASE = "https://data.stat.gov.rs/?languageCode=sr-Latn";
 const RZS_BULLETIN = "https://publikacije.stat.gov.rs/G2024/Pdf/G20245712.pdf";
 const RZS_CLASSIFICATION = "https://publikacije.stat.gov.rs/G2011/Pdf/G201121007.pdf";
 const EUROSTAT = "https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en";

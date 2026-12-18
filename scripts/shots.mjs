@@ -13,12 +13,12 @@ const PORT = 8791;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const OUT = "docs/images";
 const PAGES = [
-  ["index.html", "map", 1366],
-  ["index.html#/2", "group", 1366],
-  ["index.html#/25", "submajor", 1366],
-  ["index.html#/2512", "occupation", 1366],
+  ["index.html", "map", 1440],
+  ["index.html#/2", "group", 1440],
+  ["index.html#/25", "submajor", 1440],
+  ["index.html#/2512", "occupation", 1440],
   ["index.html#/2512", "phone", 360],
-  ["index.html?script=cyr", "cyrillic", 1366],
+  ["index.html?script=cyr", "cyrillic", 1440],
 ];
 
 const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1", "--directory", "site"], { stdio: "ignore" });
@@ -41,7 +41,7 @@ const problems = [];
 try {
   await mkdir(OUT, { recursive: true });
   for (const [path, name, width] of PAGES) {
-    const page = await browser.newPage({ viewport: { width, height: width < 600 ? 740 : 860 } });
+    const page = await browser.newPage({ viewport: { width, height: width < 600 ? 740 : 900 } });
     page.on("pageerror", (error) => problems.push(`${name}: ${error}`));
     page.on("console", (message) => { if (message.type() === "error") problems.push(`${name}: ${message.text()}`); });
     await page.goto(`${ORIGIN}/${path}`, { waitUntil: "networkidle" });

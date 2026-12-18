@@ -1,16 +1,13 @@
 // Drawing the map with d3, which index.html loads as a global from vendor/d3.v7.min.js.
-import { STRIP_WIDTH, layout, textColor } from "./treemap.js";
-
-// The height follows the width so that the ten tiles stay readable on a phone.
-export function mapSize(width) {
-  return { width: Math.max(300, width), height: Math.round(Math.min(560, Math.max(320, width * 0.6))) };
-}
+import { STRIP_WIDTH, layout } from "./treemap.js";
 
 // members: [{code, employed}] → one tile each, sized by the number of employed.
 // describe: {mapLabel, selected, fill(tile), label(tile), text(tile), strip}. The tile whose code is `selected`
 // is marked. onOpen(code) opens a tile.
 export function drawMap(d3, container, members, describe, onOpen) {
-  const { width, height } = mapSize(container.clientWidth || 720);
+  // The chart gets its height from the stylesheet (D3); the drawing follows the box it finds.
+  const width = Math.max(300, container.clientWidth || 720);
+  const height = Math.max(240, container.clientHeight || 420);
   const tiles = layout(d3, members.map((member) => ({ code: member.code, value: member.employed })), width, height);
   container.replaceChildren();
   const svg = d3.select(container).append("svg")
@@ -18,7 +15,7 @@ export function drawMap(d3, container, members, describe, onOpen) {
     .attr("role", "group").attr("aria-label", describe.mapLabel);
   svg.append("defs").append("pattern").attr("id", "stripes")
     .attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")
-    .append("line").attr("y2", 6).attr("stroke", "#bfbfbf").attr("stroke-width", 2);
+    .append("line").attr("y2", 6).attr("stroke", "rgba(28, 26, 23, .4)").attr("stroke-width", 2);
   const tooltip = d3.select(container).append("div").attr("class", "tooltip").attr("hidden", "");
 
   const tile = svg.selectAll("g.tile").data(tiles).join("g")
@@ -27,10 +24,11 @@ export function drawMap(d3, container, members, describe, onOpen) {
     .attr("tabindex", 0).attr("role", "button").attr("aria-label", (d) => describe.text(d));
   tile.append("rect").attr("width", (d) => d.width).attr("height", (d) => d.height).attr("fill", (d) => describe.fill(d));
   // A tile too small for its label has no label; the tooltip says everything on hover.
+  // A tile too small for its label has no label; the tooltip says everything on hover.
   tile.filter((d) => !d.strip && d.width >= 72 && d.height >= 48).append("foreignObject")
     .attr("x", 6).attr("y", 6).attr("width", (d) => d.width - 12).attr("height", (d) => d.height - 12)
-    .append("xhtml:div").attr("class", (d) => `tile-label ${d.width > d.height * 1.5 ? "wide" : "tall"}`)
-    .style("color", (d) => textColor(describe.fill(d)))
+    .append("xhtml:div").attr("class", "tile-label")
+    .style("color", (d) => describe.ink(d))
     .html((d) => describe.label(d));
   tile.filter((d) => d.strip && d.height >= 120).append("text").attr("class", "strip-label")
     .attr("transform", `translate(${STRIP_WIDTH - 3}, ${height - 8}) rotate(-90)`).text(describe.strip);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { card, escapeHtml, legendHtml, panel, prepare, textOf, tooltipText } from "../../site/js/panel.js";
+import { card, chartNote, countsHtml, escapeHtml, legendHtml, panel, prepare, textOf, tooltipText } from "../../site/js/panel.js";
 import { toCyrillic } from "../../site/js/script.js";
 import { both, sample } from "./sample.js";
 
@@ -16,26 +16,31 @@ test("The value of a tile is the mean of the occupations inside it; a wage belon
   assert.equal(ilo.value(ilo.group("2")), 55);  // 90, 40, 60 and 30, whatever the sizes of the sub-major groups
   assert.equal(ilo.value(ilo.submajor("25")), (90 + 40 + 60) / 3);
   assert.equal(ilo.value(ilo.submajor("95")), null);
-  assert.equal(ilo.fill(ilo.submajor("95")), "#d9d9d9");
+  assert.equal(ilo.fill(ilo.submajor("95")), "#dcd6c8");
   assert.deepEqual(ilo.number(ilo.submajor("95")), ["bez ocene ILO-a", "", "ILO"]);
   const model = prepare(data, "model");
   assert.equal(model.value(model.submajor("25")), 7);  // 9 and 5: one occupation has no score
   const wages = prepare(data, "wage");
   assert.equal(wages.value(wages.group("2")), 2000000);
   assert.equal(wages.value(wages.submajor("25")), null);
-  assert.equal(wages.fill(wages.submajor("25")), "#ececec");
+  assert.equal(wages.fill(wages.submajor("25")), "#e7e1d3");
   assert.deepEqual(wages.number(wages.submajor("25")), ["600", "zaposlenih", "RZS"]);
   assert.deepEqual(wages.number(wages.group("2")), ["2.000.000", "dinara godišnje", "RZS"]);
 });
 
-test("The whole map lists the major groups, each with its numbers and their sources", () => {
+test("The whole map gives the sheet: every major group, its numbers bare, the sources in the headings", () => {
   const html = panel(prepare(data, "ilo"), null);
-  assert.ok(html.includes("Stručnjaci i umetnici"));
-  assert.ok(html.includes("1.000 zaposlenih · RZS"));
-  assert.ok(html.includes("<b>55</b> od 100 · ILO"));
-  assert.ok(html.includes("600 zaposlenih · manje pouzdano · RZS"));
-  assert.ok(html.includes("bez ocene ILO-a · ILO"));  // group 9 holds no occupation with a score
-  assert.equal(rows(html), 2);
+  assert.ok(html.includes("Glavne grupe zanimanja: broj zaposlenih, ocene i zarada"));
+  assert.ok(html.includes('data-code="2"') && html.includes("Stručnjaci i umetnici"));
+  assert.ok(html.includes("1.000</td>"));  // the employed, a bare value in the cell
+  assert.ok(html.includes(">55</td>"));    // the ILO average, a bare value
+  assert.ok(html.includes("5,3</td>"));    // the model average, one decimal with a comma
+  assert.ok(html.includes("2.000.000</td>"));
+  assert.ok(html.includes("<td class=\"n\">600<i class=\"flag\">manje pouzdano</i></td>"));  // group 9, flagged
+  assert.ok(html.includes("bez ocene ILO-a</td>"));  // group 9 holds no occupation with a score
+  assert.ok(html.includes("nije objavljeno</td>"));  // group 9 has no wage
+  assert.equal((html.match(/class="src"/g) || []).length, 4);  // two RZS, one ILO, one model, in the headings
+  assert.equal((html.match(/<tr>/g) || []).length, 3);  // the head and two rows
 });
 
 test("A major group lists its sub-major groups only", () => {
@@ -52,6 +57,12 @@ test("A sub-major group lists its occupations sorted by ILO score, highest first
   assert.ok(html.includes("ILO 90") && html.includes("model 9"));
   assert.ok(html.includes("ILO 40") && html.includes("model –"));  // no score from the model
   assert.ok(html.includes("Poredana po izloženosti po ILO-u, od najviše."));
+});
+
+test("The counts of the classification sit in a ruled table", () => {
+  const html = countsHtml(data);
+  assert.ok(html.includes("Glavne grupe") && html.includes("Podgrupe") && html.includes("Zanimanja"));
+  assert.deepEqual([...html.matchAll(/class="n">(\d+)</g)].map((m) => m[1]), ["2", "3", "4"]);
 });
 
 test("A sub-major group with no occupation says that the classification divides it no further", () => {
@@ -98,7 +109,7 @@ test("A wage the bulletin printed in parentheses is marked less reliable whereve
   poor.groups[0].wage_reliability = "low";
   const wages = prepare(poor, "wage");
   const line = "<b>2.000.000</b> dinara godišnje · manje pouzdano · RZS";
-  assert.ok(panel(wages, null).includes(line));  // the list of the major groups
+  assert.ok(panel(wages, null).includes("<td class=\"n\">2.000.000<i class=\"flag\">manje pouzdano</i></td>"));  // the sheet
   assert.ok(panel(wages, "2").includes(line));  // the heading of the group
   assert.equal(tooltipText(wages, wages.group("2")),
     "Stručnjaci i umetnici · 1.000 zaposlenih (RZS) · Zarada: 2.000.000 dinara godišnje (RZS, manje pouzdano)");
@@ -123,17 +134,33 @@ test("In Cyrillic the page reads the Cyrillic the pipeline stored", () => {
   }
 });
 
-test("The legend has five steps from low to high and says what the colourless tile means", () => {
+test("The legend is three rows that switch the layer, each with its five steps, its mark and the ends", () => {
   const html = legendHtml(prepare(data, "wage"));
-  const ramp = html.match(/class="ramp">(.*?)<\/span>/)[1];
-  assert.equal((ramp.match(/<i /g) || []).length, 5);
-  assert.deepEqual([...ramp.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]), ["edf8e9", "bae4b3", "74c476", "31a354", "006d2c"]);
-  assert.ok(html.includes("nisko 0 – 2.000.000 visoko"));
-  assert.ok(html.includes("zarada podgrupe nije objavljena"));
+  assert.equal((html.match(/class="legend-row/g) || []).length, 3);
+  assert.ok(html.includes('data-layer="wage" aria-pressed="true"'));
+  assert.ok(html.includes('data-layer="ilo" aria-pressed="false"'));
+  const rows = html.match(/<button type="button" class="legend-row.*?<\/span><\/button>/g);
+  const wageRow = rows.find((row) => row.includes('data-layer="wage"'));
+  assert.deepEqual([...wageRow.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]),
+    ["eef3ea", "cfdfc4", "a3c294", "3f6b36", "22471f"]);
+  assert.ok(wageRow.includes("0 – 2.000.000") && wageRow.includes('data-source="rzs"'));
+  const iloRow = rows.find((row) => row.includes('data-layer="ilo"'));
+  assert.ok(iloRow.includes("0 – 100") && iloRow.includes('data-source="ilo"'));
+  assert.ok(html.includes("zarada podgrupe nije objavljena"));  // the sentence under the rows
   assert.ok(legendHtml(prepare(data, "model")).includes("model nije dao ocenu"));
-  assert.ok(legendHtml(prepare(data, "ilo")).includes("0 – 100"));
+  assert.ok(legendHtml(prepare(data, "ilo")).includes("bez ocene ILO-a"));
   const poor = sample();  // no group has a wage: the legend still has five steps and no "undefined"
   poor.groups.forEach((group) => { group.wage_annual_mean = null; group.wage_annual_median = null; });
   const bare = legendHtml(prepare(poor, "wage"));
-  assert.ok(!bare.includes("undefined") && bare.includes("0 – 100.000 visoko"), bare);
+  assert.ok(!bare.includes("undefined") && bare.includes("0 – 100.000"), bare);
+});
+
+test("The note under the chart says what the surface and the colour are, with their marks", () => {
+  const ilo = chartNote(prepare(data, "ilo"), null);
+  assert.ok(ilo.startsWith("<b>Napomena.</b>"));
+  assert.ok(ilo.includes("Površina pravougaonika odgovara broju zaposlenih"));
+  assert.ok(ilo.includes("prosečna ocena izloženosti veštačkoj inteligenciji"));
+  assert.equal((ilo.match(/class="src"/g) || []).length, 2);
+  assert.equal((chartNote(prepare(data, "model"), "2").match(/class="src"/g) || []).length, 2);
+  assert.ok(chartNote(prepare(data, "wage"), null).includes("podgrupe nemaju objavljenu zaradu"));
 });

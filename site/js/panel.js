@@ -1,16 +1,15 @@
-// The panel beside the map: the lists, the occupation tiles, the card and the legend, as HTML strings.
+// The panel beside the map: the legend, the sheet, the lists, the occupation tiles and the card, as HTML strings.
 import { employed, iloScore, missing, wage } from "./format.js";
+import { escapeHtml, figureNumber, mark, SOURCE_LABEL } from "./figures.js";
 import { currentScript } from "./script.js";
-import { t, ui } from "./strings.js";
-import { colorFor, GREY, numberLabel, occupationValue, scaleMax, tileValue, valueCaption, valueText } from "./treemap.js";
+import { fill, t, ui } from "./strings.js";
+import { colorFor, LAYERS, NEUTRAL, numberLabel, occupationValue, scaleMax, STEPS, tileValue, valueCaption, valueText } from "./treemap.js";
 
-const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => ENTITIES[ch]);
+export { escapeHtml };
 
 // The three labels of the honesty rule. ILO is a protected name and stays Latin in both scripts.
 const RZS = () => t("RZS");
 const MODEL = () => t("model");
-export const NEUTRAL = "#ececec";  // a sub-major group in the wage layer, where only the major groups are coloured
 
 const isSubmajor = (member) => Boolean(member.group);
 // A wage the bulletin prints in parentheses is less reliable: the marker follows it wherever the wage is shown.
@@ -18,7 +17,10 @@ const wageIsLow = (view, member) => view.layer === "wage" && member.wage_reliabi
 const script = () => (currentScript() === "cyr" ? "cyr" : "lat");
 // The name in the script of the page, as it is stored in site/data.json.
 export const textOf = (bilingual) => bilingual[script()];
-const nameOf = (bilingual) => escapeHtml(textOf(bilingual));
+export const nameOf = (bilingual) => escapeHtml(textOf(bilingual));
+
+const LAYER_KEY = { ilo: "layerIlo", model: "layerModel", wage: "layerWage" };
+const SOURCE_OF = { ilo: "ilo", model: "model", wage: "rzs" };
 
 // Everything the page needs from site/data.json for one layer.
 export function prepare(data, layer) {
@@ -109,12 +111,71 @@ export function card(view, occupation) {
 }
 
 
+// The marker that follows a flagged value in a table: no middle dot, the cell already separates them.
+const cellFlag = (low) => (low ? `<i class="flag">${ui("lessReliable")}</i>` : "");
+const decimal = (value) => value.toFixed(1).replace(".", ",");
+
+// The sheet under the chart at the whole map: one row per major group, the marks in the column headings.
+function sheet(view) {
+  const cell = (value, absent, format) => (missing(value) ? absent : format(value));
+  const byLayer = (layer) => (layer === view.layer ? view : prepare(view.data, layer));
+  const views = { ilo: byLayer("ilo"), model: byLayer("model") };
+  const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
+    `<th scope="col" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
+    `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
+    `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th>` +
+    `<th scope="col" class="n">${ui("layerWage")} ${mark("rzs")}</th></tr></thead>`;
+  const rows = view.data.groups.map((member) => {
+    const ilo = views.ilo.value(member);
+    const model = views.model.value(member);
+    return `<tr><td class="n">${member.code}</td>` +
+      `<td><button type="button" class="name" data-code="${member.code}">${nameOf(member.name)}</button></td>` +
+      `<td class="n">${cell(member.employed, ui("notPublished"), employed)}${cellFlag(member.reliability === "low")}</td>` +
+      `<td class="n">${cell(ilo, ui("noScore"), (value) => String(Math.round(value)))}</td>` +
+      `<td class="n">${cell(model, ui("noModelScore"), decimal)}</td>` +
+      `<td class="n">${cell(member.wage_annual_mean, ui("notPublished"), wage)}${cellFlag(member.wage_reliability === "low")}</td></tr>`;
+  }).join("");
+  return `<table class="sheet"><caption>${figureNumber(ui("table"), null)}. ${ui("tableGroups")}</caption>${head}<tbody>${rows}</tbody></table>`;
+}
+
+// The counts of the classification, ruled, as the sketch shows them in the left column.
+export function countsHtml(data) {
+  const counts = data.meta.counts;
+  const row = (label, value) => `<tr><td>${label}</td><td class="n">${value}</td></tr>`;
+  return `<table class="counts"><tbody>${row(ui("countsGroups"), counts.groups)}${row(ui("countsSubmajors"), counts.submajors)}${row(ui("countsOccupations"), counts.occupations)}</tbody></table>`;
+}
+
+// The legend and the layer switch in one: three rows, each with the five steps of its ramp, its name,
+// its source mark and the ends of the scale. Under them one sentence names the colourless rectangle.
+// The mark of a row is a span, not a mark(): one button cannot carry another, and the row stays a button.
+const legendMark = (source) => {
+  const label = SOURCE_LABEL[source]();
+  return `<span class="src" data-source="${source}" aria-label="${ui("sourceOf")} ${label}">${label}</span>`;
+};
+
+export function legendHtml(view) {
+  const rows = LAYERS.map((layer) => {
+    const active = layer === view.layer;
+    const max = scaleMax(layer, view.data.groups);
+    const top = layer === "wage" ? wage(max) : String(max);
+    return `<button type="button" class="legend-row${active ? " is-active" : ""}" data-layer="${layer}" aria-pressed="${active}">` +
+      `<span class="ramp" aria-hidden="true">${STEPS[layer].map((fill) => `<i style="background:${fill}"></i>`).join("")}</span>` +
+      `<span class="legend-name">${ui(LAYER_KEY[layer])}</span>${legendMark(SOURCE_OF[layer])}` +
+      `<span class="ends">0 – ${top}</span></button>`;
+  }).join("");
+  const grey = view.layer === "wage" ? ui("submajorNoWage") : view.layer === "model" ? ui("noModelScore") : ui("noScore");
+  return `<div class="legend">${rows}<p class="legend-note">${fill("legendNote", { grey })}</p></div>`;
+}
+
+// The note under the chart: what the surface and the colour of a rectangle say, with their sources.
+export function chartNote(view, selection) {
+  const key = view.layer === "wage" ? "noteChartWage" : view.layer === "model" ? "noteChartModel" : "noteChartIlo";
+  return `<b>${t("Napomena")}.</b> ${fill(key, { rzs: mark("rzs"), ilo: mark("ilo"), model: mark("model") })}`;
+}
+
 // selection: null for the whole map, or the code of a major group, a sub-major group or an occupation.
 export function panel(view, selection) {
-  if (!selection) {
-    return `<h2>${ui("groupsHeading")}</h2><p class="hint">${ui("areaNote")}</p>` +
-      `<ul class="list">${view.data.groups.map((member) => row(view, member)).join("")}</ul>`;
-  }
+  if (!selection) return sheet(view);
   if (selection.length === 1) {
     const group = view.group(selection);
     return `<h2>${nameOf(group.name)}</h2>${figures(view, group)}<h3>${ui("submajorsHeading")}</h3>` +
@@ -125,22 +186,11 @@ export function panel(view, selection) {
   if (selection.length === 2) {
     const list = view.occupationsOf(submajor.code);
     return list.length
-      ? `${heading}<h3>${ui("occupationsHeading")}</h3><p class="hint">${ui("byIlo")}</p>${jobs(view, list)}`
+      ? `${heading}<h3>${ui("occupationsHeading")}</h3><p class="hint">${ui("sortByIlo")}</p>${jobs(view, list)}`
       : `${heading}<p class="hint">${ui("noOccupations")}</p>`;
   }
   return `${heading}<p class="back"><button data-code="${submajor.code}">&larr; ${ui("back")}</button></p>` +
     card(view, view.occupation(selection));
-}
-
-export function legendHtml(view) {
-  const steps = [0, 1, 2, 3, 4].map((k) => colorFor(view.layer, (k * view.max) / 5, view.max));
-  const top = view.layer === "wage" ? wage(view.max) : String(view.max);
-  const grey = view.layer === "wage" ? ui("submajorNoWage") : view.layer === "model" ? ui("noModelScore") : ui("noScore");
-  const source = view.layer === "wage" ? RZS() : view.layer === "ilo" ? "ILO" : MODEL();
-  return `<div class="legend"><span class="legend-title">${ui("layerLabel")}: ${numberLabel(view.layer)} · ${source}</span>` +
-    `<span class="ramp">${steps.map((colour) => `<i style="background:${colour}"></i>`).join("")}</span>` +
-    `<span class="ends">${ui("low")} 0 – ${top} ${ui("high")}</span>` +
-    `<span class="grey"><i style="background:${view.layer === "wage" ? NEUTRAL : GREY}"></i>${grey}</span></div>`;
 }
 
 // What a tile says on hover and to a screen reader: its name, its number of employed, then the value of the layer.

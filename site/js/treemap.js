@@ -3,10 +3,15 @@ import { iloScore, missing, wage } from "./format.js";
 import { ui } from "./strings.js";
 
 export const LAYERS = ["ilo", "model", "wage"];
-export const GREY = "#d9d9d9";  // a tile without a scored occupation
-const EXPOSURE = ["#ffffb2", "#fecc5c", "#fd8d3c", "#f03b20", "#bd0026"];  // ColorBrewer YlOrRd, light is low
-const WAGE = ["#edf8e9", "#bae4b3", "#74c476", "#31a354", "#006d2c"];      // ColorBrewer Greens
-const DARK = new Set(["#fd8d3c", "#f03b20", "#bd0026", "#31a354", "#006d2c"]);
+export const GREY = "#dcd6c8";    // a tile without a scored occupation
+export const NEUTRAL = "#e7e1d3";  // a tile with no value in this layer
+// Five steps from low to high, one ramp per layer; the text on steps 0–2 is ink, on 3–4 paper.
+export const STEPS = {
+  ilo: ["#eef1f6", "#cdd7e5", "#9fb4cf", "#4a6a92", "#14355e"],
+  model: ["#f6e9e6", "#e3c3bc", "#cc8f85", "#8f2f3a", "#6b1a26"],
+  wage: ["#eef3ea", "#cfdfc4", "#a3c294", "#3f6b36", "#22471f"],
+};
+const STEP_OF = new Map(Object.entries(STEPS).flatMap(([layer, steps]) => steps.map((fill, k) => [fill, k])));
 
 export function mean(values) {
   const present = values.filter((value) => !missing(value));
@@ -36,11 +41,12 @@ export function scaleMax(layer, groups) {
 
 export function colorFor(layer, value, max) {
   if (missing(value)) return GREY;
-  const steps = layer === "wage" ? WAGE : EXPOSURE;
+  const steps = STEPS[layer];
   return steps[Math.min(steps.length - 1, Math.floor((value / max) * steps.length))];
 }
 
-export const textColor = (fill) => (DARK.has(fill) ? "#ffffff" : "#1f1f1f");
+// Ink on the light steps and on everything without a value, paper on the dark ones.
+export const textColor = (fill) => ((STEP_OF.get(fill) ?? 0) >= 3 ? "#f6f1e6" : "#1c1a17");
 
 // The number a tile prints, or the sentence that says why there is none.
 export function valueText(layer, value) {

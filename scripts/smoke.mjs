@@ -45,6 +45,8 @@ const open = async (page, path) => {
 };
 const hash = (page) => page.evaluate(() => location.hash);
 const text = (page, selector) => page.locator(selector).innerText();
+// The text as written: innerText applies the CSS uppercase of the running head and the legend rows.
+const rawText = (page, selector) => page.locator(selector).first().evaluate((el) => el.textContent);
 
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
@@ -52,19 +54,23 @@ try {
 
   await open(page, "index.html");
   check("the map shows ten major groups", (await page.locator(".tile").count()) === 10);
-  check("the header offers three layers, the method panel, the script and the link to the repository",
-    (await page.locator("[data-layer]").count()) === 3 &&
+  check("the legend offers three layers, the notes offer the method, the head the script and the repository",
+    (await page.locator(".legend-row[data-layer]").count()) === 3 &&
     (await page.locator("#open-method").count()) === 1 && (await page.locator("#script-toggle").count()) === 1 &&
-    (await text(page, "#repo")) === "GitHub" &&
+    (await rawText(page, "#repo")) === "GitHub" &&
     (await page.locator("#repo").getAttribute("aria-label")) === "Kod na GitHub-u" &&
     (await page.locator('#repo').getAttribute("href")) === "https://github.com/acailic/serbiajobs");
-  check("every figure of RZS has its source with a link", (await text(page, ".map-column")).includes("Izvor: Republički zavod za statistiku") &&
-    (await page.locator(".map-column a[href^='https://data.stat.gov.rs']").count()) === 1);
+  check("the notes carry the three sources with their marks and links",
+    (await text(page, ".notes")).includes("Republički zavod za statistiku") &&
+    (await text(page, ".notes")).includes("Međunarodna organizacija rada") &&
+    (await text(page, ".notes")).includes("glm-5.3-flash") &&
+    (await page.locator(".notes .src").count()) === 3 &&
+    (await page.locator(".notes a[href^='https://data.stat.gov.rs']").count()) === 1);
 
   await page.click(".tile >> nth=1");
   await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel .row").length === 6);
   check("clicking a major group opens it: its sub-major groups on the map and in the panel",
-    (await page.locator(".tile").count()) === 6 && (await page.locator("#panel .row").count()) === 6 && (await text(page, ".crumbs")).includes("Sve grupe"));
+    (await page.locator(".tile").count()) === 6 && (await page.locator("#panel .row").count()) === 6);
   await page.click(".tile >> nth=2");
   await page.waitForFunction(() => location.hash.length === 4 && document.querySelectorAll("#panel .job").length > 0);
   check("clicking a sub-major group lists its occupations sorted by ILO score", (await page.locator(".job").count()) > 0 &&
@@ -74,34 +80,37 @@ try {
   check("occupations are listed from the highest ILO score down", numbers.every((n, k) => k === 0 || numbers[k - 1] >= n), numbers.join(","));
 
   await page.click("[data-layer='wage']");
-  const legend = await text(page, ".legend");
-  check("the wage layer is green and says so", legend.includes("Zarada") && legend.includes("nisko 0") && legend.includes("visoko"));
+  const legend = await rawText(page, ".legend");
+  check("the wage layer is green and says so", legend.includes("Zarada") && legend.includes("0 – 2.300.000") &&
+    legend.includes("zarada podgrupe nije objavljena"));
   await page.click("[data-layer='model']");
-  check("the model layer is there", (await text(page, ".legend")).includes("Ocena modela"));
+  check("the model layer is there", (await rawText(page, ".legend")).includes("Ocena modela"));
 
   // The wage of group 6 is printed in parentheses in the bulletin: it is less reliable and says so everywhere.
   await open(page, "index.html");
   await page.click("[data-layer='wage']");
   const marked = page.locator(".tile[aria-label*='manje pouzdano']");
-  check("a wage the bulletin prints in parentheses is marked less reliable on the map and in the list",
+  check("a wage the bulletin prints in parentheses is marked less reliable on the map and in the sheet",
     (await marked.count()) === 1 && (await marked.getAttribute("aria-label")).includes("Zarada:") &&
-    (await page.locator("#panel .row", { hasText: "manje pouzdano" }).count()) === 1);
+    (await page.locator(".sheet td .flag", { hasText: "manje pouzdano" }).count()) === 1);
   await open(page, "index.html#/6111");
   const wageLine = "dinara godišnje · RZS · manje pouzdano";
-  const card6 = await text(page, "#panel .card");  // the page opens in the ILO layer
+  const card6 = await text(page, ".column .card");  // the page opens in the ILO layer
   await page.click("[data-layer='wage']");
-  const inWage = await text(page, "#panel .card");
+  const inWage = await text(page, ".column .card");
   await page.click("[data-layer='model']");
   check("the card of an occupation of that group marks the wage in every layer",
-    card6.includes(wageLine) && inWage.includes(wageLine) && (await text(page, "#panel .card")).includes(wageLine));
+    card6.includes(wageLine) && inWage.includes(wageLine) && (await text(page, ".column .card")).includes(wageLine));
 
   await open(page, "index.html?script=cyr");
-  check("script=cyr shows the page in Cyrillic", (await text(page, "h1")) === toCyrillic("AI i zanimanja u Srbiji") &&
+  check("script=cyr shows the page in Cyrillic", (await text(page, "h1")) === toCyrillic("Veštačka inteligencija i zanimanja u Srbiji") &&
     (await page.locator("#repo").getAttribute("aria-label")) === toCyrillic("Kod na GitHub-u") &&
     (await page.evaluate(() => document.documentElement.lang)) === "sr-Cyrl", await text(page, "h1"));
+  check("in Cyrillic no placeholder of a sentence leaks onto the page",
+    !(await text(page, "#app")).includes("{") && !(await text(page, "footer:not(.notes)")).includes("{"));
   await page.click("#script-toggle");
   check("the script button returns to Latin, also when the address carried a script, and remembers the choice",
-    (await text(page, "h1")) === "AI i zanimanja u Srbiji" && (await page.evaluate(() => location.search)) === "?script=lat" &&
+    (await text(page, "h1")) === "Veštačka inteligencija i zanimanja u Srbiji" && (await page.evaluate(() => location.search)) === "?script=lat" &&
     (await page.evaluate(() => localStorage.getItem("serbiajobs.script"))) === "lat");
 
   await open(page, "index.html");
@@ -117,11 +126,11 @@ try {
   check("Enter opens the first result and closes the list", (await hash(page)) !== "" && !(await page.locator("#results").isVisible()), await hash(page));
 
   await open(page, "index.html#/2512");
-  const card = await text(page, "#panel .card");
+  const card = await text(page, ".column .card");
   check("#/2512 opens the card of the occupation: both scores, the wage with RZS, the share button and the page",
-    (await page.locator("#panel .card").count()) === 1 &&
+    (await page.locator(".column .card").count()) === 1 &&
     ["Izloženost po ILO-u", "Ocena modela", "RZS", "Podeli"].every((word) => card.includes(word)) &&
-    (await page.locator('#panel a[href="z/2512.html"]').count()) === 1);
+    (await page.locator('.column a[href="z/2512.html"]').count()) === 1);
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: ORIGIN });
   await page.click("#share");
   await page.waitForFunction(() => document.getElementById("share-status").textContent.length > 0);
@@ -138,14 +147,44 @@ try {
   check("an unknown address shows the plain map", (await page.locator(".tile").count()) === 10 && (await page.locator(".crumbs").count()) === 0);
 
   await page.click("#open-method");
-  await page.waitForFunction(() => document.getElementById("method").open);
+  await page.waitForFunction(() => !document.getElementById("method").hidden);
   const method = await text(page, "#method");
-  check("the method panel explains the three labels, the coverage, the model and what a score does not mean",
+  check("the method section explains the three labels, the coverage, the model and what a score does not mean",
     ["RZS", "ILO", "model", "ne pokriva Kosovo i Metohiju", "Nije predviđanje", "Gmyrek, P."].every((word) => method.includes(word)));
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.getElementById("method").open);
-  check("Esc closes the method panel", true);
-  const footer = await text(page, "footer");
+  await page.waitForFunction(() => document.getElementById("method").hidden);
+  check("Esc hides the method section", true);
+
+  // The note on a source: it opens beside the mark and closes when the mark is tapped again.
+  await page.click(".sheet .src[data-source='rzs']");
+  await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+  const noteText = await text(page, "#source-note");
+  check("the note on a source opens beside the mark and tells the years of the data",
+    noteText.includes("Ankete o radnoj snazi za 2025") && noteText.includes("Istraživanja o strukturi zarada za 2022") &&
+    (await page.locator(".sheet .src[data-source='rzs']").first().getAttribute("aria-expanded")) === "true", noteText);
+  await page.click(".sheet .src[data-source='rzs']");
+  await page.waitForFunction(() => document.getElementById("source-note").hidden);
+  check("tapping the same mark again closes the note", true);
+
+  // The first viewport at 1440 × 900 and the fonts of the site.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "index.html");
+  const inView = async (selector) => {
+    const box = await page.locator(selector).first().boundingBox();
+    return box && box.y >= 0 && box.y + box.height <= 900 && box.x >= 0 && box.x + box.width <= 1440;
+  };
+  check("the first viewport at 1440 × 900 holds the title, the finding, the search, the legend and the chart",
+    await inView("#app h1") && await inView(".finding") && await inView("#search") &&
+    await inView(".legend") && await inView("#map"));
+  const foreign = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith(ORIGIN) && !request.url().startsWith("data:")) foreign.push(request.url());
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  check("the fonts come from the site and are used", await page.evaluate(() => document.fonts.check('16px "PT Serif"')) &&
+    await page.evaluate(() => document.fonts.check('700 16px "PT Sans Narrow"')) && foreign.length === 0,
+    foreign.join(" | "));
+  const footer = await text(page, "footer:not(.notes)");
   check("the footer names the sources and the attributions",
     ["Republički zavod za statistiku", "lfsa_egai2d", "© Eurostat", "ILO", "CC BY 4.0", "karpathy/jobs", "d3", "MIT"].every((word) => footer.includes(word)));
 
@@ -163,10 +202,14 @@ try {
   watch(phone);
   await open(phone, "index.html#/2512");
   const map = await phone.locator("#map").boundingBox();
-  const panel = await phone.locator("#panel").boundingBox();
-  check("at 360 pixels the panel sits under the map and nothing scrolls sideways",
-    map.width <= 360 && panel.y >= map.y + map.height && (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 360,
-    `map ${map.width}×${map.height}, panel y ${panel.y}`);
+  const cardBox = await phone.locator(".column .card").boundingBox();
+  check("at 360 pixels the entry comes before the chart and nothing scrolls sideways",
+    map.width <= 360 && cardBox.y + cardBox.height <= map.y && (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 360,
+    `map ${map.width}×${map.height}, card y ${cardBox.y}`);
+  await phone.setViewportSize({ width: 390, height: 800 });
+  await open(phone, "index.html");
+  check("the page fits 390 px", (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 390,
+    String(await phone.evaluate(() => document.documentElement.scrollWidth)));
 
   check("no error in the browser's console", problems.length === 0, problems.join(" | "));
 } finally {

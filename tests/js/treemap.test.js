@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { colorFor, layout, mean, occupationValue, scaleMax, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
+import { colorFor, layout, mean, occupationValue, scaleMax, STEPS, textColor, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
 
 // d3 is vendored as a script for the browser. In Node it runs the way a browser runs a classic script: a require()
 // would read it as an ES module, because this package declares that type.
@@ -32,15 +32,33 @@ test("A tile's value is the unweighted mean of the scores of its occupations", (
 });
 
 test("Colour: light is low, dark is high, the top of the scale is the last step", () => {
-  assert.equal(colorFor("ilo", 0, 100), "#ffffb2");
-  assert.equal(colorFor("ilo", 39, 100), "#fecc5c");
-  assert.equal(colorFor("ilo", 54, 100), "#fd8d3c");
-  assert.equal(colorFor("ilo", 100, 100), "#bd0026");
-  assert.equal(colorFor("model", 10, 10), "#bd0026");
-  assert.equal(colorFor("wage", 0, 2000000), "#edf8e9");
-  assert.equal(colorFor("wage", 2000000, 2000000), "#006d2c");
-  assert.equal(colorFor("ilo", null, 100), "#d9d9d9");
-  assert.equal(colorFor("model", undefined, 10), "#d9d9d9");
+  assert.equal(colorFor("ilo", 0, 100), "#eef1f6");
+  assert.equal(colorFor("ilo", 39, 100), "#cdd7e5");
+  assert.equal(colorFor("ilo", 54, 100), "#9fb4cf");
+  assert.equal(colorFor("ilo", 100, 100), "#14355e");
+  assert.equal(colorFor("model", 10, 10), "#6b1a26");
+  assert.equal(colorFor("wage", 0, 2000000), "#eef3ea");
+  assert.equal(colorFor("wage", 2000000, 2000000), "#22471f");
+  assert.equal(colorFor("ilo", null, 100), "#dcd6c8");
+  assert.equal(colorFor("model", undefined, 10), "#dcd6c8");
+});
+
+test("Every step of every ramp carries its text at 4.5:1 or better", () => {
+  const luminance = (hex) => {
+    const channel = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * channel[0] + 0.7152 * channel[1] + 0.0722 * channel[2];
+  };
+  for (const steps of Object.values(STEPS)) {
+    steps.forEach((fill, k) => {
+      const text = textColor(fill);
+      const [a, b] = [luminance(text), luminance(fill)].sort((x, y) => y - x);
+      assert.ok((a + 0.05) / (b + 0.05) >= 4.5, `${fill} with ${text}`);
+      assert.equal(k >= 3, text !== "#1c1a17");
+    });
+  }
+  assert.equal(textColor("#dcd6c8"), "#1c1a17");  // the tile without a score
+  assert.equal(textColor("#e7e1d3"), "#1c1a17");  // the tile with no value in this layer
 });
 
 test("The top of the wage scale is the highest mean wage, rounded up to a hundred thousand", () => {

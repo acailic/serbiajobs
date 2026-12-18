@@ -1,17 +1,20 @@
-// The page: reads the address, draws the map and the panel, and wires the controls.
+// The page: the bulletin's shell, the finding, the chart, and the wiring of every control.
 import { forCode, parent, parse } from "./address.js";
-import { CODE, footerHtml, methodHtml, rzsSource } from "./about.js";
-import { escapeHtml, legendHtml, panel, prepare, textOf, tooltipText } from "./panel.js";
+import { CODE, footerHtml, methodHtml } from "./about.js";
+import { employed, missing } from "./format.js";
+import { figure, figureNumber, mark, noteHtml } from "./figures.js";
+import { finding } from "./finding.js";
+import { countsHtml, chartNote, escapeHtml, legendHtml, nameOf, panel, prepare, tooltipText } from "./panel.js";
 import { drawMap } from "./render.js";
 import { buildIndex, search } from "./search.js";
 import { currentScript, rememberScript, toCyrillic } from "./script.js";
-import { SERVE_COMMAND, STRINGS, t, ui } from "./strings.js";
-import { LAYERS } from "./treemap.js";
+import { SERVE_COMMAND, STRINGS, fill, t, ui } from "./strings.js";
+import { textColor, valueText } from "./treemap.js";
 
 const app = document.getElementById("app");
 const d3 = globalThis.d3;
-const LAYER_KEY = { ilo: "layerIlo", model: "layerModel", wage: "layerWage" };
 const SCRIPT_NAME = { lat: "Latinica", cyr: "Ćirilica" };  // each is shown in its own script
+const SOURCE_OF = { ilo: "ilo", model: "model", wage: "rzs" };
 
 let data = null;
 let index = [];
@@ -20,6 +23,10 @@ let query = "";
 let hits = [];
 let active = 0;  // the result marked in the search list
 let lastWidth = 0;
+let lastHeight = 0;
+let openNote = null;  // the mark whose source note is open
+
+const motionOk = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The code in the address: an occupation, a sub-major group, a major group, or null for an unknown or empty address.
 function selection() {
@@ -32,64 +39,63 @@ const find = (list, code) => list.find((member) => member.code === code);
 const open = (code) => { location.hash = code ? forCode(code) : ""; };
 const openResult = (code) => { query = ""; hits = []; showResults(); open(code); };
 
-function header() {
+// The running head of the bulletin: the name on the left; the year, the script and the code on the right.
+function runningHead() {
   const other = currentScript() === "cyr" ? "lat" : "cyr";
-  const layerButtons = LAYERS.map((name) =>
-    `<button data-layer="${name}" aria-pressed="${name === layer}">${ui(LAYER_KEY[name])}</button>`).join("");
-  return `<header><div class="title"><h1>${t(STRINGS.siteTitle)}</h1><p class="tagline">${ui("tagline")}</p></div>` +
-    `<div class="controls"><div class="layers" role="group" aria-label="${ui("layerLabel")}">${layerButtons}</div>` +
-    `<button id="open-method">${ui("methodOpen")}</button>` +
+  return `<header class="running"><span>${ui("bulletin")}</span>` +
+    `<span class="r">${fill("dataFor", { year: String(data.meta.lfs.year) })}` +
     `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${toCyrillic(SCRIPT_NAME[other])}</button>` +
-    `<a id="repo" href="${CODE}" aria-label="${t("Kod na GitHub-u")}">GitHub</a></div>` +
-    `<div class="search"><input id="search" type="search" autocomplete="off" spellcheck="false"` +
-    ` placeholder="${ui("searchPlaceholder")}" aria-label="${ui("searchLabel")}" aria-describedby="search-hint">` +
-    `<p class="hint" id="search-hint">${ui("searchHint")}</p><ul id="results" role="listbox" aria-label="${ui("searchLabel")}" hidden></ul></div></header>`;
+    `<a id="repo" href="${CODE}" aria-label="${t("Kod na GitHub-u")}">GitHub</a></span></header>`;
 }
 
-function crumbs(code) {
-  if (!code) return "";
-  const name = (member) => escapeName(member.name);
-  const group = find(data.groups, code[0]);
-  const items = [`<button data-code="">${ui("allGroups")}</button>`,
-    code.length === 1 ? `<span>${name(group)}</span>` : `<button data-code="${group.code}">${name(group)}</button>`];
-  if (code.length > 1) {
-    const submajor = find(data.submajors, code.slice(0, 2));
-    items.push(code.length === 2 ? `<span>${name(submajor)}</span>` : `<button data-code="${submajor.code}">${name(submajor)}</button>`);
-  }
-  return `<nav class="crumbs" aria-label="${ui("crumbsLabel")}">${items.join(" › ")}</nav>`;
-}
+// The search: one ruled line with the placeholder and the slash that focuses it; the results drop under it.
+const searchBlock = () => `<div class="find"><input id="search" type="search" autocomplete="off" spellcheck="false"` +
+  ` placeholder="${ui("searchPlaceholder")}" aria-label="${ui("searchLabel")}" aria-describedby="search-hint">` +
+  `<kbd aria-hidden="true">/</kbd><p class="hint" id="search-hint">${ui("searchHint")}</p>` +
+  `<ul id="results" role="listbox" aria-label="${ui("searchLabel")}" hidden></ul></div>`;
 
-const escapeName = (bilingual) => escapeHtml(textOf(bilingual));
+// The left column opens with the finding; an occupation has none, so its entry takes the column for now.
+const columnHead = (view, code) => (code && code.length === 4
+  ? panel(view, code)
+  : `<div class="finding">${finding(view, code).map((line) => `<p>${line}</p>`).join("")}</div>`);
 
-function resultsHtml() {
-  if (!hits.length) return query ? `<li class="empty">${ui("noResults")}</li>` : "";
-  return hits.map(({ code, via }, k) => `<li role="option" aria-selected="${k === active}"><button data-code="${code}" class="${k === active ? "active" : ""}">` +
-    `${escapeName(find(data.occupations, code).name)} <small>${code}${via ? " › " + escapeHtml(via) : ""}</small></button></li>`).join("");
-}
-
-function showResults() {
-  const list = document.getElementById("results");
-  list.innerHTML = resultsHtml();
-  list.hidden = !list.children.length;
-}
+// The sentence under the chart's caption and the three sources of the page, with their marks.
+const notesHtml = () => `<p>${ui("areaNote")}</p><p>${ui("noEstimate")}</p>` +
+  ["rzs", "ilo", "model"].map((source) => `<p>${mark(source)} ${noteHtml(source, data)}</p>`).join("");
 
 // What each tile looks like and says: a tile is a major group, or, inside one, a sub-major group.
 // `code` is the code in the address; inside a group, the sub-major group it names is marked.
 function describe(view, group, code) {
   const member = (tile) => find(group ? view.data.submajors : view.data.groups, tile.code);
+  // The figures a tile prints at its bottom: the value of the layer, then the number of the employed.
+  const figuresOf = (tile) => {
+    const m = member(tile);
+    const list = [];
+    if (!(view.layer === "wage" && m.group) && !missing(view.value(m))) {
+      list.push(figure(valueText(view.layer, view.value(m)), SOURCE_OF[view.layer]));
+    }
+    if (!missing(m.employed)) list.push(figure(employed(m.employed), "rzs"));
+    return list;
+  };
   return {
     mapLabel: ui("mapLabel"),
     selected: code && code.length > 1 ? code.slice(0, 2) : null,
     strip: ui("notPublished"),
     fill: (tile) => (tile.strip ? "url(#stripes)" : view.fill(member(tile))),
+    ink: (tile) => textColor(view.fill(member(tile))),
     label: (tile) => {
-      const [number, caption] = view.number(member(tile));
-      return `<span class="tile-name">${escapeName(member(tile).name)}</span>` +
-        `<span class="tile-number">${number}</span><span class="tile-caption">${caption}</span>`;
+      const m = member(tile);
+      const s = Math.sqrt(tile.width * tile.height);  // the type follows the size of the rectangle
+      const nameSize = Math.max(12, Math.min(26, 0.0526 * s));
+      const figSize = Math.max(18, Math.min(56, 0.1057 * s));
+      return `<span class="tile-name" style="font-size:${nameSize.toFixed(1)}px">${nameOf(m.name)}</span>` +
+        `<span class="tile-figures">${figuresOf(tile).map((f) =>
+          `<span class="tile-fig" style="font-size:${figSize.toFixed(1)}px">${f}</span>`).join("")}</span>`;
     },
-    text: (tile) => (tile.strip
-      ? `${escapeName(member(tile).name)} · ${ui("notPublished")}`
-      : tooltipText(view, member(tile))),
+    text: (tile) => {
+      const m = member(tile);
+      return tile.strip ? `${nameOf(m.name)} · ${ui("notPublished")}` : tooltipText(view, m);
+    },
   };
 }
 
@@ -100,6 +106,7 @@ function draw() {
   const members = group ? data.submajors.filter((member) => member.group === group) : data.groups;
   drawMap(d3, map, members, describe(prepare(data, layer), group, code), open);
   lastWidth = map.clientWidth;
+  lastHeight = map.clientHeight;
 }
 
 function render() {
@@ -107,14 +114,69 @@ function render() {
   const code = selection();
   document.documentElement.lang = currentScript() === "cyr" ? "sr-Cyrl" : "sr-Latn";
   document.title = t(STRINGS.siteTitle);
-  app.innerHTML = header() +
-    `<main><section class="map-column">${crumbs(code)}<div id="map" class="map"></div>${legendHtml(view)}${rzsSource()}` +
-    `</section><aside id="panel" class="panel">${panel(view, code)}</aside></main>` +
-    `<dialog id="method" aria-label="${ui("methodTitle")}"><button id="close-method" class="close" aria-label="${ui("close")}">×</button>` +
-    methodHtml(data) + `</dialog>` + footerHtml(data);
+  // The chart is the whole map, or the sub-major groups of a major group (also behind an occupation).
+  const chartCode = code && code.length === 4 ? code.slice(0, 2) : code;
+  const chartLevel = chartCode ? fill("chartSubmajors", { group: chartCode[0] }) : ui("chartGroups");
+  const byLayer = layer === "wage" ? ui("byWage") : layer === "model" ? ui("byModel") : ui("byIlo");
+  const year = layer === "wage" ? data.meta.wages.year : data.meta.lfs.year;
+  app.innerHTML = runningHead() +
+    `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="sub">${ui("subtitle")}</p>` +
+    `<div class="folio"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
+    `<section class="figure"><p class="ptitle">${figureNumber(ui("chart"), chartCode)}. ${chartLevel} ${byLayer}, ${year}.</p>` +
+    `<div id="map" class="map"></div><p class="chart-note">${chartNote(view, code)}</p>` +
+    (code && code.length === 4 ? "" : `<div id="panel">${panel(view, code)}</div>`) +
+    `</section></div>` +
+    `<footer class="notes">${notesHtml()}` +
+    `<p><button id="open-method" aria-expanded="false" aria-controls="method">${ui("methodOpen")}</button>` +
+    ` · <a href="${CODE}" aria-label="${t("Kod na GitHub-u")}">GitHub</a></p></footer>` +
+    `<section id="method" class="method" hidden aria-label="${ui("methodTitle")}">${methodHtml(data)}</section>` +
+    footerHtml(data) +
+    `<aside id="source-note" class="source-note" role="note" hidden></aside>`;
   document.getElementById("search").value = query;
   showResults();
   draw();
+}
+
+// The note about a source: one sentence, opened beside the mark that called it.
+const note = () => document.getElementById("source-note");
+
+function closeNote() {
+  const el = note();
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  el.classList.remove("open");
+  if (openNote) openNote.setAttribute("aria-expanded", "false");
+  openNote = null;
+}
+
+function toggleNote(markEl) {
+  const el = note();
+  if (!el) return;
+  if (!el.hidden && openNote === markEl) return closeNote();
+  if (openNote) openNote.setAttribute("aria-expanded", "false");
+  openNote = markEl;
+  markEl.setAttribute("aria-expanded", "true");
+  el.innerHTML = noteHtml(markEl.dataset.source, data);
+  el.hidden = false;
+  el.classList.remove("open");
+  const width = Math.min(360, window.innerWidth - 16);
+  const rect = markEl.getBoundingClientRect();
+  el.style.width = `${width}px`;
+  el.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+  el.style.top = `${Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 140))}px`;
+  requestAnimationFrame(() => el.classList.add("open"));
+}
+
+function resultsHtml() {
+  if (!hits.length) return query ? `<li class="empty">${ui("noResults")}</li>` : "";
+  return hits.map(({ code, via }, k) => `<li role="option" aria-selected="${k === active}"><button data-code="${code}" class="${k === active ? "active" : ""}">` +
+    `${nameOf(find(data.occupations, code).name)} <small>${code}${via ? " › " + escapeHtml(via) : ""}</small></button></li>`).join("");
+}
+
+function showResults() {
+  const list = document.getElementById("results");
+  list.innerHTML = resultsHtml();
+  list.hidden = !list.children.length;
 }
 
 async function share(code) {
@@ -130,11 +192,13 @@ async function share(code) {
 
 function wire() {
   app.addEventListener("click", (event) => {
-    const layerButton = event.target.closest("[data-layer]");
-    if (layerButton) {
-      layer = layerButton.dataset.layer;
-      render();
-    } else if (event.target.closest("#script-toggle")) {
+    const src = event.target.closest(".src");
+    if (src) {
+      toggleNote(src);
+      return;
+    }
+    closeNote();
+    if (event.target.closest("#script-toggle")) {
       const other = currentScript() === "cyr" ? "lat" : "cyr";
       rememberScript(other);
       const address = new URL(location.href);
@@ -142,16 +206,26 @@ function wire() {
       history.replaceState(null, "", address);
       render();
     } else if (event.target.closest("#open-method")) {
-      document.getElementById("method").showModal();
-    } else if (event.target.closest("#close-method")) {
-      document.getElementById("method").close();
+      const method = document.getElementById("method");
+      const openNow = method.hidden;
+      method.hidden = !openNow;
+      event.target.setAttribute("aria-expanded", String(openNow));
+      if (openNow) method.scrollIntoView({ behavior: motionOk() ? "smooth" : "auto", block: "start" });
     } else if (event.target.closest("#share")) {
       share(selection());
     } else if (event.target.closest("#results [data-code]")) {
       openResult(event.target.closest("[data-code]").dataset.code);
+    } else if (event.target.closest("[data-layer]")) {
+      layer = event.target.closest("[data-layer]").dataset.layer;
+      render();
     } else if (event.target.closest("[data-code]")) {
       open(event.target.closest("[data-code]").dataset.code || null);
     }
+  });
+
+  // A click outside the note and its mark closes it.
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".src") && !event.target.closest(".source-note")) closeNote();
   });
 
   app.addEventListener("input", (event) => {
@@ -183,25 +257,32 @@ function wire() {
     }
   });
 
-  // "/" moves the focus to the search, the left arrow returns to the parent, Esc closes the card.
+  // "/" moves the focus to the search; Esc closes the note, then the method, then the entry;
+  // the left arrow returns to the parent.
   document.addEventListener("keydown", (event) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
     if (event.key === "/" && !typing) {
       event.preventDefault();
       document.getElementById("search").focus();
-    } else if (event.key === "ArrowLeft" && !typing && !document.getElementById("method").open) {
+    } else if (event.key === "Escape" && openNote) {
+      closeNote();
+    } else if (event.key === "Escape" && !document.getElementById("method").hidden) {
+      document.getElementById("method").hidden = true;
+      const button = document.getElementById("open-method");
+      if (button) button.setAttribute("aria-expanded", "false");
+    } else if (event.key === "ArrowLeft" && !typing) {
       const code = selection();
       if (code) open(parent(code));
     } else if (event.key === "Escape") {
       const code = selection();
-      if (code && code.length === 4 && !document.getElementById("method").open) open(parent(code));
+      if (code && code.length === 4) open(parent(code));
     }
   });
 
-  // The map is drawn again when its width changes by a step; a smaller change keeps the drawing.
+  // The map is drawn again when its box changes by a step; a smaller change keeps the drawing.
   new ResizeObserver(() => {
     const map = document.getElementById("map");
-    if (map && Math.abs(map.clientWidth - lastWidth) >= 24) draw();
+    if (map && (Math.abs(map.clientWidth - lastWidth) >= 24 || Math.abs(map.clientHeight - lastHeight) >= 24)) draw();
   }).observe(app);
 }
 
