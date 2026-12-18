@@ -1149,7 +1149,7 @@ if __name__ == "__main__":
 - [ ] **Step 2: Run the test and see it fail**
 
 Run: `uv run python -m unittest discover -s tests`
-Expected: one error, `ModuleNotFoundError: No module named 'pipeline.core.pdf'`.
+Expected: one error, `ImportError: cannot import name 'pdf' from 'pipeline.core'`.
 
 - [ ] **Step 3: Write the helper**
 
