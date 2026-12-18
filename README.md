@@ -13,7 +13,7 @@ Svako zanimanje ima svoju stranicu sa ocenom i obrazloženjem na srpskom.
 ## Šta mapa pokazuje
 
 - **Grupe i podgrupe.** Klik na glavnu grupu otvara njene podgrupe, čija je površina broj zaposlenih. Podgrupa za
-  koju broj nije objavljen nacrtana je kao uzak trag sa nativom „nije objavljeno“.
+  koju broj nije objavljen nacrtana je kao uzak trag sa natpisom „nije objavljeno“.
 - **Tri sloja boje.** „Izloženost po ILO-u“ i „Ocena modela“ idu od svetle (nisko) do tamnocrvene (visoko). Boja
   pločice je prosek ocena zanimanja u njoj, bez obzira na to koliko je ljudi u njima zaposleno. „Zarada“ je
   prosečna godišnja zarada glavne grupe, u zelenom.
@@ -32,6 +32,10 @@ Svako zanimanje ima svoju stranicu sa ocenom i obrazloženjem na srpskom.
 | **RZS** | broj zaposlenih po glavnim i podgrupama (2025) i prosečna godišnja zarada po glavnim grupama (2022) | Anketa o radnoj snazi i Istraživanje o strukturi zarada, [Republički zavod za statistiku](https://data.stat.gov.rs/?languageCode=sr-Latn); podgrupe su iz tabele `lfsa_egai2d` [Eurostata](https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en), čiji se zbirovi poklapaju sa bazom zavoda |
 | **ILO** | ocena izloženosti od 0 do 100 za svako zanimanje | Gmyrek i saradnici 2025, ILO Working Paper 140, [CC BY 4.0](https://github.com/pgmyrek/2025_GenAI_scores_ISCO08) |
 | **model** | ocena od 0 do 10 i obrazloženje na srpskom | jezički model `glm-5.3-flash` (Z.AI), samo na osnovu službene liste zadataka zanimanja |
+
+Pun navod za ocene ILO-a: Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K.,
+Troszyński, M. 2025. *Generative AI and Jobs: A Refined Global Index of Occupational Exposure*. ILO Working Paper
+140. Geneva: International Labour Office. © ILO. [https://doi.org/10.54394/HETP0387](https://doi.org/10.54394/HETP0387).
 
 Nijedan broj na mapi nije naša procena. Ono što nije objavljeno piše „nije objavljeno“, a ono što je izvor označio
 kao manje pouzdano piše „manje pouzdano“.
@@ -57,8 +61,8 @@ uv run python -m pipeline serve             # http://127.0.0.1:8765
 ```
 
 `fetch`, `occupations`, `lfs`, `wages`, `build` i `check` su faze od kojih se `all` sastoji; `score` je zasebna
-faza: jedina koja košta i jedina kojoj treba ključ. Preuzete datoteke se čuvaju u `data/raw/`, a `--offline` koristi samo
-keš. Za probu ocene modela: `uv run python -m pipeline score --limit 5`.
+faza: jedina koja košta i jedina kojoj treba ključ. Preuzete datoteke se čuvaju u `data/raw/`: `--offline` koristi samo
+keš, a `--force` preuzima ponovo. Za probu ocene modela: `uv run python -m pipeline score --limit 5`.
 
 ## Testovi
 

@@ -32,8 +32,9 @@ polu i regionu“, godišnje: teritorija RS, oba pola, status podatka A, jedinic
 
 **Podgrupe** (43) preuzete su iz tabele `lfsa_egai2d` Eurostata za Srbiju (`geo=RS`, `sex=T`, `age=Y_GE15`),
 najnovija godina 2025. RZS u svojoj bazi objavljuje zaposlene po zanimanju samo za deset glavnih grupa, a Eurostat
-za Srbiju objavljuje i dvocifreni nivo iz iste ankete. Zbirovi podgrupa po glavnim grupama jednaki su brojevima
-RZS-a do poslednje cifre (provera 6 u `check`), pa se tabelama veruje kao jednom izvoru.
+za Srbiju objavljuje i dvocifreni nivo iz iste ankete. Zbirovi podgrupa po glavnim grupama poklapaju se sa brojevima
+RZS-a (u ovom preuzimanju razlika je 0; provera 6 u `check` dozvoljava do 50 lica), pa se tabelama veruje kao
+jednom izvoru.
 
 **Šta je obrada, a šta nije.** Hiljade su pretvorene u lica množenjem sa 1000. Više ništa: nijedan broj zaposlenih
 nije procenjen ni raspoređen.
@@ -79,7 +80,7 @@ Latinica je izvorno pismo interfejsa, a ćirilica se iz nje generiše istim prav
 M. 2025. *Generative AI and Jobs: A Refined Global Index of Occupational Exposure*. ILO Working Paper 140. Geneva:
 International Labour Office. © ILO. https://doi.org/10.54394/HETP0387. Datoteka
 `Final_Scores_ISCO08_Gmyrek_et_al_2025.xlsx` iz repozitorijuma [pgmyrek/2025_GenAI_scores_ISCO08](https://github.com/pgmyrek/2025_GenAI_scores_ISCO08)
-(izdanje `ce5fc25`), licenca CC BY 4.0.
+(komit `ce5fc25`), licenca CC BY 4.0.
 
 **Šta je preuzeto.** Za svako zanimanje njegov prosek ocena po zadacima (`mean_score_2025`), standardno odstupanje
 i kategoriju izloženosti (`potential25`). Vrednosti su između 0 i 1 i preuzete su nepromenjeno.
@@ -109,7 +110,7 @@ odgovori samo JSON objektom. Ocena se ravna po šest orijentira:
 | --- | --- |
 | 0–1 | gotovo isključivo fizički, u okruženju koje se ne može predvideti |
 | 2–3 | pretežno fizički ili licem u lice; AI pomaže oko sporednih poslova |
-| 4–5 | mešavina; AI pomože značajno u delu koji se svodi na obradu informacija |
+| 4–5 | mešavina; AI značajno pomaže u delu koji se svodi na obradu informacija |
 | 6–7 | pretežno rad sa znanjem u kom ipak treba ljudski sud, odnosi ili prisustvo |
 | 8–9 | gotovo ceo posao je za računarom |
 | 10 | rutinska obrada informacija, bez fizičkog dela |
