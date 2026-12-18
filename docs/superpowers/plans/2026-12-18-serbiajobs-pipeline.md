@@ -15,7 +15,7 @@
 - Tests use `unittest` and run with `uv run python -m unittest discover -s tests` from the repository root.
 - Docstrings and comments are in English. Text that the site shows is authored in Serbian Latin; Cyrillic is generated with `pipeline.core.srtext`.
 - Nothing is copied from karpathy/jobs: it has no licence. The scoring rubric in Task 4 is written from scratch.
-- Requests to RZS go out at most one every 1.1 seconds, with the user agent `serbiajobs/0.1 (open data pipeline)`. RZS answers 403 to curl's default agent.
+- Requests to the RZS dissemination database (data.stat.gov.rs) go out at most one every 1.1 seconds, with the user agent `serbiajobs/0.1 (open data pipeline)`; that server answers 403 to curl's default agent. The two PDFs from publikacije.stat.gov.rs are ordinary downloads.
 - Downloads are cached under `data/raw/<source_id>/` with a manifest of provenance. `data/raw/` and `data/interim/` are never committed.
 - The 427 occupations are exactly the codes of the ILO spreadsheet. No occupation gets a headcount.
 - The label of a number follows from its field: `employed` and `wage_*` are **RZS**, `ilo.*` is **ILO**, `llm.*` is **model**.
@@ -80,7 +80,8 @@ Shapes every task hands to the next. JSON files are written with `ensure_ascii=F
 - Create: `pipeline/core/__init__.py`, `pipeline/core/fetch.py`, `pipeline/core/srtext.py`, `pipeline/core/rzs.py`
 - Create: `pipeline/sources/__init__.py`, `pipeline/sources/fetcher.py`
 - Create: `tests/__init__.py`, `tests/test_fetch.py`, `tests/test_srtext.py`, `tests/test_rzs.py`, `tests/test_cli.py`
-- Create: `tests/fixtures/rzs_240003020206_page.html` (generated in step 19)
+- Create: `tests/fixtures/rzs_240003020206_page.html` (generated in step 14 from the real page)
+- Commit: `uv.lock`, which `uv run` writes the first time it runs: it pins the one dependency and what it needs
 
 **Interfaces:**
 - Consumes: nothing.
@@ -352,6 +353,8 @@ def _save(source_id: str, url: str, rel_path: str, attempt: Callable[[Path], tup
             break
         except BaseException as exc:
             tmp.unlink(missing_ok=True)
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()  # the error keeps the server's answer open: release it before the next attempt
             if n == RETRIES or not _retryable(exc):
                 raise
             wait = BACKOFF * 2 ** (n - 1)
@@ -862,7 +865,8 @@ class RzsTests(unittest.TestCase):
         self.assertIsNone(rzs.value({}))
 
     def test_load_dataset_reads_the_cached_page(self):
-        with mock.patch.object(rzs.fetch, "download", return_value=FIXTURE) as download:
+        with mock.patch.object(rzs.fetch, "download", return_value=FIXTURE) as download, \
+                mock.patch.object(rzs.time, "sleep"):  # the pause before a request is not waited for
             ds = rzs.load_dataset(SUBAREA)
         self.assertEqual(ds.indicators, ("240003020206IND01",))
         self.assertEqual(download.call_args.args, (rzs.SOURCE_ID, rzs.config.RZS_RESULT_URL.format(subarea=SUBAREA),
@@ -1094,14 +1098,14 @@ Expected: `Ran 20 tests … OK`.
 - [ ] **Step 18: Commit**
 
 ```bash
-git add pipeline/__main__.py pipeline/sources/fetcher.py tests/test_cli.py
+git add pipeline/__main__.py pipeline/sources/__init__.py pipeline/sources/fetcher.py uv.lock tests/test_cli.py
 git commit -m "Add the fetch stage and the command line"
 ```
 
 - [ ] **Step 19: Fetch the real sources once**
 
 Run: `uv run python -m pipeline fetch`
-Expected: six `↓` lines (the ILO spreadsheet, its licence, the classification PDF, the bulletin PDF, the Eurostat table, the RZS result page), none of them retried; `ls data/raw` lists `eurostat  ilo  rzs  rzs_db`, and `data/raw/rzs_db/export.json` holds a JSON list of 50 records (10 occupation nodes × 5 years).
+Expected: six `↓` lines (the ILO spreadsheet, its licence, the classification PDF, the bulletin PDF, the Eurostat table and the export of the RZS table — step 14 has already cached the RZS result page), none of them retried; `ls data/raw` lists `eurostat  ilo  rzs  rzs_db`, and `data/raw/rzs_db/export.json` holds a JSON list of 50 records (10 occupation nodes × 5 years).
 
 - [ ] **Step 20: Report**
 

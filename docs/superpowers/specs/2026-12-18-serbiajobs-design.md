@@ -102,7 +102,7 @@ Rules:
 
 Python 3.11 or later with uv. Dependencies are `openpyxl` and `pdftotext` from poppler-utils; everything else is the standard library. The command is `uv run python -m pipeline <stage>` with the stages below, and `all` for 6.1 to 6.4, 6.6 and 6.7.
 
-Downloads are cached under `data/raw/<source>/` with a manifest that records url, sha256, size and time. `--offline` uses only the cache. Requests to RZS are at least 1.1 seconds apart.
+Downloads are cached under `data/raw/<source>/` with a manifest that records url, sha256, size and time. `--offline` uses only the cache. Requests to the RZS dissemination database are at least 1.1 seconds apart; the two PDFs are ordinary downloads.
 
 **6.1 `fetch`** downloads the ILO spreadsheet at the pinned commit, the classification PDF, the bulletin PDF and the Eurostat table, and exports the RZS table.
 
