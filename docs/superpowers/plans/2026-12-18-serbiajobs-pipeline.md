@@ -266,7 +266,7 @@ if __name__ == "__main__":
 - [ ] **Step 4: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_fetch -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.core.fetch'`.
+Expected: `ImportError: cannot import name 'fetch' from 'pipeline.core'`.
 
 - [ ] **Step 5: Write fetch.py**
 
@@ -1267,7 +1267,7 @@ if __name__ == "__main__":
 - [ ] **Step 2: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_ilo -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.sources.ilo'`.
+Expected: `ImportError: cannot import name 'ilo' from 'pipeline.sources'`.
 
 - [ ] **Step 3: Write the reader**
 
@@ -1420,7 +1420,7 @@ if __name__ == "__main__":
 - [ ] **Step 7: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_classification -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.sources.classification'`.
+Expected: `ImportError: cannot import name 'classification' from 'pipeline.sources'`.
 
 - [ ] **Step 8: Write the parser**
 
@@ -1567,7 +1567,7 @@ if __name__ == "__main__":
 - [ ] **Step 12: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_occupations -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.sources.occupations'`.
+Expected: `ImportError: cannot import name 'occupations' from 'pipeline.sources'`.
 
 - [ ] **Step 13: Write the stage**
 
@@ -1786,7 +1786,7 @@ if __name__ == "__main__":
 - [ ] **Step 2: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_lfs -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.sources.lfs'`.
+Expected: `ImportError: cannot import name 'lfs' from 'pipeline.sources'`.
 
 - [ ] **Step 3: Write lfs.py**
 
@@ -1984,7 +1984,7 @@ if __name__ == "__main__":
 - [ ] **Step 6: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_wages -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.sources.wages'`.
+Expected: `ImportError: cannot import name 'wages' from 'pipeline.sources'`.
 
 - [ ] **Step 7: Write wages.py**
 
@@ -2260,7 +2260,7 @@ if __name__ == "__main__":
 - [ ] **Step 2: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_llm -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.sources.llm'`.
+Expected: `ImportError: cannot import name 'llm' from 'pipeline.sources'`.
 
 - [ ] **Step 3: Write the stage**
 
@@ -2624,7 +2624,7 @@ if __name__ == "__main__":
 - [ ] **Step 3: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_build -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.build'`.
+Expected: `ImportError: cannot import name 'build' from 'pipeline'`.
 
 - [ ] **Step 4: Write build.py**
 
@@ -2988,7 +2988,7 @@ if __name__ == "__main__":
 - [ ] **Step 7: Run the tests to see them fail**
 
 Run: `uv run python -m unittest tests.test_check -v`
-Expected: `ModuleNotFoundError: No module named 'pipeline.check'`.
+Expected: `ImportError: cannot import name 'check' from 'pipeline'`.
 
 - [ ] **Step 8: Write check.py**
 
