@@ -46,8 +46,8 @@ export function methodHtml(data) {
     label(t("RZS"),
       p("Broj zaposlenih i zarade. Zaposleni po zanimanju su iz Ankete o radnoj snazi za ", String(lfsYear),
         ". godinu, preuzeti iz tabele ", raw("<code>lfsa_egai2d</code>"),
-        " Eurostata, koja je objavljuje za deset glavnih grupa i 43 podgrupe; svaka glavna grupa poklapa se sa " +
-        "bazom podataka Republičkog zavoda za statistiku. Zarade su iz biltena " +
+        " Eurostata, u kojoj Eurostat objavljuje tu anketu za deset glavnih grupa i 43 podgrupe; svaka glavna grupa " +
+        "poklapa se sa bazom podataka Republičkog zavoda za statistiku. Zarade su iz biltena " +
         "„Istraživanje o strukturi zarada, ", String(wageYear),
         "“, tabela 2.1.4: prosečna godišnja zarada u dinarima, objavljena za devet glavnih grupa; za vojna " +
         "zanimanja nije objavljena.")) +

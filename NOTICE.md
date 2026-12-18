@@ -90,7 +90,8 @@ Izvor: Republički zavod za statistiku.
 
 ## Eurostat
 
-The number of employed by sub-major group (2025) is from dataset `lfsa_egai2d`, extracted on 2026-12-18:
+The numbers of employed by major group and by sub-major group (2025) are from dataset `lfsa_egai2d`, extracted
+on 2026-12-18:
 <https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en>. © Eurostat.
 
 ## Language model

@@ -15,7 +15,7 @@ test("The method panel names the model as written and keeps the citation and the
   assert.ok(html.includes("Anketa o radnoj snazi ne pokriva Kosovo i Metohiju."));
   assert.ok(html.includes("<code>lfsa_egai2d</code>"));
   // The numbers of the employed come from Eurostat's table at both levels; RZS is the cross-check. Nine wages.
-  assert.ok(html.includes("preuzeti iz tabele <code>lfsa_egai2d</code> Eurostata, koja je objavljuje"));
+  assert.ok(html.includes("preuzeti iz tabele <code>lfsa_egai2d</code> Eurostata, u kojoj Eurostat objavljuje tu anketu"));
   assert.ok(html.includes("objavljena za devet glavnih grupa"));
   assert.ok(!html.includes("10 glavnih grupa"));
   assert.ok(html.includes("<code>uv run python -m pipeline score</code>"));

@@ -83,11 +83,13 @@ try {
     (await marked.count()) === 1 && (await marked.getAttribute("aria-label")).includes("Zarada:") &&
     (await page.locator("#panel .row", { hasText: "manje pouzdano" }).count()) === 1);
   await open(page, "index.html#/6111");
-  const card6 = await text(page, "#panel .card");
+  const wageLine = "dinara godišnje · RZS · manje pouzdano";
+  const card6 = await text(page, "#panel .card");  // the page opens in the ILO layer
   await page.click("[data-layer='wage']");
+  const inWage = await text(page, "#panel .card");
+  await page.click("[data-layer='model']");
   check("the card of an occupation of that group marks the wage in every layer",
-    card6.includes("dinara godišnje · RZS · manje pouzdano") &&
-    (await text(page, "#panel .card")).includes("dinara godišnje · RZS · manje pouzdano"));
+    card6.includes(wageLine) && inWage.includes(wageLine) && (await text(page, "#panel .card")).includes(wageLine));
 
   await open(page, "index.html?script=cyr");
   check("script=cyr shows the page in Cyrillic", (await text(page, "h1")) === toCyrillic("AI i zanimanja u Srbiji") &&
