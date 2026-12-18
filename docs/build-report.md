@@ -1,6 +1,6 @@
 # Build report
 
-Built 2026-12-18T12:10:26+00:00, with the Labour Force Survey of 2025.
+Built 2026-12-18T12:48:29+00:00, with the Labour Force Survey of 2025.
 
 ## Counts
 
@@ -15,433 +15,6 @@ Built 2026-12-18T12:10:26+00:00, with the Labour Force Survey of 2025.
 
 ## Occupations without a model score
 
-- 1111 Nosioci izvršnih i zakonodavnih funkcija
-- 1112 Visoki državni službenici (funkcioneri)
-- 1113 Traditional Chiefs and Heads of Villages
-- 1114 Visoki funkcioneri organizacija od posebnog interesa
-- 1120 Direktori poslovnih subjekata i izvršni direktori
-- 1211 Finansijski direktori (rukovodioci/direktori finansija)
-- 1212 Rukovodioci/direktori za ljudske resurse (kadrovske poslove)
-- 1213 Rukovodioci/direktori programske politike i planiranja
-- 1219 Rukovodioci/direktori poslovnih usluga i administracije, nerazvrstani na drugom mestu
-- 1221 Rukovodioci/direktori prodaje i marketinga
-- 1222 Rukovodioci/direktori reklamno-propagandnih aktivnosti i odnosa sa javnošću
-- 1223 Rukovodioci/direktori istraživačko-razvojnih aktivnosti
-- 1311 Rukovodioci/direktori proizvodnje u poljoprivredi i šumarstvu
-- 1312 Rukovodioci/direktori proizvodnje u ribarstvu (uzgoju i izlovu ribe)
-- 1321 Rukovodioci/direktori u prerađivačkoj industriji
-- 1322 Rukovodioci/direktori u oblasti rudarstva
-- 1323 Rukovodioci/direktori u oblasti građevinarstva
-- 1324 Rukovodioci/direktori nabavke i distribucije
-- 1330 Rukovodioci/direktori u oblasti informaciono-komunikacionih tehnologija
-- 1341 Rukovodioci/direktori stručnih službi u ustanovama za brigu o deci i mladima
-- 1342 Rukovodioci/direktori stručnih službi u zdravstvenim ustanovama
-- 1343 Rukovodioci/direktori stručnih službi u ustanovama za brigu o odraslim i starim licima
-- 1344 Rukovodioci/direktori stručnih službi u ustanovama socijalne zaštite
-- 1345 Rukovodioci/direktori stručnih službi u obrazovnim ustanovama
-- 1346 Rukovodioci/direktori stručnih službi u oblasti finansijskih i osiguravajućih ustanova
-- 1349 Rukovodioci/direktori stručnih službi u zdravstvu, socijalnoj zaštiti, obrazovanju, finansijama, osiguranju, naučnoistraživačkoj delatnosti i kulturi, nerazvrstani na drugom mestu
-- 1411 Rukovodioci/direktori hotela
-- 1412 Rukovodioci/direktori restorana
-- 1420 Rukovodioci/direktori veleprodaje i maloprodaje
-- 1431 Rukovodioci/direktori sportskih, rekreativnih i zabavnih centara
-- 2111 Fizičari i astronomi
-- 2112 Meteorolozi
-- 2113 Hemičari i fizikohemičari
-- 2114 Geolozi i geofizičari
-- 2120 Matematičari, aktuari (stručnjaci osiguranja) i statističari
-- 2131 Biolozi, botaničari, zoolozi i srodni stručnjaci
-- 2132 Stručnjaci i savetodavci u oblasti poljoprivrede, šumarstva i ribarstva
-- 2133 Ekolozi
-- 2141 Industrijski i procesni inženjeri
-- 2142 Građevinski inženjeri
-- 2143 Inženjeri za zaštitu životne sredine
-- 2144 Mašinski inženjeri
-- 2145 Hemijski inženjeri i tehnolozi
-- 2146 Inženjeri rudarstva, metalurgije i srodni stručnjaci
-- 2149 Stručnjaci tehničkih nauka (osim elektrotehničkih), nerazvrstani na drugom mestu
-- 2151 Inženjeri elektrotehnike i elektroenergetike
-- 2152 Inženjeri elektronike
-- 2153 Inženjeri telekomunikacija
-- 2161 Arhitekte
-- 2162 Inženjeri za pejzažnu arhitekturu
-- 2163 Industrijski dizajneri i kreatori
-- 2164 Urbanisti i saobraćajni projektanti
-- 2165 Kartografi i geodeti
-- 2166 Grafički i multimedijski dizajneri
-- 2211 Doktori opšte medicine
-- 2212 Doktori medicine - specijalisti
-- 2221 Stručnjaci zdravstvene nege - medicinske sestre
-- 2222 Strukovne ginekološko-akušerske sestre i strukovne babice
-- 2230 Doktori stručnjaci tradicionalne i alternativne medicine
-- 2240 Paramedical Practitioners
-- 2250 Doktori veterinarske medicine
-- 2261 Stomatolozi
-- 2262 Farmaceuti
-- 2263 Sanitarno-ekološki inženjeri-specijalisti
-- 2264 Fizioterapeuti
-- 2265 Dijetetičari i nutricionisti
-- 2266 Audiolozi i logopedi
-- 2267 Optometričari
-- 2269 Zdravstveni stručnjaci, nerazvrstani na drugom mestu
-- 2310 Nastavnici akademskih studija
-- 2320 Nastavnici strukovnih studija i srednjeg stručnog obrazovanja
-- 2330 Nastavnici srednjeg opšteg i umetničkog obrazovanja
-- 2341 Nastavnici u osnovnom obrazovanju
-- 2342 Vaspitači u predškolskom obrazovanju
-- 2351 Andragozi, pedagozi i stručnjaci za sistemska pitanja obrazovanja i vaspitanja
-- 2352 Nastavnici i vaspitači za decu sa posebnim potrebama
-- 2353 Nastavnici jezika van formalnog obrazovanja
-- 2354 Nastavnici muzike van formalnog obrazovanja
-- 2355 Nastavnici umetnosti van formalnog obrazovanja
-- 2356 Instruktori informacionih tehnologija
-- 2359 Stručnjaci za obrazovanje i vaspitanje, nerazvrstani na drugom mestu
-- 2411 Računovodstveni stručnjaci
-- 2412 Finansijski i investicioni savetnici
-- 2413 Finansijski analitičari
-- 2421 Analitičari organizacije i upravljanja
-- 2422 Stručnjaci strateškog planiranja
-- 2423 Stručnjaci za karijerno vođenje i savetovanje
-- 2424 Stručnjaci za obuku i profesionalni razvoj
-- 2431 Stručnjaci za propagandne aktivnosti i marketing
-- 2432 Stručnjaci za odnose sa javnošću
-- 2433 Stručnjaci za prodaju tehničke i medicinske opreme (osim IKT)
-- 2434 Stručnjaci za prodaju informaciono-komunikacione tehnologije (IKT)
-- 2511 Sistem-analitičari
-- 2512 Stručnjaci za razvoj softvera (projektanti softvera i analitičari)
-- 2513 Stručnjaci za razvoj internetskih aplikacija i multimedijalnih sadržaja
-- 2514 Programeri aplikacija
-- 2519 Projektanti softvera i aplikacija i analitičari, nerazvrstani na drugom mestu
-- 2521 Dizajneri i administratori baza podataka
-- 2522 Sistem-administratori
-- 2523 Stručnjaci za računarske mreže
-- 2529 Stručnjaci za baze podataka i mreže, nerazvrstani na drugom mestu
-- 2611 Advokati
-- 2612 Sudije
-- 2619 Pravnici, nerazvrstani na drugom mestu
-- 2621 Arhivisti i kustosi
-- 2622 Bibliotekari, dokumentalisti i srodni
-- 2631 Stručnjaci ekonomije
-- 2632 Sociolozi, arheolozi, antropolozi i srodni stručnjaci
-- 2633 Filozofi, istoričari i politikolozi
-- 2634 Psiholozi
-- 2635 Stručnjaci za socijalni rad i savetovanje
-- 2636 Verski stručnjaci, velikodostojnici i teolozi
-- 2641 Književnici i srodni
-- 2642 Novinari i urednici
-- 2643 Prevodioci, tumači i ostali lingvisti
-- 2651 Likovni umetnici (slikari i vajari)
-- 2652 Muzičari - instrumentalisti, pevači i kompozitori
-- 2653 Plesači i koreografi
-- 2654 Filmski i pozorišni režiseri, producenti i srodni
-- 2655 Glumci
-- 2656 Spikeri na radiju, televiziji i drugim medijima
-- 2659 Umetnici, nerazvrstani na drugom mestu
-- 3111 Stručni saradnici i tehničari u oblasti fizike i hemije
-- 3112 Stručni saradnici i tehničari u građevinarstvu
-- 3113 Stručni saradnici i tehničari u elektrotehnici
-- 3114 Stručni saradnici i tehničari u elektronici
-- 3115 Stručni saradnici i tehničari u mašinstvu
-- 3116 Stručni saradnici i tehničari hemijskih tehnologija
-- 3117 Stručni saradnici i tehničari u rudarstvu i metalurgiji
-- 3118 Tehnički crtači
-- 3119 Stručni saradnici i tehničari u fizici i tehničkim naukama, nerazvrstani na drugom mestu
-- 3121 Nadzornici rudnika
-- 3122 Nadzornici proizvodnje u prerađivačkoj industriji
-- 3123 Građevinski nadzornici
-- 3131 Operateri postrojenja za proizvodnju energije
-- 3132 Operateri peći za spaljivanje otpada i operateri prerade vode
-- 3133 Kontrolori hemijskih postrojenja i procesa
-- 3134 Operateri postrojenja za rafinisanje nafte i prirodnog gasa
-- 3135 Kontrolori metalurških procesa
-- 3141 Stručni saradnici i tehničari u biološkim naukama (osim medicinskih)
-- 3142 Stručni saradnici i tehničari u poljoprivredi
-- 3143 Stručni saradnici i tehničari u šumarstvu
-- 3151 Brodski inženjeri i tehničari
-- 3152 Brodski oficiri palube i navigatori
-- 3153 Piloti aviona i srodna zanimanja
-- 3154 Kontrolori letenja
-- 3155 Inženjeri i tehničari elektronike za bezbednost avio-saobraćaja
-- 3211 Inženjeri medicinske radiologije i radiološki tehničari
-- 3212 Strukovni inženjeri i tehničari medicinske laboratorije
-- 3213 Farmaceutski tehničari
-- 3214 Medicinski i zubni tehničari-protetičari
-- 3221 Medicinske sestre-tehničari
-- 3222 Babice
-- 3230 Tehničari tradicionalne i alternativne medicine
-- 3240 Veterinarski tehničari i pomoćnici
-- 3251 Stomatološke sestre-tehničari
-- 3252 Medicinski tehničari za zdravstvene informacije i kartoteku
-- 3253 Strukovne patronažne sestre i patronažne sestre-tehničari
-- 3254 Optičari
-- 3255 Fizioterapeutski tehničari
-- 3256 Medicinski pomoćnici
-- 3257 Inspektori zaštite životne sredine i sanitarni inspektori
-- 3258 Zdravstveni tehničari u vozilu hitne pomoći
-- 3259 Zdravstveni tehničari, nerazvrstani na drugom mestu
-- 3311 Finansijski dileri, dileri hartijima od vrednosti i brokeri
-- 3312 Stručni saradnici za kreditne poslove i zajmove
-- 3313 Stručni saradnici računovodstva i knjigovodstva
-- 3314 Stručni saradnici u statistici, matematici i aktuarstvu
-- 3315 Procenitelji vrednosti i procenitelji štete
-- 3321 Zastupnici osiguranja
-- 3322 Komercijalni i trgovinski zastupnici
-- 3323 Nabavljači
-- 3324 Trgovinski posrednici
-- 3331 Špediteri i saradnici na poslovima carinjenja
-- 3332 Organizatori konferencija i drugih događaja
-- 3333 Posrednici u zapošljavanju
-- 3334 Agenti za nekretnine
-- 3339 Agenti poslovnih usluga, nerazvrstani na drugom mestu
-- 3341 Šefovi administrativnih poslova
-- 3342 Sekretari za pravne poslove
-- 3343 Administrativni i poslovni sekretari
-- 3344 Sekretari za medicinske poslove
-- 3351 Carinski i pogranični inspektori
-- 3352 Poreski državni službenici
-- 3353 Državni službenici socijalnog osiguranja
-- 3354 Državni službenici za izdavanje dozvola i isprava
-- 3355 Policijski inspektori
-- 3359 Carinski, poreski i srodni državni službenici, nerazvrstani na drugom mestu
-- 3411 Stručni saradnici u oblasti prava i srodni
-- 3412 Stručni saradnici u oblasti socijalnog rada
-- 3413 Bogoslovi i pomoćnici verskih službenika
-- 3421 Sportisti
-- 3422 Sportski treneri, instruktori, sudije i službenici
-- 3423 Instruktori fitnesa i rekreacije i voditelji sportskih aktivnosti
-- 3431 Fotografi
-- 3432 Dizajneri enterijera i dekorateri
-- 3433 Galerijski, bibliotečki, arhivski i muzejski saradnici i saradnici drugih ustanova zaštite kulturnog nasleđa
-- 3434 Glavni kuvari, kulinari i kulinarski tehničari
-- 3511 Operateri informaciono-komunikacione tehnologije (IKT)
-- 3512 Stručni saradnici i tehničari informaciono-komunikacione tehnologije za korisničku podršku
-- 3513 Stručni saradnici i tehničari za kompjuterske mreže i sisteme
-- 3514 Veb-tehničari
-- 3521 Stručni saradnici i tehničari emitovanja i audio-vizuelne tehnike
-- 3522 Stručni saradnici i tehničari za telekomunikacionu tehniku
-- 4110 Službenici za opšte administrativne poslove
-- 4120 Administrativno-tehnički sekretari
-- 4131 Daktilografi i operateri za obradu teksta
-- 4132 Operateri unosa podataka
-- 4211 Bankarski i srodni šalterski službenici
-- 4212 Kladioničari, krupijei i srodni
-- 4213 Zalagaoničari
-- 4214 Naplaćivači dugova i srodni
-- 4221 Službenici turističkih agencija i srodni
-- 4222 Službenici u informativnim centrima
-- 4223 Telefonisti
-- 4224 Hotelski recepcioneri
-- 4225 Službenici za zahteve i reklamacije
-- 4226 Recepcioneri na prijavnicama
-- 4227 Anketari
-- 4229 Službenici na informisanju stranaka i srodni, nerazvrstani na drugom mestu
-- 4311 Računovodstveni i knjigovodstveni službenici
-- 4312 Statistički, finansijski i službenici osiguranja
-- 4313 Službenici za obračun zarada
-- 4321 Skladištari
-- 4322 Službenici za planiranje i evidentiranje u proizvodnji i srodni
-- 4323 Službenici koordiniranja i evidentiranja transporta
-- 4411 Bibliotečki službenici
-- 4412 Poštari – službenici na obavljanju poštanskih usluga
-- 4413 Šifranti, korektori i srodni
-- 4414 Pisari i srodni
-- 4415 Službenici za razvrstavanje, arhiviranje i kopiranje dokumenata
-- 4416 Službenici za kadrovske poslove
-- 4419 Administrativni službenici, nerazvrstani na drugom mestu
-- 5111 Zemaljski, avio i brodski stjuardi
-- 5112 Kondukteri i kontrolori voznih isprava
-- 5113 Turistički vodiči i pratioci na putovanjima
-- 5120 Kuvari
-- 5131 Konobari
-- 5132 Barmeni
-- 5141 Frizeri i srodni
-- 5142 Kozmetičari i srodni
-- 5151 Nadzornici održavanja čistoće u poslovnim prostorima
-- 5152 Kućepazitelji u domaćinstvima
-- 5153 Kućepazitelji u stambenim i poslovnim zgradama
-- 5161 Astrolozi, proroci i srodni
-- 5162 Lični pratioci i lični sobari
-- 5163 Pogrebnici i srodni
-- 5164 Zanimanja za negu i čuvanje kućnih ljubimaca
-- 5165 Instruktori vožnje drumskih motornih vozila
-- 5169 Zanimanja ličnih usluga, nerazvrstana na drugom mestu
-- 5211 Prodavci na tezgama i pijacama
-- 5212 Prodavci hrane na ulici i drugim javnim mestima
-- 5221 Trgovci – vlasnici trgovina
-- 5222 Poslovođe prodavnica
-- 5223 Prodavci u prodavnicama
-- 5230 Kasiri i biletari
-- 5241 Manekeni i modeli
-- 5242 Demonstratori proizvoda
-- 5243 Trgovački putnici
-- 5244 Prodavci kataloške prodaje
-- 5245 Točioci goriva
-- 5246 Prodavci brze hrane
-- 5311 Zanimanja za negu i čuvanje dece
-- 5312 Pedagoški asistenti
-- 5321 Zanimanja za ličnu zdravstvenu negu i pomoć u zdravstvenim i srodnim ustanovama
-- 5322 Zanimanja za ličnu zdravstvenu negu i pomoć u kući
-- 5329 Zanimanja za ličnu zdravstvenu negu i pomoć, nerazvrstana na drugom mestu
-- 5411 Vatrogasci
-- 5412 Policajci
-- 5413 Čuvari zatvora
-- 5414 Radnici fizičko-tehničkog obezbeđenja
-- 5419 Zanimanja obezbeđenja i zaštite, nerazvrstana na drugom mestu
-- 6111 Uzgajivači ratarskih kultura i povrća
-- 6112 Voćari, vinogradari i srodni
-- 6113 Baštovani, rasadničari i zanimanja hortikulture
-- 6114 Uzgajivači mešovitih biljnih kultura
-- 6121 Uzgajivači stoke i proizvođači mleka
-- 6122 Uzgajivači živine
-- 6123 Uzgajivači pčela i svilenih buba
-- 6129 Tržišno orijentisani uzgajivači životinja, nerazvrstani na drugom mestu
-- 6130 Tržišno orijentisani ratarsko-stočarski proizvođači
-- 6210 Šumari i srodni
-- 6221 Uzgajivači riba i vodenih kultura
-- 6222 Ribari na rekama i jezerima
-- 6223 Ribari na moru
-- 6224 Lovci i zamkari
-- 6310 Zemljoradnici za sopstvene potrebe
-- 6320 Uzgajivači stoke za sopstvene potrebe
-- 6330 Ratarsko-stočarski proizvođači za sopstvene potrebe
-- 6340 Ribari, lovci, zamkari i sakupljači šumskih plodova za sopstvene potrebe
-- 7111 Graditelji manjih i montažnih objekata
-- 7112 Zidari
-- 7113 Obrađivači kamena i kamenoresci
-- 7114 Armirači, betonirci i finišeri betona
-- 7115 Tesari i građevinski stolari
-- 7119 Izvođači osnovnih građevinskih radova, nerazvrstani na drugom mestu
-- 7121 Krovopokrivači
-- 7122 Podopolagači i keramičari
-- 7123 Gipsari i fasaderi
-- 7124 Izolateri
-- 7125 Stakloresci i zastakljivači
-- 7126 Vodoinstalateri i monteri cevovoda
-- 7127 Instalateri i mehaničari sistema za klimatizaciju
-- 7131 Moleri i srodni
-- 7132 Farbari i lakireri
-- 7133 Čistači fasada i dimovoda
-- 7211 Kalupari, jezgrari i livci
-- 7212 Zavarivači i rezači plamenom
-- 7213 Limari
-- 7214 Monteri metalnih konstrukcija
-- 7215 Monteri čelične užadi i kablova
-- 7221 Kovači i preseri metala
-- 7222 Alatničari i srodni
-- 7223 Podešavači i upravljači alatnim mašinama
-- 7224 Brusači, polireri i oštrači alata
-- 7231 Auto-mehaničari
-- 7232 Avio-mehaničari
-- 7233 Mehaničari poljoprivrednih i industrijskih mašina
-- 7234 Mehaničari za popravku bicikala i srodni
-- 7311 Precizni mehaničari
-- 7312 Izrađivači i štimeri muzičkih instrumenata
-- 7313 Juveliri i izrađivači nakita
-- 7314 Grnčari i srodni
-- 7315 Izrađivači i obrađivači stakla
-- 7316 Firmopisci, dekorateri i graveri
-- 7317 Obrađivači drveta i drugih prirodnih materijala ručnim alatom
-- 7318 Izrađivači i obrađivači tekstila, kože i srodnih materijala ručnim alatom
-- 7321 Zanimanja pripreme za štampu
-- 7322 Štampari
-- 7323 Dorađivači štampe i knjigovesci
-- 7411 Električari i elektroinstalateri u objektima
-- 7412 Elektromehaničari i podešavači
-- 7413 Instalateri i serviseri električnih instalacija i mreža
-- 7421 Mehaničari i serviseri elektronskih mašina, instrumenata i opreme
-- 7422 Instalateri i serviseri informaciono-komunikacionih uređaja
-- 7511 Mesari i srodni
-- 7512 Pekari, poslastičari i srodni
-- 7513 Proizvođači mlečnih proizvoda
-- 7514 Prerađivači voća i povrća i srodni
-- 7515 Degustatori i ocenjivači hrane i pića
-- 7516 Prerađivači duvana i proizvođači duvanskih proizvoda
-- 7521 Zanimanja primarne obrade drveta
-- 7522 Stolari i srodni
-- 7523 Rukovaoci i podešavači mašina za obradu drveta
-- 7531 Krojači, krznari i šeširdžije
-- 7532 Modelari, šabloneri i rezači odeće i srodni
-- 7533 Šivači, vezioci i srodni
-- 7534 Tapetari i srodni
-- 7535 Štavljači i obrađivači kože i krzna
-- 7536 Obućari, kožni galanteristi i srodni
-- 7541 Ronioci
-- 7542 Mineri
-- 7543 Ispitivači kvaliteta i ocenjivači proizvoda, osim hrane i pića
-- 7544 Zaprašivači i suzbijači štetočina i korova
-- 7549 Zanimanja srodna zanatskim, nerazvrstana na drugom mestu
-- 8111 Rudari i rukovaoci postrojenjima u rudnicima i kamenolomima
-- 8112 Rukovaoci postrojenjima za preradu nemetala
-- 8113 Rukovaoci opremom za dubinsko bušenje i srodni
-- 8114 Rukovaoci mašinama u proizvodnji cementa, kamena i drugih nemetala
-- 8121 Rukovaoci metalurškim pećima i srodni
-- 8122 Rukovaoci mašinama i uređajima za doradu metala
-- 8131 Rukovaoci mašinama i uređajima za proizvodnju hemijskih proizvoda
-- 8132 Rukovaoci mašinama i uređajima za proizvodnju foto-materijala i izradu fotografija
-- 8141 Rukovaoci mašinama za proizvodnju i preradu gume
-- 8142 Rukovaoci mašinama za proizvodnju i preradu plastike
-- 8143 Rukovaoci mašinama za proizvodnju predmeta od papira
-- 8151 Rukovaoci mašinama za pripremu vlakana, predenje i namotavanje
-- 8152 Rukovaoci mašinama za tkanje i pletenje
-- 8153 Rukovaoci mašinama za šivenje u industriji
-- 8154 Rukovaoci mašinama za doradu prediva i tekstila
-- 8155 Rukovaoci mašinama za pripremu i obradu kože i krzna
-- 8156 Rukovaoci mašinama za proizvodnju obuće i kožne galanterije
-- 8157 Rukovaoci mašinama za uslužno pranje i peglanje veša
-- 8159 Rukovaoci mašinama za proizvodnju tekstila, obradu kože i krzna i srodna zanimanja, nerazvrstana na drugom mestu
-- 8160 Rukovaoci mašinama za proizvodnju prehrambenih i srodnih proizvoda
-- 8171 Rukovaoci mašinama i uređajima u procesu proizvodnje papirne mase i papira
-- 8172 Rukovaoci mašinama i uređajima u procesu obrade i prerade drveta
-- 8181 Rukovaoci mašinama i uređajima u procesu proizvodnje stakla i keramike
-- 8182 Rukovaoci parnim mašinama i kotlovima
-- 8183 Rukovaoci mašinama za pakovanje, flaširanje i etiketiranje
-- 8211 Monteri mehaničkih mašina
-- 8212 Monteri električne i elektronske opreme
-- 8219 Monteri proizvoda, nerazvrstani na drugom mestu
-- 8311 Mašinovođe
-- 8312 Železnički kočničari, signalisti i skretničari
-- 8321 Vozači motocikala
-- 8322 Vozači automobila, taksija i dostavnih vozila
-- 8331 Vozači autobusa, trolejbusa i tramvaja
-- 8332 Vozači teških teretnih vozila i kamiona
-- 8341 Rukovaoci poljoprivrednom i šumskom mehanizacijom
-- 8342 Rukovaoci mehanizacijom za zemljane radove i srodni
-- 8343 Rukovaoci dizalicama, kranovima i srodni
-- 8344 Rukovaoci pretovarnom mehanizacijom
-- 8350 Brodska posada i srodni
-- 9111 Kućne pomoćnice i čistači u domaćinstvima
-- 9112 Čistači i pomoćno osoblje u hotelima, preduzećima i drugim zatvorenim prostorima
-- 9121 Perači i pegleri rublja, ručno
-- 9122 Čistači i perači vozila
-- 9123 Perači prozora
-- 9129 Ostali čistači i pomoćno osoblje
-- 9211 Jednostavna zanimanja u ratarstvu
-- 9212 Jednostavna zanimanja u stočarstvu
-- 9213 Jednostavna zanimanja u ratarsko-stočarskoj proizvodnji
-- 9214 Jednostavna zanimanja u vrtlarstvu i hortikulturi
-- 9215 Jednostavna zanimanja u šumarstvu
-- 9216 Jednostavna zanimanja u ribarstvu
-- 9311 Jednostavna zanimanja u rudnicima i kamenolomima
-- 9312 Jednostavna zanimanja na gradilištima niskogradnje
-- 9313 Jednostavna zanimanja na gradilištima visokogradnje
-- 9321 Pakeri, ručno
-- 9329 Ostala jednostavna zanimanja u prerađivačkoj industriji
-- 9331 Rukovaoci vozilima na mehanički pogon
-- 9332 Upravljači zaprežnim vozilima
-- 9333 Manipulanti teretom
-- 9334 Manipulanti robom u trgovini
-- 9411 Pripremači brze hrane
-- 9412 Kuhinjski pomoćnici
-- 9510 Jednostavna uslužna zanimanja koja se obavljaju na ulici
-- 9520 Ulični prodavci neprehrambenih proizvoda
-- 9611 Zanimanja na sakupljanju i odvoženju otpada
-- 9612 Sakupljači sekundarnih sirovina
-- 9613 Čistači ulica i srodni
-- 9621 Kuriri, dostavljači i bagažisti
-- 9622 Jednostavna zanimanja za sporedne poslove
-- 9623 Čitači brojila i opsluživači automata
-- 9624 Vodonoše i sakupljači ogrevnog drveta
-- 9629 Jednostavna zanimanja, nerazvrstana na drugom mestu
 
 ## Not published or less reliable
 
@@ -454,6 +27,66 @@ Built 2026-12-18T12:10:26+00:00, with the Labour Force Survey of 2025.
 
 ## The 30 highest scores of the model
 
+- 9 — 2514 Programeri aplikacija: Ceo posao se obavlja za računarom i sastoji se od pisanja i održavanja koda, testiranja i dokumentacije — oblasti u kojima AI već snažno pomaže i brzo napreduje. Alatke za generisanje i ispravljanje koda mogu radnika učiniti znatno produktivnijim, pa za iste zadatke treba manje ljudi. Ljudski sud ostaje potreban za složeniju arhitekturu i komunikaciju sa klijentima, ali to više ne čini većinu posla.
+- 9 — 3313 Stručni saradnici računovodstva i knjigovodstva: Ceo posao se obavlja za računarom na strukturiranim finansijskim podacima: vođenje evidencija, provera dokumenata i izrada izveštaja su zadaci koje AI i moderna softverska rešenja već danas obavljaju brzo i pouzdano. Preostali ljudski elementi, poput rešavanja problema i nadzora nad knjigovođama, su uski i sami se smanjuju jer se i poslovi podređenih službenika automatizuju. Zato je izloženost vrlo visoka, tek nešto ispod maksimuma zbog potrebe za osnovnim ljudskim nadzorom i odgovornošću.
+- 9 — 4110 Službenici za opšte administrativne poslove: Gotovo svi zadaci su rutinska obrada informacija za računarom: evidencije, prepisivanje, provera brojeva, rutinska korespondencija i odgovaranje na upite — sve to AI i automatizacija već dobro obavljaju. Fizički deo (sortiranje pošte, fotokopiranje) je mali i opada. Ostaje tek potreba da neko koordinira i preuzme nepravilne slučajeve, pa je izloženost vrlo visoka, ali ne potpuna.
+- 9 — 4131 Daktilografi i operateri za obradu teksta: Ceo posao se svodi na digitalnu obradu teksta: kucanje, lektorika, transkribovanje snimaka i arhiviranje dokumenata, bez fizičke komponente. AI danas već vrlo dobro obavlja pretvaranje govora u tekst, ispravljanje gramatike i formatiranje, pa je veći deo ovih zadataka ugrožen direktnom automatizacijom. Preostala potreba za ljudskom proverom tačnosti transkripata malo ublažava ocenu.
+- 9 — 4132 Operateri unosa podataka: Ceo posao se svodi na unos, proveru i prenos podataka između sistema, što je rutinska obrada informacija koju AI i automatizacija (OCR, automatska ekstrakcija podataka, skripte) već danas obavljaju brže i jeftinije. Preostaje tek sitan fizički deo oko prijema dokumenata i ljudska kontrola tačnosti, pa zanimanje nije na apsolutnom maksimumu, ali je izloženost vrlo visoka.
+- 9 — 4223 Telefonisti: Ceo posao se svodi na obradu informacija — povezivanje i preusmeravanje poziva, beleženje i prosleđivanje poruka — bez fizičkog dela. Automatizovani sistemi već danas obavljaju većinu ovih zadataka, a savremeni AI glasovni asistenti mogu da usmere pozive, zabeleže poruku i odgovore na upite. Ostaje samo neznatan deo za čoveka, poput rešavanja tehničkih problema, pa je ovom zanimanju AI izloženost vrlo visoka.
+- 9 — 4311 Računovodstveni i knjigovodstveni službenici: Gotovo svi zadaci se obavljaju za računarom i svode na rutinsku obradu finansijskih podataka po utvrđenim pravilima, što je oblast u kojoj AI već sada najbolje funkcioniše. Automatsko knjiženje, obrada faktura, provera unosa i generisanje izveštaja mogu preuzeti veći deo posla, pa ljudi ostaju uglavnom za nadzor i rešavanje nepravilnosti. Zato je izloženost vrlo visoka.
+- 9 — 4312 Statistički, finansijski i službenici osiguranja: Ceo posao se svodi na rutinsku obradu podataka na računaru: obrada polisa i šteta, izračunavanja, tabele i vođenje evidencija, bez fizičkog dela ili kontakta licem u lice na spisku zadataka. Sve je to upravo oblast u kojoj AI danas najbrže napreduje i već može obaviti veliki deo posla. Ostaje tek potreba za ljudskim nadzorom i odobravanjem transakcija, pa nije punih 10.
+- 9 — 4313 Službenici za obračun zarada: Ceo posao se svodi na rutinsku obradu podataka za računarom: evidencije prisustva, obračuni zarada, priprema isplata i usklađivanje nesuglasica, što su pravilu podređeni digitalni zadaci koje softver i AI već u velikoj meri obavljaju. Gotovo da nema fizičke komponente niti kontakta licem u lice, pa je izloženost automatisaciji vrlo visoka. Preostaje tek tanak sloj ljudske provere u složenijim slučajevima poput oduzimanja i poreških izuzetaka.
+- 9 — 4413 Šifranti, korektori i srodni: Skoro svi zadaci su rutinska obrada informacija: kodiranje i klasifikacija podataka, poređenje i korektura tekstova i sortiranje dokumenata — oblasti u kojima AI već danas radi brzo i pouzdano. Mali fizički delovi, poput ručnog adresiranja koverata ili slaganja strana, su sporedni i lako se automatizuju, pa su čoveku ostali samo nadzor i izuzeci.
+- 9 — 4416 Službenici za kadrovske poslove: Ceo posao se svodi na obradu podataka za računarom: vođenje i ažuriranje kadrovskih evidencija, obrada prijava, odgovaranje na upite i izveštavanje. To su rutinski administrativni zadaci koje moderni HR sistemi i AI alatke već u velikoj meri obavljaju, a automatski asistenti mogu preuzeti i odgovaranje na standardne upite. Fizički deo i kontakt licem u lice su minimalni, pa je prostor za ljudski rad sve uži.
+- 9 — 5244 Prodavci kataloške prodaje: Gotovo ceo posao se odvija digitalno: pozivi po unapred datim skriptama, e-pošta, ažuriranje baza podataka, evidencija statistike i izveštavanje. AI glasovni agenti i automatizacija već mogu da obave veliki deo ovih zadataka, a kontakt ljudi koji ne zahteva fizičko prisustvo je upravo oblast gde AI najbrže napreduje. Ostaje samo tanak sloj ljudskog uveravanja u prodaji, pa je izloženost vrlo visoka.
+- 8 — 2120 Matematičari, aktuari (stručnjaci osiguranja) i statističari: Ceo posao se obavlja za računarom: modeliranje, statistička obrada podataka, procena rizika i pisanje izveštaja su tačno oblasti u kojima AI već snažno pomaže i napreduje, pa veliki deo zadataka može preuzeti ili drastično ubrzati. Zadržava se ljudski sud pri dizajniranju osiguranja, savetovanju klijenata i tumačenju rezultata u poslovnom kontekstu, što sprečava ocenu bližu maksimumu.
+- 8 — 2166 Grafički i multimedijski dizajneri: Gotovo ceo posao se obavlja za računarom — skice, grafika, animacija i 3D modelovanje su digitalni proizvodi u oblasti u kojoj generativna AI napreduje najbrže, pa alatke već sada mogu da izrade veliki deo vizuala i znatno povećaju produktivnost. Preostali deo — konsultacije sa klijentima, pregovaranje o rešenjima i kreativni sud o tome šta je estetski i funkcionalno prihvatljivo — traži čoveka, što spašava zanimanje od potpune zamene, ali znači da za isti obim posla treba znatno manje dizajnera.
+- 8 — 2411 Računovodstveni stručnjaci: Gotovo ceo posao računovođe odvija se za računarom: izrada finansijskih izveštaja, poreskih prijava, budžeta, revizija i proračuna troškova sastoji se od obrade podataka po utvrđenim pravilima, što je oblast u kojoj AI već snažno napreduje i može preuzeti veliki deo rutinskog rada. Preostaje ljudski sud u savetovanju klijenata, oceni sumnjivih slučajeva i zakonsko overavanju izveštaja, pa zato ocena nije maksimalna, ali je izloženost vrlo visoka.
+- 8 — 2413 Finansijski analitičari: Skoro ceo posao se obavlja za računarom — analiza podataka, izrada prognoza, praćenje kretanja i pisanje izveštaja su tačno oblasti u kojima AI već snažno pomaže i ubrzava rad. AI može preuzeti veliki deo prikupljanja i interpretacije informacija, pa jedan analitičar sa alatkama može uraditi posao više njih. Preostaje ljudski sud u konačnim preporukama za investiranje, razgovorima sa klijentima i odgovornosti za odluke, pa ocena nije maksimalna.
+- 8 — 2431 Stručnjaci za propagandne aktivnosti i marketing: Skoro ceo posao se obavlja za računarom: pisanje reklamnih tekstova, analiza podataka o potrošačima, predviđanje trendova i istraživanje tržišta su upravo oblasti u kojima generativna AI već daje snažne rezultate i drastično ubrzava rad. Deo posla koji traži ljudski sud i kontakt — savetovanje klijenata i menadžera, strateške odluke i koordinacija produkcije — ipak ostaje za čoveka, pa ocena nije maksimalna, ali preoblikovanje zanimanja će biti duboko.
+- 8 — 2511 Sistem-analitičari: Gotovo ceo posao sistem-analitičara obavlja se za računarom: analiza poslovnih procesa, pisanje funkcionalnih specifikacija, izrada test planova i modifikacija sistema sve su digitalne aktivnosti u kojima AI već snažno pomaže i brzo napreduje. AI može direktno da generiše dokumentaciju, specifikacije i test planove, čime jedan analitičar pokriva posao više njih. Preostaje potreba za ljudskim sudom u konsultacijama sa korisnicima i menadžmentom i usaglašavanju zahteva, pa ocena nije maksimalna.
+- 8 — 2512 Stručnjaci za razvoj softvera (projektanti softvera i analitičari): Ceo posao se obavlja za računarom — analiza zahteva, projektovanje, programiranje, testiranje i dokumentacija su digitalni proizvodi u oblasti u kojoj AI najbrže napreduje, pa alatke već sada drastično povećavaju produktivnost i smanjuju potrebu za velikim timovima. Zadržava se ljudski sud kod arhitektonskih odluka, procene zahteva i konsultacija sa klijentima, pa ocena nije maksimalna.
+- 8 — 2513 Stručnjaci za razvoj internetskih aplikacija i multimedijalnih sadržaja: Ceo posao se obavlja za računarom i proizvod je potpuno digitalan, a glavni zadaci — programiranje, dizajn veb sajtova, animacije i multimedijalni sadržaji — spadaju u oblasti u kojima AI najbrže napreduje, pa alatke već sada generišu kod i grafičke sadržaje. Ipak, ostaje potreba za ljudskim sudom oko arhitekture sistema, bezbednosti, zahtevima klijenata i integraciji složenih rešenja, pa posao ne nestaje nego se preoblikuje uz znatno veću produktivnost pojedinca.
+- 8 — 2519 Projektanti softvera i aplikacija i analitičari, nerazvrstani na drugom mestu: Ceo posao se obavlja za računarom, a AI već snažno pomaže i preuzima delove poput pisanja testnih planova, skripti i analize rezultata testiranja, pa je direktan i posredan pritisak na zanimanje veliki. Preostali zadaci, poput provere zahteva korisnika, podešavanja opreme i donošenja sudova o kvalitetu softvera, i dalje traže ljudsko učešće, što drži ocenu ispod maksimuma.
+- 8 — 2521 Dizajneri i administratori baza podataka: Ovo je posao koji se gotovo u celosti obavlja za računarom — projektovanje baza, pisanje upita, testiranje, dokumentacija i održavanje, a upravo su to oblasti u kojima AI brzo napreduje (generisanje šema i koda, automatsko backup-ovanje, bezbednosne provere). Deo posla i dalje traži ljudski sud, poput arhitekture sistema, politika pristupa i odgovornosti za integritet podataka, pa je ocena visoka ali ne maksimalna.
+- 8 — 2522 Sistem-administratori: Gotovo ceo posao se odvija za računarom, a AI već snažno pomaže u praćenju performansi, dijagnostikovanju problema, automatizaciji backup-a i generisanju konfiguracija, što može drastično smanjiti broj potrebnih administratora. Za sada ostaje deo koji traži fizičku intervenciju na hardveru i ljudski sud kod odluka o bezbednosti i arhitekturi sistema, pa nije na maksimumu skale.
+- 8 — 2529 Stručnjaci za baze podataka i mreže, nerazvrstani na drugom mestu: Ceo posao se odvija za računarom — planiranje zaštite, praćenje pretnji, procena rizika, podešavanje firewall-a i enkripcija su zadaci u kojima AI alatke već snažno pomažu, od automatizovanog nadzora sistema do generisanja bezbednosnih konfiguracija i skripti. To značajno povećava produktivnost, pa je za manje stručnjaka nego ranije. Ocena nije viša jer bezbednosne odluke zahtevaju ljudski sud, odgovornost i direktan kontakt sa korisnicima, naročito kod novih i nepredvidivih pretnji.
+- 8 — 2641 Književnici i srodni: Gotovo celokupan rad se odvija za računarom i sastoji se od pisanja, uređivanja i istraživanja teksta, što su oblasti u kojima generativna AI već snažno pomaže i automatiše nacrt, lekturu i tehničku dokumentaciju. Tehničko pisanje, priprema uputstava i korektura su posebno izloženi direktnoj zameni, a AI značajno povećava produktivnost i kod stvaralačkog pisanja. Delo ostaje zaštićeno jer publika originalnoj književnosti traži ljudski glas i autentičan pogled, pa ocena nije viša.
+- 8 — 2643 Prevodioci, tumači i ostali lingvisti: Prevodenje teksta je digitalan rad i AI modeli već danas obavljaju veliki deo rutinskih prevoda, pa isti posao može obaviti manje prevodilaca. Slično važi za lekturu i korekciju prevedenog materijala. Ostaje zaštitni prostor u sinkronom tumačenju uživo, književnom prevodilaštvu i stručnim istraživanjima jezika, gde je potreban ljudski sud i prisustvo, ali je suština zanimanja izložena jakim promenama.
+- 8 — 3118 Tehnički crtači: Gotovo ceo posao se obavlja za računarom pomoću CAD alata: priprema, modifikacija i reprodukcija tehničkih crteža su čisto digitalni proizvod. Generativne AI alatke već umeju da iz skica, specifikacija i teksta kreiraju i uređuju nacrte, pa će radnik biti mnogo produktivniji, a potreba za velikim timovima crtača manja. Preostaje ljudska provera, usklađivanje sa inženjerskim zahtevima i tehnička osuda, što spušta ocenu ispod maksimuma.
+- 8 — 3252 Medicinski tehničari za zdravstvene informacije i kartoteku: Gotovo svi zadaci ovog zanimanja su obrada informacija za računarom: vođenje i kodiranje zdravstvenih kartona, provera kompletnosti i prevođenje opisa u standardizovane kodove, što su oblasti u kojima AI već pokazuje visoke rezultate (automatsko kodiranje, obrada dokumenata, OCR). Preostala ljudska uloga odnosi se pre svega na nadzor usklađenosti s propisima, zaštitu poverljivosti i odlučivanje o oslobađanju podataka, pa je izloženost vrlo visoka, ali ne i potpuna.
+- 8 — 3311 Finansijski dileri, dileri hartijima od vrednosti i brokeri: Gotovo svi navedeni zadaci su digitalni rad sa informacijama: prikupljanje podataka o finansijskom stanju klijenata, analiza tržišnih trendova i bilježenje i prenos porudžbina za kupovinu i prodaju su oblasti u kojima AI već napreduje brzo (algoritamsko trgovanje, robo-adaisori, automatska analiza tržišta). To čini posao vrlo izložen i direktnoj zameni i velikom rastu produktivnosti. Preostala ljudska komponenta je savetovanje klijenata i učestvovanje u pregovorima o kreditima i plasmanu hartija, gde se još traži lični odnos i sud, pa ocena nije viša.
+- 8 — 3314 Stručni saradnici u statistici, matematici i aktuarstvu: Skoro ceo posao se odvija za računarom: izračuni, rad sa registrima i uzorcima, kontrola kvaliteta podataka i priprema tabela i grafikona su zadaci koje AI već značajno obavlja ili ubrzava, a standardizovana tehnička priroda posla čini ga posebno podložnim automatizaciji. Manji deo, poput planiranja operacija, rešavanja netipičnih problema i nadzora statističkih pisara, još traži ljudski sud i koordinaciju, pa ocena nije na samom vrhu skale.
 
 ## The 30 lowest scores of the model
 
+- 1 — 7533 Šivači, vezioci i srodni: Svi zadaci na spisku su fizički i ručni — krpljenje, šivanje i vez ruku ili na mašini, rad sa tkivom, kožom i platnom koji zahteva preciznost ruku i neposredno prisustvo. Proizvod rada nije digitalan, pa AI ne može da preuzme suštinu posla. Jedina veza sa tehnologijom je računarski vođena mašina za vez, ali i to je klasična automatizacija, a ne veštačka inteligencija koja menja svakodnevni rad.
+- 1 — 7535 Štavljači i obrađivači kože i krzna: Ovo je gotovo isključivo fizički zanatski posao sa sirovim materijalima — koža i krzno se sortiraju rukama, stružu, štave, boje i razlažu, uz rukovanje hemijama i sušenje na otvorenom. Proizvod rada nije digitalan i ne može se obaviti za računarom, pa AI nema direktan uticaj na suštinu posla. U najboljem slučaju bi mogao pomoći oko sporednih stvari kao što su evidencija ili planiranje proizvodnje.
+- 1 — 7541 Ronioci: Ronjenje je fizički zahtevan i rizičan posao u nepredvidivom podvodnom okruženju, gde je ljudsko prisustvo i ručna veština neophodna za većinu zadataka. Jedina moguća AI pretnja je posredna — autonomne podvodne dronove mogu preuzeti deo inspekcija i sitnih popravki — dok AI u najboljem slučaju pomaže oko planiranja ronjenja i papirologije. Sledstveno, suština posla ostaje praktično van domašaja veštačke inteligencije.
+- 1 — 8350 Brodska posada i srodni: Svi zadaci su fizički i odvijaju se u nepredvidivom morskom okruženju: osmatranje, upravljanje brodom, rukovanje konopcima i sidrenjem, čišćenje i bojenje palube zahtevaju prisustvo i ručni rad. Tehnologija poput autopilota pomaže u navigaciji, ali ne menja suštinu posla, a većina zadataka ne može se obaviti za računarom.
+- 1 — 9111 Kućne pomoćnice i čistači u domaćinstvima: Svi zadaci ovog zanimanja su fizički i zahtevaju prisustvo u domaćinstvu — čišćenje, pranje, peglanje, spremanje hrane i kupovina. Veštačka inteligencija praktično ne može da obavi ove poslove, jer roboticu za složene kućne zadatke još uvek nema u širokoj upotrebi. Jedini uticaj je vrlo sporedan, poput organizacije termina ili porudžbina putem digitalnih alatki.
+- 1 — 9112 Čistači i pomoćno osoblje u hotelima, preduzećima i drugim zatvorenim prostorima: Svi zadaci ovog zanimanja su fizički i zahtevaju prisustvo u promenljivom okruženju: čišćenje podova, pravljenje kreveta, pranje sudova i iznošenje smeća. Posao se ne svodi na obradu informacija, pa AI trenutno n značajno uticati na suštinu rada. Jedini mogući uticaj su sitni pomoćni alati poput automatskih mašina za čišćenje, ali ručna veština ostaje osnova posla.
+- 1 — 9121 Perači i pegleri rublja, ručno: Posao je gotovo u celosti fizički: ručno pranje, peglanje, hemijsko čišćenje i sitne popravke zahtevaju ruke, mašine i neposredan rad sa tkaninama. AI praktično ne može da preuzme ovaj rad, a uticaj se svodi na sporedne stvari poput evidencije porudžbina i rasporeda isporuke.
+- 1 — 9122 Čistači i perači vozila: Ovo zanimanje se gotovo u celosti sastoji od fizičkog rada na vozilima – pranje, poliranje i usisavanje ručno ili ručnim alatima – pa proizvod rada nije digitalan i AI ga ne može obaviti. Automatizacija postoji u obliku mašinskih perionica, ali zadaci sa spiska su upravo ručni rad. AI može najviše pomoći oko sporednih stvari poput zakazivanja termina, bez uticaja na suštinu posla.
+- 1 — 9123 Perači prozora: Posao je gotovo u potpunosti fizički: pranje, brisanje i polishing stakla na raznim visinama zahteva prisustvo, ručnu veštinu i opremu poput ljestava i podviznih skela. Zadataci sa spiska ne uključuju nikakvu obradu informacija koju AI može preuzeti, pa je uticaj veštačke inteligencije na suštinu posla praktično nikakav.
+- 1 — 9129 Ostali čistači i pomoćno osoblje: Svi zadaci su fizički i izvode se u različitim, nepredvidivim okruženjima — čišćenje tepiha, fasada, bazena i cevi mašinama i hemikalijama. Posao zahteva ruke, prisustvo na licu mesta i direktno rukovanje opremom, pa AI nema praktično nikakav uticaj na suštinu rada. Jedina moguća pomoć AI je sporedna, poput zakazivanja termina, što ni ne ulazi u navedene zadatke.
+- 1 — 9211 Jednostavna zanimanja u ratarstvu: Ovo zanimanje je gotovo u potpunosti fizičko — kopanje, nošenje tereta, plivanje, pletje, ručna berba i sadnja u nepredvidivom terenskom okruženju, pa AI nema direktan uticaj na suštinu posla. Jedino klasiranje, sortiranje i pakovanje proizvoda može biti delimično automatizovano savremenim mašinama, ali većina zadataka traži ručni rad i fizičko prisustvo na terenu.
+- 1 — 9212 Jednostavna zanimanja u stočarstvu: Ovo zanimanje se gotovo u celosti sastoji od fizičkog rada u stajama i na pašnjacima — kopanje, nošenje tereta, hranjenje i čišćenje životinja, košenje i slaganje sena, sitne popravke. Sve to zahteva prisustvo na nepredvidivom mestu i ručnu veštinu, pa AI nema direktan uticaj na suštinu posla. Blaga pomoć je moguća kod praćenja stanja stoke senzorima i prijavljivanja, ali to je samo sporedan deo zadataka.
+- 1 — 9213 Jednostavna zanimanja u ratarsko-stočarskoj proizvodnji: Ovo zanimanje se skoro u celosti sastoji od fizičkog rada na otvorenom i u štalama: kopanja, nošenja, berbe, hranjenja i čišćenja, u nepredvidivom okruženju koje zahteva prisustvo ruku i tela. Jedino praćenje stoke i prijavljivanje njihovog stanja može delimično biti podržano tehnologijom, ali to je mali deo posla. AI praktično ne menja suštinu ovog zanimanja.
+- 1 — 9214 Jednostavna zanimanja u vrtlarstvu i hortikulturi: Ceo posao se svodi na fizički rad na otvorenom — kopanje, zalivanje, pljevljenje, košenje, nošenje tereta i sitne popravke — što zahteva prisustvo i ručnu veštinu u nepredvidivom okruženju. AI tu nema mesta u suštini posla, pa je moguć tek sporedan uticaj poput lakšeg zakazivanja i evidencije.
+- 1 — 9215 Jednostavna zanimanja u šumarstvu: Ovo zanimanje se gotovo u celosti sastoji od fizičkog rada na otvorenom – kopanja, sečenja, nošenja i sadnje – u nepredvidivom šumskom okruženju, pa AI ne može da preuzme suštinu posla. Jedina dodirna tačka je moguća automatizacija praćenja požara senzorima ili dronovima, što je mali deo zadataka. Sve u svemu, AI na ovaj posao praktično ne utiče.
+- 1 — 9216 Jednostavna zanimanja u ribarstvu: Svi zadaci su fizički i odvijaju se na moru ili u uzgajalištima, gde je potrebno neposredno prisustvo radnika, ručna veština i rad u nepredvidivom okruženju. Veštačka inteligencija može eventualno pomoći kroz automatizovanu opremu ili planiranje, ali ne dira suštinu ovog posla.
+- 1 — 9311 Jednostavna zanimanja u rudnicima i kamenolomima: Svi zadaci su isključivo fizički — rukovanje opremom, čišćenje, vučenje i sortiranje materijala u nepredvidivom okruženju rudnika ili kamenoloma. Ne postoji digitalni proizvod rada koji AI može preuzeti, a ni produktivnost kroz softverske alatke se ne može bitno povećati. Jedini indirektan uticaj mogao bi biti kroz automatizaciju mašina koje ovi radnici opslužuju, ali to ne dira suštinu njihovog posla iz spiska zadataka.
+- 1 — 9312 Jednostavna zanimanja na gradilištima niskogradnje: Svi zadaci su isključivo fizički — kopanje, lopatanje, nošenje materijala i čišćenje gradilišta — u nepredvidivom okruženju gde ne postoji digitalan proizvod rada. AI trenutno ne može da izvršava ručne radove na terenu, pa direktan uticaj praktično ne postoji, a jedina indirektna pomoć (rasporedi, papirologija) je zanemarljiva.
+- 1 — 9313 Jednostavna zanimanja na gradilištima visokogradnje: Svi zadaci su fizički i zahtevaju prisustvo na gradilištu: kopanje, mešanje betona, nošenje materijala i čišćenje terena. Veštačka inteligencija ne može da preuzme ovakav ručni rad, a posao se ne svodi na obradu informacija. Jedino na papire i organizaciju, ali to je beznačajan deo posla.
+- 1 — 9321 Pakeri, ručno: Ovo zanimanje se skoro u celosti sastoji od ručnog fizičkog rada: vaganja, pakovanja, punjenja i etiketiranja proizvoda rukama. Proizvod rada nije digitalan i posao zahteva neposredno rukovanje predmetima, pa AI nema direktan prostora da obavi te zadatke. Najviše što može da se pojavi jesu digitalne alatke za evidenciju i praćenje pošiljki, što samo Peripheralno pomaže oko sporednih poslova.
+- 1 — 9329 Ostala jednostavna zanimanja u prerađivačkoj industriji: Svi zadaci su fizički: nošenje materijala, istovar vozila, čišćenje mašina i ručno sortiranje, pa na posao ne utiču alatke zasnovane na veštačkoj inteligenciji. Jedino bi automatizacija i robotsko sortiranje dugoročno mogle zameniti deo ručnog rada, ali svakodnevni rad ostaje vezan za ljudske ruke i prisustvo u hali.
+- 1 — 9331 Rukovaoci vozilima na mehanički pogon: Ovo zanimanje je gotovo isključivo fizičko: vožnja ručnih ili pedalnih vozila u saobraćaju, rukovanje teretom i sitni popravci zahtevaju neposredno prisustvo, snagu i prostornu koordinaciju u nepredvidivom okruženju. AI praktično ne može da obavi suštinu posla, pa je uticaj ograničen na sporedne stvari poput aplikacija za plaćanje ili navigaciju.
+- 1 — 9332 Upravljači zaprežnim vozilima: Ovo zanimanje se skoro u celosti sastoji od fizičkog rada sa životinjama i vozilima: upregivanje, vožnja, utovar, hrana i nege životinja, sitne popravke. Sve to zahteva prisustvo čoveka u nepredvidivom fizičkom okruženju, pa AI nema direktan prostora da preuzme suštinu posla. Najviše bi mogla da olakša sporedne stvari poput naplate ili evidencije, što je mali deo posla.
+- 1 — 9510 Jednostavna uslužna zanimanja koja se obavljaju na ulici: Ovo zanimanje se odvija gotovo u potpunosti na ulici i sastoji se od fizičkih zadataka — čišćenja obuće i stakala, pomoći vozačima, deljenja letaka — gde je neposredan kontakt i ručni rad neophodan. AI nema praktično nikakav uticaj na suštinu posla; najviše može zameniti sitnice poput primanja gotovine digitalnim plaćanjem, a i to marginalno menja posao.
+- 1 — 9520 Ulični prodavci neprehrambenih proizvoda: Ovo zanimanje se gotovo u celosti sastoji od fizičkog rada na ulici: nošenje i izlaganje robe, obilazenje kupaca i neposredna naplata, pa posao zahteva stalno fizičko prisustvo. Veštačka inteligencija može najviše pomoći oko sporednih stvari, poput procene cena ili pronalaženja robe, ali ne dira suštinu posla. Zato je izloženost vrlo niska.
+- 1 — 9611 Zanimanja na sakupljanju i odvoženju otpada: Posao je gotovo u celosti fizički: podrazumeva nošenje i dizanje kanti, rukovanje otpadom i rad na kamionu na otvorenom, što zahteva prisustvo i snagu čoveka. AI može najviše da pomogne u sporednim stvarima, poput planiranja ruta prikupljanja, ali suštinu posla ne menja.
+- 1 — 9612 Sakupljači sekundarnih sirovina: Posao je gotovo u celosti fizički — pretraživanje otpada, ručno sortiranje materijala, nošenje i transport u nepredvidivim uslovima na terenu. AI danas ne može da zameni ručni rad na ulici i deponijama, pa je uticaj na svakodnevne zadatke minimalan. Jedino automatizovano sortiranje u postrojenjima može vremenom smanjiti deo posla, ali to ne menja suštinu zanimanja.
+- 1 — 9613 Čistači ulica i srodni: Svi zadaci su fizički i obavljaju se napolju, u okruženju koje se stalno menja — čišćenje ulica, soljenje snega, uklanjanje đubra i lišća. Nema nikakvog dela posla koji se svodi na obradu informacija ili rad za računarom. AI bi mogao tek dugoročno da utiče kroz samohodne mašine za čišćenje, ali svakodnevni rad čistača ostaje praktično van domašaja veštačke inteligencije.
+- 1 — 9622 Jednostavna zanimanja za sporedne poslove: Svi zadaci na spisku su fizički i ručni: popravka prozora, vrata i ograda, farbanje zidova, zamena slavina i nošenje uglja ili drveta, u okruženjima koja se teško predviđaju. Veštačka inteligencija ovde ne može da izvrši suštinu posla, a ni pomoćne funkcije poput zakazivanja ne menjaju prirodu zanimanja. Izloženost je stoga minimalna.
+- 1 — 9624 Vodonoše i sakupljači ogrevnog drveta: Svi zadaci su isključivo fizički — sečenje i sakupljanje drveta u šumi i nošenje vode iz bunara, reka i jezera. Posao se odvija na otvorenom, u nepredvidivom okruženju, i zahteva ručni rad i nošenje tereta, pa AI nema praktično nikakav uticaj na suštinu posla. Jedino sporedna pomoć bi mogla biti oko organizacije prodaje ili transporta, ali to čini zanemarljiv deo posla.
