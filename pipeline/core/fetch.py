@@ -78,6 +78,8 @@ def _save(source_id: str, url: str, rel_path: str, attempt: Callable[[Path], tup
             break
         except BaseException as exc:
             tmp.unlink(missing_ok=True)
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()  # the error keeps the server's answer open: release it before the next attempt
             if n == RETRIES or not _retryable(exc):
                 raise
             wait = BACKOFF * 2 ** (n - 1)

@@ -33,7 +33,8 @@ class RzsTests(unittest.TestCase):
         self.assertIsNone(rzs.value({}))
 
     def test_load_dataset_reads_the_cached_page(self):
-        with mock.patch.object(rzs.fetch, "download", return_value=FIXTURE) as download:
+        with mock.patch.object(rzs.fetch, "download", return_value=FIXTURE) as download, \
+                mock.patch.object(rzs.time, "sleep"):  # the pause before a request is not waited for
             ds = rzs.load_dataset(SUBAREA)
         self.assertEqual(ds.indicators, ("240003020206IND01",))
         self.assertEqual(download.call_args.args, (rzs.SOURCE_ID, rzs.config.RZS_RESULT_URL.format(subarea=SUBAREA),
