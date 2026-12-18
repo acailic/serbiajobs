@@ -1,7 +1,8 @@
 # Objava sajta
 
-Repozitorijum je privatan dok se ne kaže „objavi“. Ovaj opis je redosled koraka za objavu; prva dva radi vlasnik
-repozitorijuma u podešavanjima GitHub-a, a ostalo su naredbe.
+Repozitorijum je javan od 18. decembra 2026, a sajt je objavljen na <https://acailic.github.io/serbiajobs/>.
+Ovaj opis je redosled koraka koji je tada praćen: prva dva radi vlasnik repozitorijuma u podešavanjima GitHub-a,
+a ostalo su naredbe.
 
 ## 1. Repozitorijum postaje javan
 
