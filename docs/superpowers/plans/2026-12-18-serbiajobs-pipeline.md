@@ -20,7 +20,7 @@
 - The 427 occupations are exactly the codes of the ILO spreadsheet. No occupation gets a headcount.
 - The label of a number follows from its field: `employed` and `wage_*` are **RZS**, `ilo.*` is **ILO**, `llm.*` is **model**.
 - The limits of `check`: at most 8 occupations without a Serbian name, at most 21 without a model score, a sub-major sum within 500 persons of its group, a major group within 50 persons of the RZS export.
-- **Task 1 runs alone and is merged first. Tasks 2, 3, 4 and 5 then run in parallel, each in its own worktree.** A task creates and modifies only the files listed under its **Files**. `pipeline/__main__.py`, `pipeline/config.py` and the three `pipeline/core` modules belong to Task 1 and are never touched again: the command line imports each stage's module only when that stage runs, so it is complete from Task 1 on.
+- **Task 1 runs alone and is merged first. Tasks 2, 3, 4 and 5 then run in parallel, each in its own worktree.** A task creates and modifies only the files listed under its **Files**. `pipeline/__main__.py`, `pipeline/config.py`, the three `pipeline/core` modules of Task 1 and `pipeline/core/pdf.py` of Task 1b belong to the skeleton and are never touched again: the command line imports each stage's module only when that stage runs, so it is complete from Task 1 on.
 
 ## Contracts
 
@@ -1109,6 +1109,79 @@ Run `git status --short` and `git log --oneline main..HEAD`. Report the commit l
 
 ---
 
+### Task 1b: The PDF helper
+
+A function of three lines that two stages share, the occupations stage and the wages stage. It lives in the core, so that Task 2 and Task 3 do not depend on each other.
+
+**Branch:** `task/01b-pdf`, from `main` after Task 1 is merged.
+
+**Files:**
+- Create: `pipeline/core/pdf.py`, `tests/test_pdf.py`
+
+- [ ] **Step 1: Write the failing test**
+
+Create `tests/test_pdf.py`:
+
+```python
+import subprocess
+import unittest
+from unittest import mock
+
+from pipeline.core import pdf
+
+
+class PdfTextTests(unittest.TestCase):
+    def test_the_lines_as_pdftotext_prints_them(self):
+        run = mock.Mock(return_value=mock.Mock(stdout=b"first line\n second \n"))
+        with mock.patch.object(subprocess, "run", run):
+            self.assertEqual(pdf.pdf_text("a.pdf"), ["first line", " second ", ""])
+        run.assert_called_once_with(["pdftotext", "-layout", "a.pdf", "-"], check=True, capture_output=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+- [ ] **Step 2: Run the test and see it fail**
+
+Run: `uv run python -m unittest discover -s tests`
+Expected: one error, `ModuleNotFoundError: No module named 'pipeline.core.pdf'`.
+
+- [ ] **Step 3: Write the helper**
+
+Create `pipeline/core/pdf.py`:
+
+```python
+"""The lines of a PDF, as `pdftotext -layout` prints them: what the classification and the wages bulletin share."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+
+def pdf_text(pdf: Path) -> list[str]:
+    """The lines of the PDF, in the order of the page, with the layout kept."""
+    result = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], check=True, capture_output=True)
+    return result.stdout.decode("utf-8", errors="replace").split("\n")
+```
+
+- [ ] **Step 4: Run every test**
+
+Run: `uv run python -m unittest discover -s tests`
+Expected: `Ran 21 tests … OK`.
+
+- [ ] **Step 5: Commit and report**
+
+```bash
+git add pipeline/core/pdf.py tests/test_pdf.py
+git commit -m "Read a PDF with pdftotext, in one place"
+```
+
+Run `git status --short` and `git log --oneline main..HEAD`. Report the commit list and the test count. Do not merge.
+
+---
+
 ### Task 2: Occupations — the ILO spreadsheet and Serbian names from the classification
 
 Work in a worktree on the branch `task/02-occupations`, created from `main` after Task 1 is merged. The raw files are already cached under `data/raw/` on `main`; a new worktree has none, so copy them: `mkdir -p data && cp -r ~/Documents/github/serbiajobs/data/raw data/` before step 8.
@@ -1118,8 +1191,8 @@ Work in a worktree on the branch `task/02-occupations`, created from `main` afte
 - Create: `tests/test_ilo.py`, `tests/test_classification.py`, `tests/test_occupations.py`
 
 **Interfaces:**
-- Consumes: `pipeline.config` (`ISCO_MAJORS`, `ISCO_SUBMAJORS`, `ILO_FILE`, `ILO_REPOSITORY`, `ILO_COMMIT`, `ILO_PAPER`, `RAW`, `INTERIM`); `pipeline.core.srtext.to_latin`, `to_cyrillic`, `sentence_case`.
-- Produces: `ilo.read_ilo(path: Path) -> list[dict]`; `classification.pdf_text(pdf: Path) -> list[str]`, `classification.clean(raw: str) -> str`, `classification.parse(lines: list[str]) -> dict[str, dict]`; `occupations.bilingual(cyrillic: str | None, fallback: str) -> dict`, `occupations.build(records: list[dict], parsed: dict) -> dict`, `occupations.run() -> dict` (writes `data/interim/occupations.json`).
+- Consumes: `pipeline.config` (`ISCO_MAJORS`, `ISCO_SUBMAJORS`, `ILO_FILE`, `ILO_REPOSITORY`, `ILO_COMMIT`, `ILO_PAPER`, `RAW`, `INTERIM`); `pipeline.core.pdf.pdf_text`; `pipeline.core.srtext.to_latin`, `to_cyrillic`, `sentence_case`.
+- Produces: `ilo.read_ilo(path: Path) -> list[dict]`; `classification.clean(raw: str) -> str`, `classification.parse(lines: list[str]) -> dict[str, dict]`; `occupations.bilingual(cyrillic: str | None, fallback: str) -> dict`, `occupations.build(records: list[dict], parsed: dict) -> dict`, `occupations.run() -> dict` (writes `data/interim/occupations.json`).
 
 - [ ] **Step 1: Write the failing tests for the spreadsheet reader**
 
@@ -1359,8 +1432,6 @@ under the same code. A line of the PDF can carry the header or the footer of its
 from __future__ import annotations
 
 import re
-import subprocess
-from pathlib import Path
 
 START = "Систематски списак назива занимања"
 END = "Структура класификације занимања"
@@ -1374,12 +1445,6 @@ PAGE_NUMBER = re.compile(r"^\d{1,3}\s+Републички завод за ст�
 HEADER = re.compile(
     r"^(?:Прилог [\d.]+|Класификација занимања(?: - .*)?|Попис становништва, домаћинстава и станова \d{4}\. године"
     r"|Републички завод за статистику(?:\s+\d{1,3})?|stat\.gov\.rs)$")
-
-
-def pdf_text(pdf: Path) -> list[str]:
-    """The lines of a PDF as `pdftotext -layout` prints them."""
-    result = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], check=True, capture_output=True)
-    return result.stdout.decode("utf-8", errors="replace").split("\n")
 
 
 def clean(raw: str) -> str:
@@ -1513,6 +1578,7 @@ import json
 
 from pipeline import config
 from pipeline.core import srtext
+from pipeline.core.pdf import pdf_text
 from pipeline.sources import classification, ilo
 
 
@@ -1556,7 +1622,7 @@ def build(records: list[dict], parsed: dict[str, dict]) -> dict:
 def run() -> dict:
     """Read the cached spreadsheet and the cached PDF, and write data/interim/occupations.json."""
     records = ilo.read_ilo(config.RAW / "ilo" / config.ILO_FILE)
-    parsed = classification.parse(classification.pdf_text(config.RAW / "rzs" / "klasifikacija_zanimanja.pdf"))
+    parsed = classification.parse(pdf_text(config.RAW / "rzs" / "klasifikacija_zanimanja.pdf"))
     data = build(records, parsed)
     config.INTERIM.mkdir(parents=True, exist_ok=True)
     path = config.INTERIM / "occupations.json"
@@ -1581,7 +1647,7 @@ uv run python -m pipeline occupations
 python3 -c "import json; d = json.load(open('data/interim/occupations.json')); o = d['occupations'][0]; print(o['code'], o['name'], len(d['names']))"
 ```
 
-Expected: `Ran 34 tests … OK`; then `occupations: 427, 425 with a Serbian name, without: ['1113', '2240']`; then `1111 {'lat': 'Nosioci izvršnih i zakonodavnih funkcija', 'cyr': 'Носиоци извршних и законодавних функција'} 53`.
+Expected: `Ran 35 tests … OK`; then `occupations: 427, 425 with a Serbian name, without: ['1113', '2240']`; then `1111 {'lat': 'Nosioci izvršnih i zakonodavnih funkcija', 'cyr': 'Носиоци извршних и законодавних функција'} 53`.
 
 - [ ] **Step 16: Commit and report**
 
@@ -1605,7 +1671,7 @@ Work in a worktree on the branch `task/03-lfs-wages`, created from `main` after 
 - Create: `tests/test_lfs.py`, `tests/test_wages.py`
 
 **Interfaces:**
-- Consumes: `pipeline.config` (`ISCO_MAJORS`, `ISCO_SUBMAJORS`, `EUROSTAT_DATASET`, `EUROSTAT_PARAMS`, `RZS_LFS_DATASET`, `BULLETIN`, `BULLETIN_TABLE`, `BULLETIN_YEAR`, `RAW`, `INTERIM`); `pipeline.core.rzs.value(record)`, `rzs.SOURCE_ID`, `rzs.load_dataset(subarea)`, `rzs.Dataset`, `rzs.Node`; `pipeline.sources.classification.pdf_text(pdf)`.
+- Consumes: `pipeline.config` (`ISCO_MAJORS`, `ISCO_SUBMAJORS`, `EUROSTAT_DATASET`, `EUROSTAT_PARAMS`, `RZS_LFS_DATASET`, `BULLETIN`, `BULLETIN_TABLE`, `BULLETIN_YEAR`, `RAW`, `INTERIM`); `pipeline.core.rzs.value(record)`, `rzs.SOURCE_ID`, `rzs.load_dataset(subarea)`, `rzs.Dataset`, `rzs.Node`; `pipeline.core.pdf.pdf_text(pdf)`.
 - Produces: `lfs.read_eurostat(table: dict) -> dict[int, dict]`, `lfs.labels_from(dataset: rzs.Dataset) -> dict[str, str]`, `lfs.read_rzs(records: list[dict], year: int, labels: dict[str, str]) -> dict[str, int]`, `lfs.build(table: dict, records: list[dict], labels: dict[str, str]) -> dict`, `lfs.run() -> dict` (writes `data/interim/lfs.json`); `wages.rows(lines: list[str]) -> list[tuple[str, list[str]]]`, `wages.parse(lines: list[str]) -> dict`, `wages.run() -> dict` (writes `data/interim/wages.json`).
 
 - [ ] **Step 1: Write the failing tests for the Labour Force Survey**
@@ -1929,7 +1995,7 @@ import json
 import re
 
 from pipeline import config
-from pipeline.sources import classification
+from pipeline.core.pdf import pdf_text
 
 ROWS = {  # the nine rows of the block "Укупно", in the Cyrillic of the bulletin
     "Руководиоци (директори), функционери и законодавци": "1",
@@ -2014,7 +2080,7 @@ def parse(lines: list[str]) -> dict:
 def run() -> dict:
     """Read the cached bulletin PDF and write data/interim/wages.json."""
     data = {"source": config.BULLETIN, "table": config.BULLETIN_TABLE, "year": config.BULLETIN_YEAR,
-            **parse(classification.pdf_text(config.RAW / "rzs" / "isz2022.pdf"))}
+            **parse(pdf_text(config.RAW / "rzs" / "isz2022.pdf"))}
     config.INTERIM.mkdir(parents=True, exist_ok=True)
     (config.INTERIM / "wages.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     shown = ", ".join(f"{code} {wage['mean'] if wage else '-'}" for code, wage in data["wages"].items())
@@ -2041,7 +2107,7 @@ uv run python -m pipeline lfs
 uv run python -m pipeline wages
 ```
 
-Expected: `Ran 35 tests … OK`; then `lfs 2025: 2,869,500 employed in 10 groups and 43 sub-major groups; not published: ['63', '95']`; then `wages 2022, mean annual by major group: 1 2269852, 2 2009371, 3 1527707, 4 1232331, 5 910168, 6 1052973, 7 1111831, 8 1073386, 9 879025, 0 -`.
+Expected: `Ran 36 tests … OK`; then `lfs 2025: 2,869,500 employed in 10 groups and 43 sub-major groups; not published: ['63', '95']`; then `wages 2022, mean annual by major group: 1 2269852, 2 2009371, 3 1527707, 4 1232331, 5 910168, 6 1052973, 7 1111831, 8 1073386, 9 879025, 0 -`.
 
 - [ ] **Step 10: Report**
 
@@ -2374,7 +2440,7 @@ SERBIAJOBS_MODEL=glm-5.3-flash
 - [ ] **Step 4: Run the tests to see them pass, then commit**
 
 Run: `uv run python -m unittest discover -s tests`
-Expected: `Ran 30 tests … OK`.
+Expected: `Ran 31 tests … OK`.
 
 ```bash
 git add pipeline/sources/llm.py tests/test_llm.py .env.example
@@ -3081,7 +3147,7 @@ def run(*, data_only: bool = False) -> bool:
 - [ ] **Step 9: Run every test, then commit**
 
 Run: `uv run python -m unittest discover -s tests`
-Expected: `Ran 35 tests … OK`.
+Expected: `Ran 36 tests … OK`.
 
 ```bash
 git add pipeline/check.py tests/test_check.py
