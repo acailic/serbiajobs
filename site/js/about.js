@@ -8,7 +8,7 @@ const RZS_BULLETIN = "https://publikacije.stat.gov.rs/G2024/Pdf/G20245712.pdf";
 const RZS_CLASSIFICATION = "https://publikacije.stat.gov.rs/G2011/Pdf/G201121007.pdf";
 const EUROSTAT = "https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en";
 const JOBS = "https://github.com/karpathy/jobs";
-const CODE = "https://github.com/acailic/serbiajobs";
+export const CODE = "https://github.com/acailic/serbiajobs";
 const SCORE_COMMAND = "uv run python -m pipeline score";
 
 // The citation and the two disclaimers that the licence of the ILO file asks for, in the English original.

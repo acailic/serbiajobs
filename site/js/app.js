@@ -1,6 +1,6 @@
 // The page: reads the address, draws the map and the panel, and wires the controls.
 import { forCode, parent, parse } from "./address.js";
-import { footerHtml, methodHtml, rzsSource } from "./about.js";
+import { CODE, footerHtml, methodHtml, rzsSource } from "./about.js";
 import { escapeHtml, legendHtml, panel, prepare, textOf, tooltipText } from "./panel.js";
 import { drawMap } from "./render.js";
 import { buildIndex, search } from "./search.js";
@@ -39,7 +39,8 @@ function header() {
   return `<header><div class="title"><h1>${t(STRINGS.siteTitle)}</h1><p class="tagline">${ui("tagline")}</p></div>` +
     `<div class="controls"><div class="layers" role="group" aria-label="${ui("layerLabel")}">${layerButtons}</div>` +
     `<button id="open-method">${ui("methodOpen")}</button>` +
-    `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${toCyrillic(SCRIPT_NAME[other])}</button></div>` +
+    `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${toCyrillic(SCRIPT_NAME[other])}</button>` +
+    `<a id="repo" href="${CODE}" aria-label="${t("Kod na GitHub-u")}">GitHub</a></div>` +
     `<div class="search"><input id="search" type="search" autocomplete="off" spellcheck="false"` +
     ` placeholder="${ui("searchPlaceholder")}" aria-label="${ui("searchLabel")}" aria-describedby="search-hint">` +
     `<p class="hint" id="search-hint">${ui("searchHint")}</p><ul id="results" role="listbox" aria-label="${ui("searchLabel")}" hidden></ul></div></header>`;

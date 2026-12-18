@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { footerHtml, methodHtml, rzsSource } from "../../site/js/about.js";
+import { CODE, footerHtml, methodHtml, rzsSource } from "../../site/js/about.js";
 import { toCyrillic } from "../../site/js/script.js";
 import { sample } from "./sample.js";
 
@@ -52,6 +52,7 @@ test("The footer carries the sources, the Eurostat dataset with its date, and th
   assert.ok(html.includes("<code>lfsa_egai2d</code>, preuzeto 2026-12-18"));
   assert.ok(html.includes("https://publikacije.stat.gov.rs/G2024/Pdf/G20245712.pdf"));
   assert.ok(html.includes("karpathy/jobs") && html.includes("CC BY 4.0"));
+  assert.ok(html.includes(`<a href="${CODE}">acailic/serbiajobs</a>`));  // the same address the header links to
   assert.equal((html.match(/Izvor: /g) || []).length, 1);  // once, on its own line; "Izvori:" lists them
   assert.ok(rzsSource().includes('Izvor: <a href="https://data.stat.gov.rs'));
 });

@@ -52,8 +52,12 @@ try {
 
   await open(page, "index.html");
   check("the map shows ten major groups", (await page.locator(".tile").count()) === 10);
-  check("the header offers three layers, the method panel and the script", (await page.locator("[data-layer]").count()) === 3 &&
-    (await page.locator("#open-method").count()) === 1 && (await page.locator("#script-toggle").count()) === 1);
+  check("the header offers three layers, the method panel, the script and the link to the repository",
+    (await page.locator("[data-layer]").count()) === 3 &&
+    (await page.locator("#open-method").count()) === 1 && (await page.locator("#script-toggle").count()) === 1 &&
+    (await text(page, "#repo")) === "GitHub" &&
+    (await page.locator("#repo").getAttribute("aria-label")) === "Kod na GitHub-u" &&
+    (await page.locator('#repo').getAttribute("href")) === "https://github.com/acailic/serbiajobs");
   check("every figure of RZS has its source with a link", (await text(page, ".map-column")).includes("Izvor: Republički zavod za statistiku") &&
     (await page.locator(".map-column a[href^='https://data.stat.gov.rs']").count()) === 1);
 
@@ -93,6 +97,7 @@ try {
 
   await open(page, "index.html?script=cyr");
   check("script=cyr shows the page in Cyrillic", (await text(page, "h1")) === toCyrillic("AI i zanimanja u Srbiji") &&
+    (await page.locator("#repo").getAttribute("aria-label")) === toCyrillic("Kod na GitHub-u") &&
     (await page.evaluate(() => document.documentElement.lang)) === "sr-Cyrl", await text(page, "h1"));
   await page.click("#script-toggle");
   check("the script button returns to Latin, also when the address carried a script, and remembers the choice",
