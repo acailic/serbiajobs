@@ -24,7 +24,7 @@
 
 ## Contracts
 
-Shapes every task hands to the next. JSON files are written with `ensure_ascii=False` and `indent=1`.
+Shapes every task hands to the next. The interim files are written with `ensure_ascii=False` and `indent=1`; `site/data.json` is written compact, with `ensure_ascii=False`, because the browser downloads it.
 
 **`data/interim/occupations.json`** (Task 2 writes; Tasks 4 and 5 read)
 
@@ -2586,6 +2586,8 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Izloženost po ILO-u: 50 od 100. Ocena modela: 5 od 10.", page)
         self.assertIn('<meta property="og:title" content="Name 1110 — AI i zanimanja u Srbiji">', page)
         self.assertIn("Ocena izloženosti nije predviđanje nestanka posla.", page)
+        without = built()  # no score file: every occupation is unscored
+        self.assertIn("Ocena modela: nije data.", build.describe(without["occupations"][0]))
 
     def test_the_report_lists_what_is_missing(self):
         files = sample_data.interim()
@@ -2746,8 +2748,8 @@ def build(occupations: dict, lfs: dict, wages: dict, scores: dict | None) -> dic
 def describe(occupation: dict) -> str:
     """The two scores in two sentences, for the description of a static page."""
     ilo = round(occupation["ilo"]["score"] * 100)
-    llm = occupation["llm"]["score"] if occupation["llm"] else "nema"
-    return (f"Izloženost po ILO-u: {ilo} od 100. Ocena modela: {llm} od 10. "
+    model = f"{occupation['llm']['score']} od 10" if occupation["llm"] else "nije data"
+    return (f"Izloženost po ILO-u: {ilo} od 100. Ocena modela: {model}. "
             f"{occupation['ilo']['category_sr']['lat']}")
 
 
@@ -2939,6 +2941,10 @@ class CheckTests(unittest.TestCase):
         lfs["rzs"]["groups"][1]["employed"] += 51
         with self.assertRaises(check.Failure):
             check.rzs_crosscheck(data, lfs)
+        data, lfs = full()
+        data["groups"][3]["employed"] = None  # not published on our side: a failure, not a crash
+        with self.assertRaises(check.Failure):
+            check.rzs_crosscheck(data, lfs)
 
     def test_wages(self):
         data, _ = full()
@@ -2978,6 +2984,12 @@ class CheckTests(unittest.TestCase):
                 self.assertEqual(out.getvalue().count("FAIL"), 1)
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     self.assertTrue(check.run(data_only=True))
+                self.assertEqual(out.getvalue().count("PASS"), 7)
+                del data["occupations"][0]["llm"]  # a broken shape fails its invariant, and the rest is reported
+                (root / "site" / "data.json").write_text(json.dumps(data), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertFalse(check.run())
+                self.assertIn("FAIL 3 model scores: 'llm'", out.getvalue())
                 self.assertEqual(out.getvalue().count("PASS"), 7)
 
 
@@ -3074,9 +3086,9 @@ def rzs_crosscheck(data: dict, lfs: dict | None) -> None:
         raise Failure("data/interim/lfs.json is missing, so there is nothing to cross-check with")
     office = {record["code"]: record["employed"] for record in lfs["rzs"]["groups"]}
     for group in data["groups"]:
-        theirs = office.get(group["code"])
-        if theirs is None or abs(theirs - group["employed"]) > config.RZS_CROSSCHECK_TOLERANCE:
-            raise Failure(f"group {group['code']}: {group['employed']} against the office's {theirs}")
+        theirs, ours = office.get(group["code"]), group["employed"]
+        if ours is None or theirs is None or abs(theirs - ours) > config.RZS_CROSSCHECK_TOLERANCE:
+            raise Failure(f"group {group['code']}: {ours} against the office's {theirs}")
 
 
 def wages(data: dict) -> None:
@@ -3142,7 +3154,7 @@ def run(*, data_only: bool = False) -> bool:
         try:
             test()
             print(f"PASS {name}")
-        except Failure as failure:
+        except (Failure, KeyError, TypeError, ValueError) as failure:  # a broken shape fails its invariant too
             ok = False
             print(f"FAIL {name}: {failure}")
     return ok
