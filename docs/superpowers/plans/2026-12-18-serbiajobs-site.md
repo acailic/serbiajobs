@@ -2049,3 +2049,15 @@ Run `git status --short` and `git log --oneline main..HEAD`. Report the commit l
 ## What happens after this plan
 
 The orchestrator merges the branch, runs the score stage on the real sources, builds, checks and takes the pictures, and follows `docs/superpowers/plans/2026-12-18-serbiajobs-ship.md`.
+
+---
+
+## Note after the final review (2026-12-18)
+
+The whole-branch review followed the tasks above. Its fixes are on `main` (the commit "Mark a flagged wage wherever it is shown; say where the numbers come from"). The code on `main` is the reference; this is what differs from the text of the tasks:
+
+- `site/js/panel.js`: a wage the bulletin flagged (`wage_reliability: "low"`) is marked "manje pouzdano" in the lists, on hover and on the card. The text of Task 1 dropped the marker; group 6's wage is flagged in the real bulletin.
+- `site/js/about.js`: the method panel says that the numbers of the employed come from Eurostat's table at both levels, with the RZS database as the cross-check, and that the wage is published for nine major groups.
+- `site/js/app.js`: opening a search result also clears the result list.
+- `scripts/smoke.mjs`: three checks more, 27 in all: the marker of a flagged wage on the map, in the list, on the card in every layer, and on the static page.
+- `tests/js/`: one test more; the whole suite is 44.

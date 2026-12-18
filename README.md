@@ -29,13 +29,13 @@ Svako zanimanje ima svoju stranicu sa ocenom i obrazloženjem na srpskom.
 
 | Oznaka | Šta je | Izvor |
 | --- | --- | --- |
-| **RZS** | broj zaposlenih po glavnim i podgrupama (2025) i prosečna godišnja zarada po glavnim grupama (2022) | Anketa o radnoj snazi i Istraživanje o strukturi zarada, [Republički zavod za statistiku](https://data.stat.gov.rs/?languageCode=sr-Latn); podgrupe su iz tabele `lfsa_egai2d` [Eurostata](https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en), čiji se zbirovi poklapaju sa bazom zavoda |
+| **RZS** | broj zaposlenih po glavnim i podgrupama (2025) i prosečna godišnja zarada po glavnim grupama (2022) | Anketa o radnoj snazi i Istraživanje o strukturi zarada, [Republički zavod za statistiku](https://data.stat.gov.rs/?languageCode=sr-Latn); zaposleni su preuzeti iz tabele `lfsa_egai2d` [Eurostata](https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en), koja objavljuje anketu zavoda, a svaka glavna grupa poklapa se sa bazom zavoda |
 | **ILO** | ocena izloženosti od 0 do 100 za svako zanimanje | Gmyrek i saradnici 2025, ILO Working Paper 140, [CC BY 4.0](https://github.com/pgmyrek/2025_GenAI_scores_ISCO08) |
 | **model** | ocena od 0 do 10 i obrazloženje na srpskom | jezički model `glm-5.3-flash` (Z.AI), samo na osnovu službene liste zadataka zanimanja |
 
 Pun navod za ocene ILO-a: Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K.,
 Troszyński, M. 2025. *Generative AI and Jobs: A Refined Global Index of Occupational Exposure*. ILO Working Paper
-140. Geneva: International Labour Office. © ILO. [https://doi.org/10.54394/HETP0387](https://doi.org/10.54394/HETP0387).
+140. Geneva: International Labour Office. © ILO. [https://doi.org/10.54394/HETP0387](https://doi.org/10.54394/HETP0387)
 
 Nijedan broj na mapi nije naša procena. Ono što nije objavljeno piše „nije objavljeno“, a ono što je izvor označio
 kao manje pouzdano piše „manje pouzdano“.
@@ -72,8 +72,8 @@ node --test "tests/js/**/*.test.js"
 ```
 
 Jedan JavaScript test poredi ćiriličke nazive u `site/data.json` sa onim što stranica sama izračunava; preskače se
-dok ta datoteka nije izgrađena. Ponašanje stranice u čitaču bez glave proverava `scripts/smoke.mjs` (24 provere, sa
-slikama u `docs/images/`), a slike pravi `scripts/shots.mjs`; oba traži da je Playwright instaliran globalno:
+dok ta datoteka nije izgrađena. Ponašanje stranice u čitaču bez glave proverava `scripts/smoke.mjs` (27 provera, sa
+slikama u `docs/images/`), a slike pravi `scripts/shots.mjs`; oba traži da je Playwright instaliran globalno i da je `python3` na raspolaganju:
 
 ```
 NODE_PATH=$(npm root -g) node scripts/smoke.mjs

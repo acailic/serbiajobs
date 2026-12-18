@@ -45,11 +45,12 @@ export function methodHtml(data) {
     `<dl class="labels">` +
     label(t("RZS"),
       p("Broj zaposlenih i zarade. Zaposleni po zanimanju su iz Ankete o radnoj snazi za ", String(lfsYear),
-        ". godinu. Deset glavnih grupa preuzeto je iz baze podataka Republičkog zavoda za statistiku, a 43 " +
-        "podgrupe iz tabele ", raw("<code>lfsa_egai2d</code>"),
-        " Eurostata, čiji se zbirovi po glavnim grupama poklapaju sa bazom zavoda. Zarade su iz biltena " +
+        ". godinu, preuzeti iz tabele ", raw("<code>lfsa_egai2d</code>"),
+        " Eurostata, koja je objavljuje za deset glavnih grupa i 43 podgrupe; svaka glavna grupa poklapa se sa " +
+        "bazom podataka Republičkog zavoda za statistiku. Zarade su iz biltena " +
         "„Istraživanje o strukturi zarada, ", String(wageYear),
-        "“, tabela 2.1.4: prosečna godišnja zarada u dinarima, objavljena samo za 10 glavnih grupa.")) +
+        "“, tabela 2.1.4: prosečna godišnja zarada u dinarima, objavljena za devet glavnih grupa; za vojna " +
+        "zanimanja nije objavljena.")) +
     label("ILO",
       p("Ocena izloženosti veštačkoj inteligenciji od 0 do 100 za svako od ", String(count),
         " zanimanja. Dali su je istraživači Međunarodne organizacije rada 2025. godine, u radnom papiru ILO-a " +

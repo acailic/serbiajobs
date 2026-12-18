@@ -3200,3 +3200,15 @@ Run `git status --short` and `git log --oneline main..HEAD`. Report the commit l
 
 The orchestrator merges the five branches into `main`, runs `all`, the score stage and `check` on the real sources, and follows `docs/superpowers/plans/2026-12-18-serbiajobs-ship.md`.
 
+
+---
+
+## Note after the final review (2026-12-18)
+
+The whole-branch review followed the tasks above. Its fixes are on `main` (the commit "Mark a flagged wage wherever it is shown; say where the numbers come from"). The code on `main` is the reference; this is what differs from the text of the tasks:
+
+- `pipeline/build.py`: the static page marks a wage the bulletin printed in parentheses with "manje pouzdano". `site/data.json` has carried `wage_reliability` from the first build on; nothing showed it.
+- `pipeline/sources/llm.py`: the stage says when the saved answers come from another model (they are kept; `--force` scores again) and lists at most twelve codes without a score.
+- `pipeline/sources/ilo.py`: the workbook is closed after it is read.
+- `pipeline/sources/classification.py`: a text without the systematic list is a `ValueError` that names it, not a bare `StopIteration`.
+- `tests/`: four tests more; the whole suite is 81.

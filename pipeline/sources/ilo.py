@@ -25,22 +25,26 @@ def read_ilo(path: Path) -> list[dict]:
     `score` is the occupation's mean over its tasks, as the ILO published it, taken over unchanged. Task rows of one
     occupation that disagree on the mean or the standard deviation are an error, and so is a score outside 0 to 1.
     """
-    sheet = openpyxl.load_workbook(path, read_only=True).worksheets[0]
-    rows = sheet.iter_rows(values_only=True)
-    header = [str(cell).strip() for cell in next(rows)]
-    column = {name: header.index(name) for name in COLUMNS}
-    out: dict[str, dict] = {}
-    for row in rows:
-        code = str(row[column["ISCO_08"]]).strip()
-        if not (len(code) == 4 and code.isdigit()):
-            raise ValueError(f"not a four-digit ISCO-08 code: {code!r}")
-        score = _unit(row[column["mean_score_2025"]], code, "mean score")
-        sd = float(row[column["SD_2025"]])
-        record = out.setdefault(code, {
-            "code": code, "title_en": str(row[column["Title"]]).strip(), "score": score, "sd": sd,
-            "category": str(row[column["potential25"]]).strip(), "tasks": [],
-        })
-        if abs(record["score"] - score) > 1e-9 or abs(record["sd"] - sd) > 1e-9:
-            raise ValueError(f"{code}: its task rows disagree on the mean score or the standard deviation")
-        record["tasks"].append(str(row[column["Task_ISCO"]]).strip())
+    workbook = openpyxl.load_workbook(path, read_only=True)
+    try:
+        sheet = workbook.worksheets[0]
+        rows = sheet.iter_rows(values_only=True)
+        header = [str(cell).strip() for cell in next(rows)]
+        column = {name: header.index(name) for name in COLUMNS}
+        out: dict[str, dict] = {}
+        for row in rows:
+            code = str(row[column["ISCO_08"]]).strip()
+            if not (len(code) == 4 and code.isdigit()):
+                raise ValueError(f"not a four-digit ISCO-08 code: {code!r}")
+            score = _unit(row[column["mean_score_2025"]], code, "mean score")
+            sd = float(row[column["SD_2025"]])
+            record = out.setdefault(code, {
+                "code": code, "title_en": str(row[column["Title"]]).strip(), "score": score, "sd": sd,
+                "category": str(row[column["potential25"]]).strip(), "tasks": [],
+            })
+            if abs(record["score"] - score) > 1e-9 or abs(record["sd"] - sd) > 1e-9:
+                raise ValueError(f"{code}: its task rows disagree on the mean score or the standard deviation")
+            record["tasks"].append(str(row[column["Task_ISCO"]]).strip())
+    finally:
+        workbook.close()
     return list(out.values())

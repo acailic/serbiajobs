@@ -79,8 +79,9 @@ itself as one.
 
 ## Statistical Office of the Republic of Serbia (RZS)
 
-The number of employed by major group (2025) is from dataset `240003020206` of the RZS dissemination database,
-<https://data.stat.gov.rs/?languageCode=sr-Latn>. The mean and the median annual wage by major group (2022) are
+The numbers of employed by major group and by sub-major group (2025) are from Eurostat's `lfsa_egai2d`, which
+publishes the Labour Force Survey of the office; every major group was checked against dataset `240003020206` of
+the RZS dissemination database, <https://data.stat.gov.rs/?languageCode=sr-Latn>. The mean and the median annual wage by major group (2022) are
 from the bulletin "Istraživanje o strukturi zarada, 2022", table 2.1.4,
 <https://publikacije.stat.gov.rs/G2024/Pdf/G20245712.pdf>. The Serbian names of the occupations are from
 "Klasifikacija zanimanja 2011", <https://publikacije.stat.gov.rs/G2011/Pdf/G201121007.pdf>.

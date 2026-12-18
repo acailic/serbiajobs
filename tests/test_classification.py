@@ -68,6 +68,11 @@ class ClassificationTests(unittest.TestCase):
             self.assertNotIn(noise, self.parsed)
         self.assertNotIn("Републички завод", str(self.parsed))
 
+    def test_a_text_without_the_list_is_an_error_that_names_it(self):
+        for lines in ([], ["Something else"], [classification.START]):
+            with self.subTest(lines=lines), self.assertRaisesRegex(ValueError, "systematic list"):
+                classification.parse(lines)
+
     def test_nothing_after_the_list_is_read(self):
         self.assertEqual(len([c for c in self.parsed if len(c) == 1]), 1)
 

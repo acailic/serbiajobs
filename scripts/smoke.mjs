@@ -75,6 +75,20 @@ try {
   await page.click("[data-layer='model']");
   check("the model layer is there", (await text(page, ".legend")).includes("Ocena modela"));
 
+  // The wage of group 6 is printed in parentheses in the bulletin: it is less reliable and says so everywhere.
+  await open(page, "index.html");
+  await page.click("[data-layer='wage']");
+  const marked = page.locator(".tile[aria-label*='manje pouzdano']");
+  check("a wage the bulletin prints in parentheses is marked less reliable on the map and in the list",
+    (await marked.count()) === 1 && (await marked.getAttribute("aria-label")).includes("Zarada:") &&
+    (await page.locator("#panel .row", { hasText: "manje pouzdano" }).count()) === 1);
+  await open(page, "index.html#/6111");
+  const card6 = await text(page, "#panel .card");
+  await page.click("[data-layer='wage']");
+  check("the card of an occupation of that group marks the wage in every layer",
+    card6.includes("dinara godišnje · RZS · manje pouzdano") &&
+    (await text(page, "#panel .card")).includes("dinara godišnje · RZS · manje pouzdano"));
+
   await open(page, "index.html?script=cyr");
   check("script=cyr shows the page in Cyrillic", (await text(page, "h1")) === toCyrillic("AI i zanimanja u Srbiji") &&
     (await page.evaluate(() => document.documentElement.lang)) === "sr-Cyrl", await text(page, "h1"));
@@ -133,6 +147,10 @@ try {
     (await page.title()).endsWith("— AI i zanimanja u Srbiji") &&
     (await page.locator('meta[name="description"]').getAttribute("content")).includes("Izloženost po ILO-u") &&
     (await page.locator('a[href="../index.html#/2512"]').count()) === 1, await page.title());
+  const unmarked = !(await text(page, ".scores")).includes("manje pouzdano");  // still the page of 2512
+  await page.goto(`${ORIGIN}/z/6111.html`, { waitUntil: "networkidle" });
+  check("the static page marks that wage, and the page of an occupation of another group does not",
+    (await text(page, ".scores")).includes("manje pouzdano") && unmarked);
 
   const phone = await browser.newPage({ viewport: { width: 360, height: 740 } });
   watch(phone);
