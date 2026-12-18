@@ -9,3 +9,9 @@ __pycache__/
 node_modules/
 out/
 .DS_Store
+
+# Impeccable build scratch (the surface brief and the chosen sketch are tracked)
+.impeccable/build/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/seeds/
