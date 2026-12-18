@@ -1,0 +1,34 @@
+<!doctype html>
+<html><body>
+<label for="cbIndicators" style="font-weight:bold; margin:10px 0px 0px 20px;"><input type="checkbox" id="cbIndicators" onclick="toggleIndicators();"  /> Indikatori</label>
+<label title="" for="240003020206IND01"><input type="checkbox" id="240003020206IND01"  /> Zaposleni prema zanimanju, polu i regionu</label>
+<label style="font-weight:bold" for="cbAggT-23"><input type="checkbox" id="cbAggT-23" onclick="toggleAggregants(this.id, 'agg-23');" />Pol</label>
+<label style="font-weight:bold" for="cbAggT-100"><input type="checkbox" id="cbAggT-100" onclick="toggleAggregants(this.id, 'agg-100');" />Zanimanje</label>
+<label style="font-weight:bold" for="cbAggT-2"><input type="checkbox" id="cbAggT-2" onclick="toggleAggregants(this.id, 'agg-2');" />Period</label>
+<label style="font-weight:bold" for="cbAggT-102"><input type="checkbox" id="cbAggT-102" onclick="toggleAggregants(this.id, 'agg-102');" />Teritorija - NSTJ</label>
+<label for="radio-title" style="font-weight:normal;"> Naziv</label>
+<label for="radio-id" style="font-weight:normal;"> Šifra</label>
+<label for="radio-id-title" style="font-weight:normal;"> Šifra + naziv</label>
+<script>
+$(function() { $('#agg-23').jstree({
+            'core': {
+                'data' : [{"id":"0","text":"Ukupno","parent":"#","data":null},{"id":"1","text":"Muško","parent":"#","data":null},{"id":"2","text":"Žensko","parent":"#","data":null}],
+                
+                'check_callback' });
+$(function() { $('#agg-100').jstree({
+            'core': {
+                'data' : [{"id":" ","text":"Ukupno","parent":"#","data":null},{"id":"1","text":"Rukovodioci, funkcioneri i zakonodavci ","parent":"#","data":null},{"id":"2","text":"Stručnjaci i umetnici","parent":"#","data":null},{"id":"3","text":"Inženjeri, stručni saradnici i tehničari","parent":"#","data":null},{"id":"4","text":"Administrativni službenici","parent":"#","data":null},{"id":"5","text":"Uslužna i trgovačka zanimanja","parent":"#","data":null},{"id":"6","text":"Poljoprivrednici, šumari, ribari i srodni","parent":"#","data":null},{"id":"7","text":"Zanatlije i srodni","parent":"#","data":null},{"id":"8","text":"Rukovaoci mašinama i postrojenjima, monteri i vozači","parent":"#","data":null},{"id":"9","text":"Jednostavna zanimanja","parent":"#","data":null},{"id":"0","text":"Vojna zanimanja","parent":"#","data":null}],
+                
+                'check_callback' });
+$(function() { $('#agg-2').jstree({
+            'core': {
+                'data' : [{"id":"202500","text":"2025","parent":"#","data":null},{"id":"202400","text":"2024","parent":"#","data":null},{"id":"202300","text":"2023","parent":"#","data":null},{"id":"202200","text":"2022","parent":"#","data":null},{"id":"202100","text":"2021","parent":"#","data":null}],
+                
+                'check_callback' });
+$(function() { $('#agg-102').jstree({
+            'core': {
+                'data' : [{"id":"RS","text":"REPUBLIKA SRBIJA","parent":"#","data":null},{"id":"RS1","text":"SRBIJA – SEVER","parent":"RS","data":null},{"id":"RS11","text":"Beogradski region","parent":"RS1","data":null},{"id":"RS12","text":"Region Vojvodine","parent":"RS1","data":null},{"id":"RS2","text":"SRBIJA – JUG","parent":"RS","data":null},{"id":"RS21","text":"Region Šumadije i Zapadne Srbije","parent":"RS2","data":null},{"id":"RS22","text":"Region Južne i Istočne Srbije","parent":"RS2","data":null},{"id":"RS23","text":"Region Kosovo i Metohija","parent":"RS2","data":null}],
+                
+                'check_callback' });
+</script>
+</body></html>
