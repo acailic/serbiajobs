@@ -77,9 +77,9 @@ def rzs_crosscheck(data: dict, lfs: dict | None) -> None:
         raise Failure("data/interim/lfs.json is missing, so there is nothing to cross-check with")
     office = {record["code"]: record["employed"] for record in lfs["rzs"]["groups"]}
     for group in data["groups"]:
-        theirs = office.get(group["code"])
-        if theirs is None or abs(theirs - group["employed"]) > config.RZS_CROSSCHECK_TOLERANCE:
-            raise Failure(f"group {group['code']}: {group['employed']} against the office's {theirs}")
+        theirs, ours = office.get(group["code"]), group["employed"]
+        if ours is None or theirs is None or abs(theirs - ours) > config.RZS_CROSSCHECK_TOLERANCE:
+            raise Failure(f"group {group['code']}: {ours} against the office's {theirs}")
 
 
 def wages(data: dict) -> None:
@@ -145,7 +145,7 @@ def run(*, data_only: bool = False) -> bool:
         try:
             test()
             print(f"PASS {name}")
-        except Failure as failure:
+        except (Failure, KeyError, TypeError, ValueError) as failure:  # a broken shape fails its invariant too
             ok = False
             print(f"FAIL {name}: {failure}")
     return ok

@@ -49,6 +49,8 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Izloženost po ILO-u: 50 od 100. Ocena modela: 5 od 10.", page)
         self.assertIn('<meta property="og:title" content="Name 1110 — AI i zanimanja u Srbiji">', page)
         self.assertIn("Ocena izloženosti nije predviđanje nestanka posla.", page)
+        without = built()  # no score file: every occupation is unscored
+        self.assertIn("Ocena modela: nije data.", build.describe(without["occupations"][0]))
 
     def test_the_report_lists_what_is_missing(self):
         files = sample_data.interim()

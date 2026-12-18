@@ -79,6 +79,10 @@ class CheckTests(unittest.TestCase):
         lfs["rzs"]["groups"][1]["employed"] += 51
         with self.assertRaises(check.Failure):
             check.rzs_crosscheck(data, lfs)
+        data, lfs = full()
+        data["groups"][3]["employed"] = None  # not published on our side: a failure, not a crash
+        with self.assertRaises(check.Failure):
+            check.rzs_crosscheck(data, lfs)
 
     def test_wages(self):
         data, _ = full()
@@ -118,6 +122,12 @@ class CheckTests(unittest.TestCase):
                 self.assertEqual(out.getvalue().count("FAIL"), 1)
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     self.assertTrue(check.run(data_only=True))
+                self.assertEqual(out.getvalue().count("PASS"), 7)
+                del data["occupations"][0]["llm"]  # a broken shape fails its invariant, and the rest is reported
+                (root / "site" / "data.json").write_text(json.dumps(data), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertFalse(check.run())
+                self.assertIn("FAIL 3 model scores: 'llm'", out.getvalue())
                 self.assertEqual(out.getvalue().count("PASS"), 7)
 
 

@@ -113,8 +113,8 @@ def build(occupations: dict, lfs: dict, wages: dict, scores: dict | None) -> dic
 def describe(occupation: dict) -> str:
     """The two scores in two sentences, for the description of a static page."""
     ilo = round(occupation["ilo"]["score"] * 100)
-    llm = occupation["llm"]["score"] if occupation["llm"] else "nema"
-    return (f"Izloženost po ILO-u: {ilo} od 100. Ocena modela: {llm} od 10. "
+    model = f"{occupation['llm']['score']} od 10" if occupation["llm"] else "nije data"
+    return (f"Izloženost po ILO-u: {ilo} od 100. Ocena modela: {model}. "
             f"{occupation['ilo']['category_sr']['lat']}")
 
 
