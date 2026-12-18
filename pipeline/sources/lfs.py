@@ -51,7 +51,7 @@ def read_eurostat(table: dict) -> dict[int, dict]:
                 flat = str(_flat({"isco08": i, "time": t}, order, size))
                 value = values.get(flat)
                 cells[code] = {"employed": None if value is None else round(value * 1000),
-                               "reliability": "low" if "u" in status.get(flat, "") else "ok"}  # "u", and "bu", a break in the series
+                               "reliability": "low" if status.get(flat) else "ok"}  # any flag the source gives is a caveat on the value
     return out
 
 
