@@ -93,6 +93,24 @@ test("On hover, and to a screen reader, a tile names itself, its employed and it
   assert.equal(tooltipText(wages, wages.submajor("25")), "Softverski stručnjaci · 600 zaposlenih (RZS)");
 });
 
+test("A wage the bulletin printed in parentheses is marked less reliable wherever it is shown", () => {
+  const poor = sample();
+  poor.groups[0].wage_reliability = "low";
+  const wages = prepare(poor, "wage");
+  const line = "<b>2.000.000</b> dinara godišnje · manje pouzdano · RZS";
+  assert.ok(panel(wages, null).includes(line));  // the list of the major groups
+  assert.ok(panel(wages, "2").includes(line));  // the heading of the group
+  assert.equal(tooltipText(wages, wages.group("2")),
+    "Stručnjaci i umetnici · 1.000 zaposlenih (RZS) · Zarada: 2.000.000 dinara godišnje (RZS, manje pouzdano)");
+  for (const layer of ["ilo", "model", "wage"]) {  // the card shows the wage in every layer
+    assert.ok(card(prepare(poor, layer), poor.occupations[1]).includes(
+      "<b>2.000.000</b> dinara godišnje · RZS · manje pouzdano<p>"));
+  }
+  const scores = prepare(poor, "ilo");  // the marker belongs to the wage, never to a score or to the employed
+  assert.ok(panel(scores, "2").includes("<b>55</b> od 100 · ILO"));
+  assert.ok(!panel(scores, "2").includes("manje pouzdano"));
+});
+
 test("In Cyrillic the page reads the Cyrillic the pipeline stored", () => {
   globalThis.location = { search: "?script=cyr" };
   try {

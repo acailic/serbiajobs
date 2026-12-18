@@ -37,8 +37,11 @@ def parse(lines: list[str]) -> dict[str, dict]:
     The first line of a code's block is its title. The later lines of a four-digit block are its synonyms. A name
     that wraps onto the next line is joined. Nothing outside the systematic list is read.
     """
-    start = next(i for i, line in enumerate(lines) if line.strip() == START)
-    end = next(i for i in range(start + 1, len(lines)) if lines[i].strip() == END)
+    start = next((i for i, line in enumerate(lines) if line.strip() == START), None)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip() == END), None) if start is not None else None
+    if start is None or end is None:  # a revised bulletin, or a text that is not the classification
+        raise ValueError("the systematic list of the classification is not in the text: "
+                         f"{'its first' if start is None else 'its last'} heading was not found")
     out: dict[str, dict] = {}
     last: str | None = None
     for raw in lines[start + 1:end]:

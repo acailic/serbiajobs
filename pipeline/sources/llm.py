@@ -40,6 +40,7 @@ Pravila:
 CYRILLIC = re.compile(r"[А-ШЁа-шё]")
 FENCE = "`" * 3  # the model sometimes wraps its JSON in a code fence
 MINIMUM_WORDS = 8  # two short sentences
+SHOWN = 12  # how many codes without a score are listed at the end of the stage
 
 
 def user_prompt(occupation: dict) -> str:
@@ -142,8 +143,12 @@ def run(*, limit: int | None = None, force: bool = False, workers: int = 4) -> d
     occupations = json.loads((config.INTERIM / "occupations.json").read_text(encoding="utf-8"))["occupations"]
     base_url, api_key, model = settings()
     path = config.INTERIM / "llm_scores.json"
-    saved = {} if force or not path.exists() else json.loads(path.read_text(encoding="utf-8")).get("scores", {})
+    previous = {} if force or not path.exists() else json.loads(path.read_text(encoding="utf-8"))
+    saved = previous.get("scores", {})
     scores: dict = dict(saved)
+    if saved and previous.get("model") != model:  # kept on purpose: --force is the way to score again
+        print(f"warning: the saved answers come from {previous.get('model')}, not from {model}; "
+              "they are kept, so run again with --force to score everything with this model")
     todo = [occupation for occupation in occupations if occupation["code"] not in scores]
     if limit is not None:
         todo = todo[:limit]
@@ -159,5 +164,7 @@ def run(*, limit: int | None = None, force: bool = False, workers: int = 4) -> d
                 _save(path, model, base_url, scores)
                 print(f"  {occupation['code']} {occupation['name']['lat'][:48]}: {result['score']}")
     missing = [occupation["code"] for occupation in occupations if occupation["code"] not in scores]
-    print(f"scored {len(occupations) - len(missing)} of {len(occupations)}; without a score: {missing}")
+    shown = ", ".join(missing[:SHOWN]) + (", …" if len(missing) > SHOWN else "")
+    print(f"scored {len(occupations) - len(missing)} of {len(occupations)}; without a score: {len(missing)}"
+          + (f" [{shown}]" if missing else ""))
     return {"model": model, "base_url": base_url, "scores": scores}

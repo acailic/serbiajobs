@@ -27,14 +27,11 @@ njih mapa nema pločice zanimanja.
 
 **Izvor.** Anketa o radnoj snazi za 2025. godinu, Republički zavod za statistiku (RZS).
 
-**Glavne grupe** (10) preuzete su iz baze podataka RZS-a, skup podataka `240003020206` „Zaposleni prema zanimanju,
-polu i regionu“, godišnje: teritorija RS, oba pola, status podatka A, jedinica hiljada.
-
-**Podgrupe** (43) preuzete su iz tabele `lfsa_egai2d` Eurostata za Srbiju (`geo=RS`, `sex=T`, `age=Y_GE15`),
-najnovija godina 2025. RZS u svojoj bazi objavljuje zaposlene po zanimanju samo za deset glavnih grupa, a Eurostat
-za Srbiju objavljuje i dvocifreni nivo iz iste ankete. Zbirovi podgrupa po glavnim grupama poklapaju se sa brojevima
-RZS-a (u ovom preuzimanju razlika je 0; provera 6 u `check` dozvoljava do 50 lica), pa se tabelama veruje kao
-jednom izvoru.
+**Glavne grupe i podgrupe** (10 i 43) preuzete su iz tabele `lfsa_egai2d` Eurostata za Srbiju (`geo=RS`, `sex=T`,
+`age=Y_GE15`), najnovija godina 2025: to je ista anketa zavoda, koju Eurostat objavljuje na oba nivoa. RZS u svojoj
+bazi objavljuje zaposlene po zanimanju samo za deset glavnih grupa (skup podataka `240003020206` „Zaposleni prema
+zanimanju, polu i regionu“), pa je taj izvoz korišćen samo kao provera: svaka glavna grupa iz Eurostata poklapa se
+sa brojem RZS-a (u ovom preuzimanju razlika je 0; provera 6 u `check` dozvoljava do 50 lica).
 
 **Šta je obrada, a šta nije.** Hiljade su pretvorene u lica množenjem sa 1000. Više ništa: nijedan broj zaposlenih
 nije procenjen ni raspoređen.

@@ -61,7 +61,7 @@ Posao objavljuje ono što je komitovano u `site/`: `data.json` i `z/` moraju bit
 
 ## 4. Provera posle objave
 
-Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs` (24 provere u čitaču bez glave), naredbom
+Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs` (27 provera u čitaču bez glave), naredbom
 iz dela „Testovi“ u README-u. Posle objave otvoriti:
 
 - Sajt: <https://acailic.github.io/serbiajobs/>
@@ -74,7 +74,8 @@ iz dela „Testovi“ u README-u. Posle objave otvoriti:
 
 `git push` na `main` ponovo objavljuje sajt. Za nove brojeve: `uv run python -m pipeline all --force` (bez `--force`
 preuzimanje ostaje u kešu), pa `score --force` i `build` ako se menja model (bez `--force` ostaju ocene starog
-modela), pa komit generisanih datoteka (`site/data.json`, `site/z/`, `docs/build-report.md`).
+modela), pa komit generisanih datoteka (`site/data.json`, `site/z/`, `docs/build-report.md`). Slike u `docs/images/`
+pravi `scripts/shots.mjs`, posle izgradnje; ako se brojevi menjaju, ponovo ih napraviti i komitovati.
 
 Ako se ime repozitorijuma ili vlasnika promeni, promeniti adresu u `docs/LAUNCH.md` i link na kod u
 `site/js/about.js`.

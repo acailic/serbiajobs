@@ -50,7 +50,7 @@ h1 {{ margin: 0.4rem 0 0; }} .cyr {{ font-weight: normal; font-size: 1.1rem; mar
 <div class="scores">
 <div><b>{ilo}</b><span class="label">Izloženost po ILO-u, 0&ndash;100<br><b>ILO</b></span></div>
 <div><b>{llm}</b><span class="label">Ocena modela, 0&ndash;10<br><b>model</b></span></div>
-<div><b>{wage}</b><span class="label">Prosečna godišnja zarada u grupi, RSD<br><b>RZS</b></span></div>
+<div><b>{wage}</b><span class="label">Prosečna godišnja zarada u grupi, RSD<br><b>RZS</b>{wage_flag}</span></div>
 </div>
 <p>{category}</p>
 <p>{rationale}</p>
@@ -135,6 +135,7 @@ def page_html(data: dict, occupation: dict) -> str:
         ilo=round(occupation["ilo"]["score"] * 100),
         llm=occupation["llm"]["score"] if occupation["llm"] else "&ndash;",
         wage=f"{mean:,}".replace(",", ".") if mean is not None else "nije objavljena",
+        wage_flag="<br>manje pouzdano" if group["wage_reliability"] == "low" else "",
         category=escape(occupation["ilo"]["category_sr"]["lat"]),
         rationale=escape(occupation["llm"]["rationale"]["lat"]) if occupation["llm"]
         else "Model nije dao ocenu za ovo zanimanje.",

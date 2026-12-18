@@ -52,6 +52,15 @@ class BuildTests(unittest.TestCase):
         without = built()  # no score file: every occupation is unscored
         self.assertIn("Ocena modela: nije data.", build.describe(without["occupations"][0]))
 
+    def test_a_wage_printed_in_parentheses_is_marked_on_the_page(self):
+        files = sample_data.interim()
+        files["wages.json"]["wages"]["6"]["reliability"] = "low"
+        data = build.build(files["occupations.json"], files["lfs.json"], files["wages.json"], None)
+        in_sixth = next(o for o in data["occupations"] if o["group"] == "6")
+        self.assertIn("<b>RZS</b><br>manje pouzdano</span>", build.page_html(data, in_sixth))
+        in_seventh = next(o for o in data["occupations"] if o["group"] == "7")
+        self.assertNotIn("manje pouzdano", build.page_html(data, in_seventh))
+
     def test_the_report_lists_what_is_missing(self):
         files = sample_data.interim()
         for occupation in files["occupations.json"]["occupations"][:9]:

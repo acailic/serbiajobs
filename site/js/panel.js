@@ -13,6 +13,8 @@ const MODEL = () => t("model");
 export const NEUTRAL = "#ececec";  // a sub-major group in the wage layer, where only the major groups are coloured
 
 const isSubmajor = (member) => Boolean(member.group);
+// A wage the bulletin prints in parentheses is less reliable: the marker follows it wherever the wage is shown.
+const wageIsLow = (view, member) => view.layer === "wage" && member.wage_reliability === "low";
 const script = () => (currentScript() === "cyr" ? "cyr" : "lat");
 // The name in the script of the page, as it is stored in site/data.json.
 export const textOf = (bilingual) => bilingual[script()];
@@ -63,7 +65,8 @@ function figures(view, member) {
   lines[0] += " · " + RZS();
   if (view.layer !== "wage" || !isSubmajor(member)) {
     const [number, caption, source] = view.number(member);
-    lines.push(caption ? `<b>${number}</b> ${caption} · ${source}` : `${number} · ${source}`);
+    const flag = wageIsLow(view, member) ? ` · ${ui("lessReliable")}` : "";
+    lines.push(caption ? `<b>${number}</b> ${caption}${flag} · ${source}` : `${number}${flag} · ${source}`);
   }
   return `<span class="figures">${lines.map((line) => `<span>${line}</span>`).join("")}</span>`;
 }
@@ -99,7 +102,8 @@ export function card(view, occupation) {
       ? `<b>${model.score}</b> ${ui("of10")} · ${MODEL()}<p>${escapeHtml(model.rationale[script()])}</p>`
       : `<p>${ui("cardNoModel")}</p>`) +
     fact(ui("cardWage"), missing(group.wage_annual_mean) ? ui("notPublished")
-      : `<b>${wage(group.wage_annual_mean)}</b> ${ui("perYear")} · ${RZS()}<p>${ui("wageCoverage")}</p>`) +
+      : `<b>${wage(group.wage_annual_mean)}</b> ${ui("perYear")} · ${RZS()}` +
+        (group.wage_reliability === "low" ? ` · ${ui("lessReliable")}` : "") + `<p>${ui("wageCoverage")}</p>`) +
     `</dl><div class="actions"><button class="primary" id="share">${ui("share")}</button>` +
     `<a href="z/${occupation.code}.html">${ui("openPage")}</a></div><p class="status" id="share-status"></p></article>`;
 }
@@ -146,7 +150,8 @@ export function tooltipText(view, member) {
     (member.reliability === "low" ? ", " + ui("lessReliable") : "") + ` (${RZS()})`);
   if (view.layer !== "wage" || !isSubmajor(member)) {
     const [number, caption, source] = view.number(member);
-    lines.push(`${numberLabel(view.layer)}: ${number}${caption ? " " + caption : ""} (${source})`);
+    const flag = wageIsLow(view, member) ? ", " + ui("lessReliable") : "";
+    lines.push(`${numberLabel(view.layer)}: ${number}${caption ? " " + caption : ""} (${source}${flag})`);
   }
   return lines.join(" · ");
 }

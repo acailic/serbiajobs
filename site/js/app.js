@@ -30,7 +30,7 @@ function selection() {
 
 const find = (list, code) => list.find((member) => member.code === code);
 const open = (code) => { location.hash = code ? forCode(code) : ""; };
-const openResult = (code) => { query = ""; hits = []; open(code); };
+const openResult = (code) => { query = ""; hits = []; showResults(); open(code); };
 
 function header() {
   const other = currentScript() === "cyr" ? "lat" : "cyr";

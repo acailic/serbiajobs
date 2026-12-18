@@ -115,6 +115,27 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(asked), 1)
         self.assertEqual(sorted(json.loads(path.read_text(encoding="utf-8"))["scores"]), ["1111", "1112"])
 
+    def test_the_answers_of_another_model_are_kept_and_said(self):
+        path = self.interim / "llm_scores.json"
+        path.write_text(json.dumps({"model": "old", "scores": {"1111": {"score": 3, "rationale": RATIONALE}}}),
+                        encoding="utf-8")
+        out = io.StringIO()
+        with mock.patch.object(llm, "Endpoint", lambda *args, **kwargs: (lambda messages: GOOD)), \
+                contextlib.redirect_stdout(out):
+            llm.run()
+        self.assertIn("warning: the saved answers come from old, not from m", out.getvalue())
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["scores"]["1111"]["score"], 3)
+
+    def test_the_codes_without_a_score_are_listed_up_to_a_dozen(self):
+        many = [dict(OCCUPATION, code=f"11{n:02d}") for n in range(15)]
+        (self.interim / "occupations.json").write_text(json.dumps({"occupations": many}), encoding="utf-8")
+        with mock.patch.object(llm, "score_one", return_value=None), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            llm.run()
+        last = out.getvalue().strip().splitlines()[-1]
+        self.assertTrue(last.startswith("scored 0 of 15; without a score: 15 [1100, 1101,"), last)
+        self.assertTrue(last.endswith("1111, …]"), last)
+
 
 if __name__ == "__main__":
     unittest.main()

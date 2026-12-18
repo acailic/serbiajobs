@@ -657,3 +657,13 @@ Expected: `## main...origin/main` with nothing to commit.
 - [ ] **Step 5: Report**
 
 Report to the user, in Serbian: what was built; the numbers of the run — occupations scored, those without a score and why, the ten highest and ten lowest model scores from `docs/build-report.md`; the result of every check; what differs from the design (the amendments recorded in the spec); and that the repository is private and complete, with `docs/LAUNCH.md` as the next step when they say "objavi".
+
+---
+
+## Note after the final review (2026-12-18)
+
+The whole-branch review followed the tasks above. Its fixes are on `main` (the commit "Mark a flagged wage wherever it is shown; say where the numbers come from"). The documents on `main` are the reference; this is what differs from the text of Task 1:
+
+- README, METHOD and NOTICE say where the numbers of the employed come from: Eurostat's table at both levels, the RZS database as the cross-check.
+- README carries the full citation of the ILO work under its table, and says what `--force` does.
+- README and LAUNCH say 27 browser checks, and that the two scripts also need `python3`; LAUNCH lists the screenshots among the files a refresh commits.
