@@ -45,7 +45,7 @@ Svako zanimanje ima svoju stranicu sa ocenom i obrazloženjem na srpskom.
 ## Šta mapa pokazuje
 
 - **Grupe i podgrupe.** Klik na glavnu grupu otvara njene podgrupe, čija je površina broj zaposlenih. Podgrupa za
-  koju broj nije objavljen nacrtana je kao uzak trag sa nativom „nije objavljeno“.
+  koju broj nije objavljen nacrtana je kao uzak trag sa natpisom „nije objavljeno“.
 - **Tri sloja boje.** „Izloženost po ILO-u“ i „Ocena modela“ idu od svetle (nisko) do tamnocrvene (visoko). Boja
   pločice je prosek ocena zanimanja u njoj, bez obzira na to koliko je ljudi u njima zaposleno. „Zarada“ je
   prosečna godišnja zarada glavne grupe, u zelenom.
@@ -64,6 +64,10 @@ Svako zanimanje ima svoju stranicu sa ocenom i obrazloženjem na srpskom.
 | **RZS** | broj zaposlenih po glavnim i podgrupama (2025) i prosečna godišnja zarada po glavnim grupama (2022) | Anketa o radnoj snazi i Istraživanje o strukturi zarada, [Republički zavod za statistiku](https://data.stat.gov.rs/?languageCode=sr-Latn); podgrupe su iz tabele `lfsa_egai2d` [Eurostata](https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en), čiji se zbirovi poklapaju sa bazom zavoda |
 | **ILO** | ocena izloženosti od 0 do 100 za svako zanimanje | Gmyrek i saradnici 2025, ILO Working Paper 140, [CC BY 4.0](https://github.com/pgmyrek/2025_GenAI_scores_ISCO08) |
 | **model** | ocena od 0 do 10 i obrazloženje na srpskom | jezički model `glm-5.3-flash` (Z.AI), samo na osnovu službene liste zadataka zanimanja |
+
+Pun navod za ocene ILO-a: Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K.,
+Troszyński, M. 2025. *Generative AI and Jobs: A Refined Global Index of Occupational Exposure*. ILO Working Paper
+140. Geneva: International Labour Office. © ILO. [https://doi.org/10.54394/HETP0387](https://doi.org/10.54394/HETP0387).
 
 Nijedan broj na mapi nije naša procena. Ono što nije objavljeno piše „nije objavljeno“, a ono što je izvor označio
 kao manje pouzdano piše „manje pouzdano“.
@@ -88,9 +92,9 @@ uv run python -m pipeline check             # osam provera brojeva
 uv run python -m pipeline serve             # http://127.0.0.1:8765
 ```
 
-`fetch`, `occupations`, `lfs`, `wages`, `score`, `build` i `check` su faze od kojih se `all` sastoji; `score` je
-jedina koja košta i jedina kojoj treba ključ. Preuzete datoteke se čuvaju u `data/raw/`, a `--offline` koristi samo
-keš. Za probu ocene modela: `uv run python -m pipeline score --limit 5`.
+`fetch`, `occupations`, `lfs`, `wages`, `build` i `check` su faze od kojih se `all` sastoji; `score` je zasebna
+faza: jedina koja košta i jedina kojoj treba ključ. Preuzete datoteke se čuvaju u `data/raw/`: `--offline` koristi samo
+keš, a `--force` preuzima ponovo. Za probu ocene modela: `uv run python -m pipeline score --limit 5`.
 
 ## Testovi
 
@@ -162,7 +166,7 @@ poklapaju izvor sa izvorom:
 | zanimanje | 427 | četiri cifre, npr. `2512` |
 
 Tri podgrupe glavne grupe `0` (vojni oficiri, podoficiri i vojnici) klasifikacija ne deli na zanimanja, pa za
-njih mapa nima pločice zanimanja.
+njih mapa nema pločice zanimanja.
 
 ## 3. Zaposleni: RZS
 
@@ -173,8 +177,9 @@ polu i regionu“, godišnje: teritorija RS, oba pola, status podatka A, jedinic
 
 **Podgrupe** (43) preuzete su iz tabele `lfsa_egai2d` Eurostata za Srbiju (`geo=RS`, `sex=T`, `age=Y_GE15`),
 najnovija godina 2025. RZS u svojoj bazi objavljuje zaposlene po zanimanju samo za deset glavnih grupa, a Eurostat
-za Srbiju objavljuje i dvocifreni nivo iz iste ankete. Zbirovi podgrupa po glavnim grupama jednaki su brojevima
-RZS-a do poslednje cifre (provera 6 u `check`), pa se tabelama veruje kao jednom izvoru.
+za Srbiju objavljuje i dvocifreni nivo iz iste ankete. Zbirovi podgrupa po glavnim grupama poklapaju se sa brojevima
+RZS-a (u ovom preuzimanju razlika je 0; provera 6 u `check` dozvoljava do 50 lica), pa se tabelama veruje kao
+jednom izvoru.
 
 **Šta je obrada, a šta nije.** Hiljade su pretvorene u lica množenjem sa 1000. Više ništa: nijedan broj zaposlenih
 nije procenjen ni raspoređen.
@@ -220,7 +225,7 @@ Latinica je izvorno pismo interfejsa, a ćirilica se iz nje generiše istim prav
 M. 2025. *Generative AI and Jobs: A Refined Global Index of Occupational Exposure*. ILO Working Paper 140. Geneva:
 International Labour Office. © ILO. https://doi.org/10.54394/HETP0387. Datoteka
 `Final_Scores_ISCO08_Gmyrek_et_al_2025.xlsx` iz repozitorijuma [pgmyrek/2025_GenAI_scores_ISCO08](https://github.com/pgmyrek/2025_GenAI_scores_ISCO08)
-(izdanje `ce5fc25`), licenca CC BY 4.0.
+(komit `ce5fc25`), licenca CC BY 4.0.
 
 **Šta je preuzeto.** Za svako zanimanje njegov prosek ocena po zadacima (`mean_score_2025`), standardno odstupanje
 i kategoriju izloženosti (`potential25`). Vrednosti su između 0 i 1 i preuzete su nepromenjeno.
@@ -250,7 +255,7 @@ odgovori samo JSON objektom. Ocena se ravna po šest orijentira:
 | --- | --- |
 | 0–1 | gotovo isključivo fizički, u okruženju koje se ne može predvideti |
 | 2–3 | pretežno fizički ili licem u lice; AI pomaže oko sporednih poslova |
-| 4–5 | mešavina; AI pomože značajno u delu koji se svodi na obradu informacija |
+| 4–5 | mešavina; AI značajno pomaže u delu koji se svodi na obradu informacija |
 | 6–7 | pretežno rad sa znanjem u kom ipak treba ljudski sud, odnosi ili prisustvo |
 | 8–9 | gotovo ceo posao je za računarom |
 | 10 | rutinska obrada informacija, bez fizičkog dela |
@@ -466,18 +471,20 @@ Posao objavljuje ono što je komitovano u `site/`: `data.json` i `z/` moraju bit
 
 ## 4. Provera posle objave
 
+Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs` (24 provere u čitaču bez glave), naredbom
+iz dela „Testovi“ u README-u. Posle objave otvoriti:
+
 - Sajt: <https://acailic.github.io/serbiajobs/>
 - Zanimanje: <https://acailic.github.io/serbiajobs/#/2512>
 - Stranica za deljenje: <https://acailic.github.io/serbiajobs/z/2512.html>, ubačena u Viber ili WhatsApp, treba da
   pokaže naslov i opis sa ocenama.
 - Ćirilica: <https://acailic.github.io/serbiajobs/?script=cyr>
 
-Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs` (24 provere u čitaču bez glave):
-
 ## 5. Kasnije izmene
 
-`git push` na `main` ponovo objavljuje sajt. Za nove brojeve: `uv run python -m pipeline all`, pa `score` ako se
-menja model, pa komit generisanih datoteka (`site/data.json`, `site/z/`, `docs/build-report.md`).
+`git push` na `main` ponovo objavljuje sajt. Za nove brojeve: `uv run python -m pipeline all --force` (bez `--force`
+preuzimanje ostaje u kešu), pa `score --force` i `build` ako se menja model (bez `--force` ostaju ocene starog
+modela), pa komit generisanih datoteka (`site/data.json`, `site/z/`, `docs/build-report.md`).
 
 Ako se ime repozitorijuma ili vlasnika promeni, promeniti adresu u `docs/LAUNCH.md` i link na kod u
 `site/js/about.js`.
