@@ -550,7 +550,7 @@ uv run python -m unittest discover -s tests
 node --test "tests/js/**/*.test.js"
 ```
 
-Expected: the stages print their counts — 427 occupations, 425 with a Serbian name; 2,869,500 employed in 10 groups and 43 sub-major groups, not published `63` and `95`; `built site/data.json (427 occupations), 427 pages and docs/build-report.md` — then eight lines `PASS`, `Ran 75 tests … OK`, and `# tests 42`, `# pass 42`, `# fail 0`.
+Expected: the stages print their counts — 427 occupations, 425 with a Serbian name; 2,869,500 employed in 10 groups and 43 sub-major groups, not published `63` and `95`; `built site/data.json (427 occupations), 427 pages and docs/build-report.md` — then eight lines `PASS`, `Ran 75 tests … OK`, and `# tests 43`, `# pass 43`, `# fail 0`.
 
 If a download fails, the stage says which source. `fetch` writes into `data/raw/` only; nothing is committed from there.
 
@@ -602,7 +602,7 @@ NODE_PATH=$HOME/.nvm/versions/node/v22.23.4/lib/node_modules node scripts/smoke.
 NODE_PATH=$HOME/.nvm/versions/node/v22.23.4/lib/node_modules node scripts/shots.mjs
 ```
 
-Expected: `Ran 75 tests … OK`; `# tests 42`, `# pass 42`; `24 of 24 checks pass`; six lines `docs/images/<name>.png`. The six pictures show the ILO layer, so look at the model layer once by hand: `uv run python -m pipeline serve`, then in a browser `http://127.0.0.1:8765`, the layer "Ocena modela", and the card of an occupation with its rationale.
+Expected: `Ran 75 tests … OK`; `# tests 43`, `# pass 43`; `24 of 24 checks pass`; six lines `docs/images/<name>.png`. The six pictures show the ILO layer, so look at the model layer once by hand: `uv run python -m pipeline serve`, then in a browser `http://127.0.0.1:8765`, the layer "Ocena modela", and the card of an occupation with its rationale.
 
 - [ ] **Step 7: Commit what the run generated**
 

@@ -440,6 +440,7 @@ test("Colour: light is low, dark is high, the top of the scale is the last step"
 test("The top of the wage scale is the highest mean wage, rounded up to a hundred thousand", () => {
   const groups = [{ wage_annual_mean: 2009371 }, { wage_annual_mean: 879025 }, { wage_annual_mean: null }];
   assert.equal(wageMax(groups), 2100000);
+  assert.equal(wageMax([{ wage_annual_mean: null }]), 100000);  // no wage at all is still a scale
   assert.equal(scaleMax("wage", groups), 2100000);
   assert.equal(scaleMax("ilo", groups), 100);
   assert.equal(scaleMax("model", groups), 10);
@@ -609,6 +610,10 @@ test("The legend has five steps from low to high and says what the colourless ti
   assert.ok(html.includes("zarada podgrupe nije objavljena"));
   assert.ok(legendHtml(prepare(data, "model")).includes("model nije dao ocenu"));
   assert.ok(legendHtml(prepare(data, "ilo")).includes("0 – 100"));
+  const poor = sample();  // no group has a wage: the legend still has five steps and no "undefined"
+  poor.groups.forEach((group) => { group.wage_annual_mean = null; group.wage_annual_median = null; });
+  const bare = legendHtml(prepare(poor, "wage"));
+  assert.ok(!bare.includes("undefined") && bare.includes("0 – 100.000 visoko"), bare);
 });
 ```
 
@@ -648,6 +653,15 @@ test("In Cyrillic the Serbian text changes script; the citation, the model and t
   } finally {
     delete globalThis.location;
   }
+});
+
+test("The model's name and the retrieval date come from the data: they are escaped", () => {
+  const odd = sample();
+  odd.meta.llm.model = "<b>glm</b>";
+  odd.meta.lfs.retrieved = "2026-12-18T10:20:57+00:00";
+  assert.ok(methodHtml(odd).includes("<code>&lt;b&gt;glm&lt;/b&gt;</code>"));
+  assert.ok(!methodHtml(odd).includes("<b>glm</b>"));
+  assert.ok(footerHtml(odd).includes("preuzeto 2026-12-18,"));
 });
 
 test("The footer carries the sources, the Eurostat dataset with its date, and the attribution of RZS", () => {
@@ -963,7 +977,7 @@ export const tileValue = (occupations, layer) =>
 
 export function wageMax(groups) {
   const top = Math.max(0, ...groups.map((group) => group.wage_annual_mean ?? 0));
-  return Math.ceil(top / 100000) * 100000;
+  return Math.max(100000, Math.ceil(top / 100000) * 100000);  // never zero: the legend divides by it
 }
 
 export function scaleMax(layer, groups) {
@@ -1190,6 +1204,7 @@ Create `site/js/about.js`:
 
 ```javascript
 // "Odakle brojevi": where every number comes from, and the footer with the sources and the attributions.
+import { escapeHtml } from "./panel.js";
 import { t, ui } from "./strings.js";
 
 const ILO_REPOSITORY = "https://github.com/pgmyrek/2025_GenAI_scores_ISCO08";
@@ -1229,7 +1244,7 @@ export function methodHtml(data) {
   const lfsYear = data.meta.lfs.year;
   const wageYear = data.meta.wages.year;
   const count = data.meta.counts.occupations;
-  const model = data.meta.llm.model ? raw(`<code>${data.meta.llm.model}</code>`) : "–";
+  const model = data.meta.llm.model ? raw(`<code>${escapeHtml(data.meta.llm.model)}</code>`) : "–";
   return `<h2>${ui("methodTitle")}</h2>` +
     p("Svaki broj na ovoj mapi nosi jednu od tri oznake: RZS, ILO ili model.") +
     `<dl class="labels">` +
@@ -1276,7 +1291,7 @@ export function methodHtml(data) {
 }
 
 export function footerHtml(data) {
-  const retrieved = String(data.meta.lfs.retrieved ?? "").slice(0, 10);
+  const retrieved = raw(escapeHtml(String(data.meta.lfs.retrieved ?? "").slice(0, 10)));
   return `<footer>` +
     p("Izvori: ", raw(`<a href="${RZS_DATABASE}">`), "Republički zavod za statistiku", raw("</a>"),
       " (Anketa o radnoj snazi ", String(data.meta.lfs.year), ", ", raw(`<a href="${RZS_BULLETIN}">`),
@@ -1293,7 +1308,7 @@ export function footerHtml(data) {
 - [ ] **Step 5: Run the tests and see them pass**
 
 Run: `node --test "tests/js/**/*.test.js"`
-Expected: `# tests 42`, `# pass 41`, `# skipped 1` while `site/data.json` does not exist on the branch — the test "Every Serbian name in site/data.json agrees with the pipeline" skips. With `site/data.json` present it runs over more than 3,000 names and the line is `# pass 42`, `# skipped 0`. `# fail 0` either way.
+Expected: `# tests 43`, `# pass 42`, `# skipped 1` while `site/data.json` does not exist on the branch — the test "Every Serbian name in site/data.json agrees with the pipeline" skips. With `site/data.json` present it runs over more than 3,000 names and the line is `# pass 43`, `# skipped 0`. `# fail 0` either way.
 
 - [ ] **Step 6: Commit**
 
@@ -2002,7 +2017,7 @@ if (problems.length) {
 - [ ] **Step 2: Run the unit tests again**
 
 Run: `node --test "tests/js/**/*.test.js"`
-Expected: `# tests 42`, `# pass 42`, `# fail 0` — `site/data.json` is on the branch, so the test over every Serbian name runs.
+Expected: `# tests 43`, `# pass 43`, `# fail 0` — `site/data.json` is on the branch, so the test over every Serbian name runs.
 
 - [ ] **Step 3: Run the browser check**
 
