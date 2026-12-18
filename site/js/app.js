@@ -2,7 +2,7 @@
 import { forCode, parent, parse } from "./address.js";
 import { CODE, footerHtml, methodHtml } from "./about.js";
 import { employed, missing } from "./format.js";
-import { figure, figureNumber, mark, noteHtml } from "./figures.js";
+import { figure, figureNumber, mark, noteHtml, SOURCE_OF } from "./figures.js";
 import { finding } from "./finding.js";
 import { countsHtml, chartNote, escapeHtml, legendHtml, nameOf, panel, prepare, tooltipText } from "./panel.js";
 import { drawMap } from "./render.js";
@@ -14,7 +14,6 @@ import { textColor, valueText } from "./treemap.js";
 const app = document.getElementById("app");
 const d3 = globalThis.d3;
 const SCRIPT_NAME = { lat: "Latinica", cyr: "Ćirilica" };  // each is shown in its own script
-const SOURCE_OF = { ilo: "ilo", model: "model", wage: "rzs" };
 
 let data = null;
 let index = [];
@@ -45,7 +44,20 @@ function runningHead() {
   return `<header class="running"><span>${ui("bulletin")}</span>` +
     `<span class="r">${fill("dataFor", { year: String(data.meta.lfs.year) })}` +
     `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${toCyrillic(SCRIPT_NAME[other])}</button>` +
-    `<a id="repo" href="${CODE}" aria-label="${t("Kod na GitHub-u")}">GitHub</a></span></header>`;
+    `<a id="repo" href="${CODE}" aria-label="${ui("repoLabel")}">GitHub</a></span></header>`;
+}
+
+// The path to the open level, above the caption: every ancestor a button, the level itself plain text.
+function crumbs(code) {
+  if (!code) return "";
+  const group = find(data.groups, code[0]);
+  const items = [`<button data-code="">${ui("allGroups")}</button>`,
+    code.length === 1 ? `<span>${nameOf(group.name)}</span>` : `<button data-code="${group.code}">${nameOf(group.name)}</button>`];
+  if (code.length > 1) {
+    const submajor = find(data.submajors, code.slice(0, 2));
+    items.push(code.length === 2 ? `<span>${nameOf(submajor.name)}</span>` : `<button data-code="${submajor.code}">${nameOf(submajor.name)}</button>`);
+  }
+  return `<nav class="crumbs" aria-label="${ui("crumbsLabel")}">${items.join(" › ")}</nav>`;
 }
 
 // The search: one ruled line with the placeholder and the slash that focuses it; the results drop under it.
@@ -59,9 +71,13 @@ const columnHead = (view, code) => (code && code.length === 4
   ? panel(view, code)
   : `<div class="finding">${finding(view, code).map((line) => `<p>${line}</p>`).join("")}</div>`);
 
-// The sentence under the chart's caption and the three sources of the page, with their marks.
-const notesHtml = () => `<p>${ui("areaNote")}</p><p>${ui("noEstimate")}</p>` +
-  ["rzs", "ilo", "model"].map((source) => `<p>${mark(source)} ${noteHtml(source, data)}</p>`).join("");
+// Under the chart, before the table: the three sources of the page with their marks and notes, what
+// is not our estimate, and the two doors — the method and the code.
+const sourcesBlock = () => `<div class="sources">` +
+  ["rzs", "ilo", "model"].map((source) => `<p>${mark(source)} ${noteHtml(source, data)}</p>`).join("") +
+  `<p>${ui("noEstimate")}</p>` +
+  `<p><button id="open-method" aria-expanded="false" aria-controls="method">${ui("methodOpen")}</button>` +
+  ` · <a href="${CODE}" aria-label="${ui("repoLabel")}">GitHub</a></p></div>`;
 
 // What each tile looks like and says: a tile is a major group, or, inside one, a sub-major group.
 // `code` is the code in the address; inside a group, the sub-major group it names is marked.
@@ -120,15 +136,15 @@ function render() {
   const byLayer = layer === "wage" ? ui("byWage") : layer === "model" ? ui("byModel") : ui("byIlo");
   const year = layer === "wage" ? data.meta.wages.year : data.meta.lfs.year;
   app.innerHTML = runningHead() +
-    `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="sub">${ui("subtitle")}</p>` +
+    `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="subtitle">${ui("subtitle")}</p>` +
     `<div class="folio"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
-    `<section class="figure"><p class="ptitle">${figureNumber(ui("chart"), chartCode)}. ${chartLevel} ${byLayer}, ${year}.</p>` +
+    `<section class="figure">${crumbs(code)}` +
+    `<p class="ptitle">${figureNumber(ui("chart"), chartCode)}. ${chartLevel} ${byLayer}, ${year}.</p>` +
     `<div id="map" class="map"></div><p class="chart-note">${chartNote(view, code)}</p>` +
+    sourcesBlock() +
     (code && code.length === 4 ? "" : `<div id="panel">${panel(view, code)}</div>`) +
     `</section></div>` +
-    `<footer class="notes">${notesHtml()}` +
-    `<p><button id="open-method" aria-expanded="false" aria-controls="method">${ui("methodOpen")}</button>` +
-    ` · <a href="${CODE}" aria-label="${t("Kod na GitHub-u")}">GitHub</a></p></footer>` +
+    `<footer class="notes"><p>${ui("areaNote")}</p></footer>` +
     `<section id="method" class="method" hidden aria-label="${ui("methodTitle")}">${methodHtml(data)}</section>` +
     footerHtml(data) +
     `<aside id="source-note" class="source-note" role="note" hidden></aside>`;

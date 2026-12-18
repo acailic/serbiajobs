@@ -24,7 +24,6 @@ export function drawMap(d3, container, members, describe, onOpen) {
     .attr("tabindex", 0).attr("role", "button").attr("aria-label", (d) => describe.text(d));
   tile.append("rect").attr("width", (d) => d.width).attr("height", (d) => d.height).attr("fill", (d) => describe.fill(d));
   // A tile too small for its label has no label; the tooltip says everything on hover.
-  // A tile too small for its label has no label; the tooltip says everything on hover.
   tile.filter((d) => !d.strip && d.width >= 72 && d.height >= 48).append("foreignObject")
     .attr("x", 6).attr("y", 6).attr("width", (d) => d.width - 12).attr("height", (d) => d.height - 12)
     .append("xhtml:div").attr("class", "tile-label")
@@ -40,8 +39,12 @@ export function drawMap(d3, container, members, describe, onOpen) {
       .style("right", x > width / 2 ? `${width - x + 14}px` : "")
       .style("top", `${Math.min(y + 16, height - 48)}px`);
   };
-  tile.on("click", (event, d) => onOpen(d.code))
+  // A click or a key on the source mark inside a tile belongs to the mark, never to the tile:
+  // the mark opens the note of its source, and the tile must not open with it.
+  const fromMark = (event) => Boolean(event.target.closest(".src"));
+  tile.on("click", (event, d) => { if (!fromMark(event)) onOpen(d.code); })
     .on("keydown", (event, d) => {
+      if (fromMark(event)) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         onOpen(d.code);

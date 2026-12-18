@@ -55,22 +55,32 @@ try {
   await open(page, "index.html");
   check("the map shows ten major groups", (await page.locator(".tile").count()) === 10);
   check("the legend offers three layers, the notes offer the method, the head the script and the repository",
-    (await page.locator(".legend-row[data-layer]").count()) === 3 &&
+    (await page.locator(".legend-layer[data-layer]").count()) === 3 &&
     (await page.locator("#open-method").count()) === 1 && (await page.locator("#script-toggle").count()) === 1 &&
     (await rawText(page, "#repo")) === "GitHub" &&
     (await page.locator("#repo").getAttribute("aria-label")) === "Kod na GitHub-u" &&
     (await page.locator('#repo').getAttribute("href")) === "https://github.com/acailic/serbiajobs");
-  check("the notes carry the three sources with their marks and links",
-    (await text(page, ".notes")).includes("Republički zavod za statistiku") &&
-    (await text(page, ".notes")).includes("Međunarodna organizacija rada") &&
-    (await text(page, ".notes")).includes("glm-5.3-flash") &&
-    (await page.locator(".notes .src").count()) === 3 &&
-    (await page.locator(".notes a[href^='https://data.stat.gov.rs']").count()) === 1);
+  check("the sources under the chart carry their marks, notes and links",
+    (await text(page, ".sources")).includes("Republički zavod za statistiku") &&
+    (await text(page, ".sources")).includes("Međunarodna organizacija rada") &&
+    (await text(page, ".sources")).includes("glm-5.3-flash") &&
+    (await text(page, ".sources")).includes("Ništa na ovoj mapi nije naša procena.") &&
+    (await page.locator(".sources .src").count()) === 3 &&
+    (await page.locator(".sources a[href^='https://data.stat.gov.rs']").count()) === 1);
 
   await page.click(".tile >> nth=1");
   await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel .row").length === 6);
   check("clicking a major group opens it: its sub-major groups on the map and in the panel",
     (await page.locator(".tile").count()) === 6 && (await page.locator("#panel .row").count()) === 6);
+  check("the path above the caption names the way back",
+    (await text(page, ".crumbs")).includes("Sve grupe") &&
+    (await text(page, ".crumbs")).includes("Stručnjaci i umetnici") &&
+    (await page.locator(".crumbs").getAttribute("aria-label")) === "Put do onoga što je otvoreno");
+  await page.click(".crumbs button >> nth=0");
+  await page.waitForFunction(() => location.hash === "" && document.querySelectorAll(".tile").length === 10);
+  check("Sve grupe returns to the whole map", (await page.locator(".crumbs").count()) === 0);
+  await page.click(".tile >> nth=1");
+  await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel .row").length === 6);
   await page.click(".tile >> nth=2");
   await page.waitForFunction(() => location.hash.length === 4 && document.querySelectorAll("#panel .job").length > 0);
   check("clicking a sub-major group lists its occupations sorted by ILO score", (await page.locator(".job").count()) > 0 &&
@@ -155,7 +165,34 @@ try {
   await page.waitForFunction(() => document.getElementById("method").hidden);
   check("Esc hides the method section", true);
 
+  // The mark inside a tile belongs to itself: clicking it, or pressing Enter on it, opens the note
+  // of the source and never the tile.
+  await open(page, "index.html");
+  await page.click(".tile-label .src >> nth=0");
+  await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+  check("clicking a tile's mark opens the note and leaves the tile closed",
+    (await hash(page)) === "" && (await text(page, "#source-note")).length > 0);
+  await page.click(".tile-label .src >> nth=0");
+  await page.waitForFunction(() => document.getElementById("source-note").hidden);
+  await page.focus(".tile-label .src >> nth=0");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+  check("Enter on a focused tile mark opens the note and leaves the tile closed", (await hash(page)) === "");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.getElementById("source-note").hidden);
+
+  // A strip exists only for a member whose employed is not published; a group without a score in the
+  // layer is a regular rectangle and says its employed.
+  check("at the whole map no tile is a strip and the group without a score still says its employed",
+    (await page.locator(".tile.strip").count()) === 0 &&
+    (await page.locator(".tile[aria-label*='Vojna zanimanja']").getAttribute("aria-label")).includes("20.300 zaposlenih"));
+  await open(page, "index.html#/9");
+  check("a sub-major group without published employed is the strip with nije objavljeno",
+    (await page.locator(".tile.strip").count()) === 1 &&
+    (await page.locator(".tile.strip").getAttribute("aria-label")).endsWith("nije objavljeno"));
+
   // The note on a source: it opens beside the mark and closes when the mark is tapped again.
+  await open(page, "index.html");
   await page.click(".sheet .src[data-source='rzs']");
   await page.waitForFunction(() => !document.getElementById("source-note").hidden);
   const noteText = await text(page, "#source-note");
@@ -173,9 +210,9 @@ try {
     const box = await page.locator(selector).first().boundingBox();
     return box && box.y >= 0 && box.y + box.height <= 900 && box.x >= 0 && box.x + box.width <= 1440;
   };
-  check("the first viewport at 1440 × 900 holds the title, the finding, the search, the legend and the chart",
+  check("the first viewport at 1440 × 900 holds the title, the finding, the search, the legend, the chart and the sources",
     await inView("#app h1") && await inView(".finding") && await inView("#search") &&
-    await inView(".legend") && await inView("#map"));
+    await inView(".legend") && await inView("#map") && await inView(".sources"));
   const foreign = [];
   page.on("request", (request) => {
     if (!request.url().startsWith(ORIGIN) && !request.url().startsWith("data:")) foreign.push(request.url());

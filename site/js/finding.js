@@ -2,7 +2,7 @@
 // Every figure inside a sentence carries its source as a mark; the mark carries no text of its own (the
 // stylesheet reads data-label), so a sentence reads as one plain sentence. The group named by the top
 // sentence is a button, and rides inside that sentence's figure span, next to the number it opens.
-import { employed, missing, wage } from "./format.js";
+import { decimal, employed, missing, wage } from "./format.js";
 import { mark } from "./figures.js";
 import { nameOf } from "./panel.js";
 import { fill as say, ui } from "./strings.js";
@@ -23,7 +23,6 @@ const named = (member, value, source) =>
   `<span class="num">${value}${mark(source, false)}</span></span>`;
 
 const rounded = (value) => String(Math.round(value));
-const decimal = (value) => value.toFixed(1).replace(".", ",");
 
 function wholeMap(view) {
   const total = view.data.groups.reduce((sum, group) => sum + (group.employed ?? 0), 0);

@@ -1,6 +1,6 @@
 // The panel beside the map: the legend, the sheet, the lists, the occupation tiles and the card, as HTML strings.
-import { employed, iloScore, missing, wage } from "./format.js";
-import { escapeHtml, figureNumber, mark, SOURCE_LABEL } from "./figures.js";
+import { decimal, employed, iloScore, missing, wage } from "./format.js";
+import { escapeHtml, figureNumber, mark, SOURCE_OF } from "./figures.js";
 import { currentScript } from "./script.js";
 import { fill, t, ui } from "./strings.js";
 import { colorFor, LAYERS, NEUTRAL, numberLabel, occupationValue, scaleMax, STEPS, tileValue, valueCaption, valueText } from "./treemap.js";
@@ -20,7 +20,6 @@ export const textOf = (bilingual) => bilingual[script()];
 export const nameOf = (bilingual) => escapeHtml(textOf(bilingual));
 
 const LAYER_KEY = { ilo: "layerIlo", model: "layerModel", wage: "layerWage" };
-const SOURCE_OF = { ilo: "ilo", model: "model", wage: "rzs" };
 
 // Everything the page needs from site/data.json for one layer.
 export function prepare(data, layer) {
@@ -113,7 +112,6 @@ export function card(view, occupation) {
 
 // The marker that follows a flagged value in a table: no middle dot, the cell already separates them.
 const cellFlag = (low) => (low ? `<i class="flag">${ui("lessReliable")}</i>` : "");
-const decimal = (value) => value.toFixed(1).replace(".", ",");
 
 // The sheet under the chart at the whole map: one row per major group, the marks in the column headings.
 function sheet(view) {
@@ -147,21 +145,19 @@ export function countsHtml(data) {
 
 // The legend and the layer switch in one: three rows, each with the five steps of its ramp, its name,
 // its source mark and the ends of the scale. Under them one sentence names the colourless rectangle.
-// The mark of a row is a span, not a mark(): one button cannot carry another, and the row stays a button.
-const legendMark = (source) => {
-  const label = SOURCE_LABEL[source]();
-  return `<span class="src" data-source="${source}" aria-label="${ui("sourceOf")} ${label}">${label}</span>`;
-};
-
+// A button cannot carry another, so a row is a div with two siblings: the button that switches the
+// layer and the button that opens the note about the source.
 export function legendHtml(view) {
   const rows = LAYERS.map((layer) => {
     const active = layer === view.layer;
     const max = scaleMax(layer, view.data.groups);
     const top = layer === "wage" ? wage(max) : String(max);
-    return `<button type="button" class="legend-row${active ? " is-active" : ""}" data-layer="${layer}" aria-pressed="${active}">` +
-      `<span class="ramp" aria-hidden="true">${STEPS[layer].map((fill) => `<i style="background:${fill}"></i>`).join("")}</span>` +
-      `<span class="legend-name">${ui(LAYER_KEY[layer])}</span>${legendMark(SOURCE_OF[layer])}` +
-      `<span class="ends">0 – ${top}</span></button>`;
+    return `<div class="legend-row${active ? " is-active" : ""}">` +
+      `<button type="button" class="legend-layer" data-layer="${layer}" aria-pressed="${active}">` +
+      `<span class="ramp" aria-hidden="true">${STEPS[layer].map((step) => `<i style="background:${step}"></i>`).join("")}</span>` +
+      `<span class="legend-name">${ui(LAYER_KEY[layer])}</span>` +
+      `<span class="ends">0 – ${top}</span></button>` +
+      `${mark(SOURCE_OF[layer])}</div>`;
   }).join("");
   const grey = view.layer === "wage" ? ui("submajorNoWage") : view.layer === "model" ? ui("noModelScore") : ui("noScore");
   return `<div class="legend">${rows}<p class="legend-note">${fill("legendNote", { grey })}</p></div>`;
@@ -170,7 +166,7 @@ export function legendHtml(view) {
 // The note under the chart: what the surface and the colour of a rectangle say, with their sources.
 export function chartNote(view, selection) {
   const key = view.layer === "wage" ? "noteChartWage" : view.layer === "model" ? "noteChartModel" : "noteChartIlo";
-  return `<b>${t("Napomena")}.</b> ${fill(key, { rzs: mark("rzs"), ilo: mark("ilo"), model: mark("model") })}`;
+  return `<b>${ui("chartNoteLabel")}.</b> ${fill(key, { rzs: mark("rzs"), ilo: mark("ilo"), model: mark("model") })}`;
 }
 
 // selection: null for the whole map, or the code of a major group, a sub-major group or an occupation.

@@ -139,11 +139,14 @@ test("The legend is three rows that switch the layer, each with its five steps, 
   assert.equal((html.match(/class="legend-row/g) || []).length, 3);
   assert.ok(html.includes('data-layer="wage" aria-pressed="true"'));
   assert.ok(html.includes('data-layer="ilo" aria-pressed="false"'));
-  const rows = html.match(/<button type="button" class="legend-row.*?<\/span><\/button>/g);
+  const rows = html.match(/<div class="legend-row.*?<\/div>/g);
   const wageRow = rows.find((row) => row.includes('data-layer="wage"'));
   assert.deepEqual([...wageRow.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]),
     ["eef3ea", "cfdfc4", "a3c294", "3f6b36", "22471f"]);
-  assert.ok(wageRow.includes("0 – 2.000.000") && wageRow.includes('data-source="rzs"'));
+  assert.ok(wageRow.includes("0 – 2.000.000"));
+  // A row is a div with two siblings: the button that switches the layer and the button for the source.
+  assert.equal((wageRow.match(/<button/g) || []).length, 2);
+  assert.ok(wageRow.includes('class="legend-layer"') && wageRow.includes('class="src" data-source="rzs"'));
   const iloRow = rows.find((row) => row.includes('data-layer="ilo"'));
   assert.ok(iloRow.includes("0 – 100") && iloRow.includes('data-source="ilo"'));
   assert.ok(html.includes("zarada podgrupe nije objavljena"));  // the sentence under the rows

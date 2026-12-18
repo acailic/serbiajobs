@@ -15,6 +15,9 @@ export const SOURCE_LABEL = {
   model: () => t("model"),
 };
 
+// The source of a layer's value: wages belong to the Republic institute, the scores to their scorers.
+export const SOURCE_OF = { ilo: "ilo", model: "model", wage: "rzs" };
+
 // The raised mark of a source, as a button that opens the note about it. Inside a finding the mark
 // carries no text of its own: the label is read from data-label by the stylesheet, so the sentence
 // around it stays one plain sentence, and the aria-label keeps the name for a screen reader.
@@ -36,13 +39,13 @@ export function figureNumber(word, selection) {
 export function noteHtml(source, data) {
   if (source === "rzs") {
     return fill("noteRzs", {
-      rzs: `<a href="${RZS_DATABASE}">${t("Republički zavod za statistiku")}</a>`,
+      rzs: `<a href="${RZS_DATABASE}">${ui("rzsName")}</a>`,
       lfs: String(data.meta.lfs.year),
       wages: String(data.meta.wages.year),
     });
   }
   if (source === "ilo") {
-    return fill("noteIlo", { ilo: `<a href="${ILO_REPOSITORY}">${t("Međunarodna organizacija rada")}</a>` });
+    return fill("noteIlo", { ilo: `<a href="${ILO_REPOSITORY}">${ui("iloName")}</a>` });
   }
   return fill("noteModel", { model: `<code>${escapeHtml(data.meta.llm.model)}</code>` });
 }
