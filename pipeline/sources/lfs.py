@@ -37,6 +37,9 @@ def _flat(positions: dict[str, int], order: list[str], size: list[int]) -> int:
 def read_eurostat(table: dict) -> dict[int, dict]:
     """{year: {code: {"employed": persons or None, "reliability": "ok" or "low"}}} for every year and code."""
     order, size = table["id"], table["size"]
+    for dim, n in zip(order, size):  # the table was asked for one category of everything but ISCO and time
+        if dim not in ("isco08", "time") and n != 1:
+            raise ValueError(f"the table has {n} categories of {dim} where one was asked for")
     index = {dim: table["dimension"][dim]["category"]["index"] for dim in order}
     values, status = table.get("value", {}), table.get("status", {})
     out: dict[int, dict] = {}
@@ -48,7 +51,7 @@ def read_eurostat(table: dict) -> dict[int, dict]:
                 flat = str(_flat({"isco08": i, "time": t}, order, size))
                 value = values.get(flat)
                 cells[code] = {"employed": None if value is None else round(value * 1000),
-                               "reliability": "low" if status.get(flat) == "u" else "ok"}
+                               "reliability": "low" if "u" in status.get(flat, "") else "ok"}  # "u", and "bu", a break in the series
     return out
 
 

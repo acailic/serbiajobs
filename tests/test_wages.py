@@ -54,6 +54,10 @@ class WageTests(unittest.TestCase):
                  "Рударство 1500000 1 2 3 1400000 4 25", "Мушкарци"] + BLOCK
         self.assertEqual(wages.parse(lines)["wages"]["1"]["mean"], 2269852)
 
+    def test_a_national_mean_that_no_major_group_follows_is_an_error(self):
+        with self.assertRaises(ValueError):
+            wages.parse(["Укупно", "Свега 1366633 33145 31910 0,95 1108667 0,88 26", "Мушкарци"])
+
     def test_a_missing_major_group_is_an_error(self):
         lines = [line for line in BLOCK if not line.startswith("Занатлије")]
         with self.assertRaises(ValueError):

@@ -69,7 +69,9 @@ def parse(lines: list[str]) -> dict:
     """
     table = rows(lines)
     totals = [i for i, (name, numbers) in enumerate(table) if name == TOTAL and numbers[:1] == [TOTAL_MEAN]]
-    start = next(i for i in totals if i + 1 < len(table) and table[i + 1][0] in ROWS)
+    start = next((i for i in totals if i + 1 < len(table) and table[i + 1][0] in ROWS), None)
+    if start is None:
+        raise ValueError(f"no '{TOTAL}' row with the mean {TOTAL_MEAN} is followed by a major group")
     found: dict[str, dict] = {}
     for name, numbers in table[start + 1:]:
         if name in BLOCKS:

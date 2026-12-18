@@ -25,7 +25,7 @@ def make_table(cells: dict) -> dict:
     }
 
 
-CELLS = {("TOTAL", 2024): 2897.5, ("TOTAL", 2025): 2869.5, ("OC1", 2025): 114.5, ("OC11", 2025): 9.7,
+CELLS = {("TOTAL", 2024): 2897.5, ("TOTAL", 2025): 2869.5, ("OC1", 2025): 114.5, ("OC11", 2025): 9.7, ("OC12", 2024): (20.5, "bu"),
          ("OC12", 2025): 20.1, ("OC13", 2025): 48.6, ("OC14", 2025): 36.1, ("OC1-5", 2025): 958.6,
          ("OC0", 2025): 20.3, ("OC01", 2025): (3.4, "u"), ("OC02", 2025): (3.1, "u"), ("OC03", 2025): 13.8,
          ("OC6", 2025): 300.0, ("OC61", 2025): 295.5, ("OC62", 2025): 4.5, ("OC63", 2025): None, ("NRP", 2025): None}
@@ -61,6 +61,16 @@ class LfsTests(unittest.TestCase):
         cells = lfs.read_eurostat(make_table(CELLS))[2025]
         self.assertEqual(cells["01"], {"employed": 3400, "reliability": "low"})
         self.assertEqual(cells["63"], {"employed": None, "reliability": "ok"})
+        flagged = lfs.read_eurostat(make_table(CELLS))[2024]
+        self.assertEqual(flagged["12"], {"employed": 20500, "reliability": "low"})  # a break in the series as well
+
+    def test_a_table_with_more_than_one_category_of_another_dimension_is_an_error(self):
+        table = make_table(CELLS)
+        table["id"].insert(0, "sex")
+        table["size"].insert(0, 2)
+        table["dimension"]["sex"] = {"category": {"index": {"T": 0, "F": 1}}}
+        with self.assertRaises(ValueError):
+            lfs.read_eurostat(table)
 
     def test_the_total_the_aggregates_and_the_non_response_are_not_codes(self):
         cells = lfs.read_eurostat(make_table(CELLS))[2025]
