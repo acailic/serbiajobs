@@ -129,7 +129,7 @@ The user message holds the Serbian name, the English title, the code and the num
 
 **6.6 `build`** merges the interim files into `site/data.json`, writes one static page per occupation to `site/z/<code>.html`, and writes `docs/build-report.md`. The report lists the counts, the occupations without a Serbian name, those without a model score, the values flagged less reliable or not published, and the 30 highest and 30 lowest model scores with their rationales.
 
-**6.7 `check`** verifies the invariants of section 9 and exits with 1 on the first failure. `check --data-only` leaves out invariant 3 and is the check for the run before any score exists.
+**6.7 `check`** verifies the invariants of section 9. It prints `PASS` or `FAIL` for every one of them and exits with 1 if any has failed, so that one run shows everything that is wrong. `check --data-only` leaves out invariant 3 and is the check for the run before any score exists.
 
 ## 7. Site
 
@@ -152,7 +152,7 @@ Static files under `site/`: `index.html`, `style.css`, `js/`, the vendored `vend
 
 - **Our code:** MIT in `LICENSE`, Copyright (c) 2026 Aleksandar Ilic.
 - **serbiaciv:** `NOTICE.md` states that `pipeline/core/fetch.py`, `rzs.py` and `srtext.py` are adapted from serbiaciv, MIT, Copyright (c) 2026 Andrej Karpathy, under the licence of the upstream usaciv.
-- **ILO data:** CC-BY-4.0. The method panel and the README cite "Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K., Troszyński, M. 2025. Generative AI and Jobs: A Refined Global Index of Occupational Exposure. ILO Working Paper 140. Geneva: International Labour Office. © ILO. https://doi.org/10.54394/HETP0387". They state that the scores were taken over unchanged. They carry the ILO's adaptation disclaimer in the English original and in a Serbian translation. No ILO emblem or logo is used. The ILO is named only as the source of the scores, and nothing on the site presents the site as an ILO product.
+- **ILO data:** CC-BY-4.0. The method panel and the README cite "Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K., Troszyński, M. 2025. Generative AI and Jobs: A Refined Global Index of Occupational Exposure. ILO Working Paper 140. Geneva: International Labour Office. © ILO. https://doi.org/10.54394/HETP0387". They state that the scores were taken over unchanged and that the six category sentences are our translation. The licence text in the ILO file's repository asks for two disclaimers, one for translations and one for adaptations; the method panel and `NOTICE.md` carry both, each in the English original and in a Serbian translation that is ours. No ILO emblem or logo is used. The ILO is named only as the source of the scores, and nothing on the site presents the site as an ILO product.
 - **RZS:** every RZS figure is accompanied by "Izvor: Republički zavod za statistiku" and a link, as the office requires.
 - **Eurostat:** the dataset code, the extraction date and "© Eurostat".
 - **karpathy/jobs:** named as the inspiration in the README.
@@ -201,10 +201,11 @@ site/       index.html, style.css, js/, vendor/
             data.json and z/ are generated and committed
 data/raw/ and data/interim/   generated, not committed
 tests/      Python tests and fixtures; tests/js/ for the JavaScript tests
+scripts/    smoke.mjs and shots.mjs: the site in headless Chromium
 docs/       superpowers/specs/, METHOD.md, build-report.md (generated), images/, LAUNCH.md
 ```
 
-GitHub Pages serves `site/` from the default branch once the repository is public.
+GitHub Pages serves `site/` once the repository is public. It serves a folder of a branch only when that folder is the root or `docs/`, so publishing goes through a small workflow that uploads `site/`; `docs/LAUNCH.md` holds the workflow file and the steps. The workflow file is added on the day of publishing, so that pushes to the private repository do not start a job that cannot succeed.
 
 ## 11. Milestones
 
@@ -239,3 +240,16 @@ Each is time-boxed and has a defined outcome. None of them changes this spec.
 1. **LFS coverage, 30 minutes.** Read the survey's reference metadata for the sentence on Kosovo and Metohija and copy it into the method panel. Confirm that `OC63` and `OC95` are still unpublished on the day of the build.
 2. **Classification coverage, 60 minutes.** Count how many of the 427 codes have a title line and read twenty names at random. If more than 8 are missing, report to the user before building, because the fallback is not enough.
 3. **Model smoke test, 30 minutes.** Send five occupations through the configured endpoint and write the model's name that works into `.env.example`. If the endpoint refuses, the user picks another one by changing two variables. The code does not change.
+
+## 15. Notes from planning, 2026-12-18
+
+Written while the three plans were prepared and everything in them was run on the real sources. None of it changes a binding decision; each point records a choice the design had left open.
+
+1. **Amendment to D1, for the user to confirm.** The size of the 43 sub-major groups is measured, not estimated: Eurostat publishes Serbia at the two-digit level from the same survey, and its totals equal the RZS database. The estimator that D1 allowed is not built.
+2. **The ILO category sentences** (the six values of `potential25`, said in Serbian) are written by the `build` stage into `occupations[].ilo.category_sr` in both scripts, so that neither the site nor the static pages keep a table of their own.
+3. **The wage layer at level 2.** Only the ten major groups are coloured, as section 7 says. A sub-major group in that layer is drawn without colour and shows its number of employed with the RZS label, so that the tile still says something true.
+4. **A tile without a score says why.** "bez ocene ILO-a" or "model nije dao ocenu"; "nije objavljeno" is kept for values that a source did not publish.
+5. **The search lists the synonym that matched**, after the name, so that a hit on "programer" makes sense when the name is "Stručnjaci za razvoj softvera". A hit on a name still comes before a hit on a synonym.
+6. **The script button changes the address too**, so that it works also when the address carries `?script=cyr` or `?script=lat`.
+7. **`scripts/smoke.mjs`** runs the 24 checks of section 7 in headless Chromium, at 1,366 and at 360 pixels, and `scripts/shots.mjs` takes the six pictures of `docs/images/`. Both need Playwright, which is installed on the machine and is not a dependency of the project. They are run by hand, not in continuous integration.
+8. **`tests/js/script.test.js`** compares the page's transliteration with every Serbian name in `site/data.json` when that file exists.
