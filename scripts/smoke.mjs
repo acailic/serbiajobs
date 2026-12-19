@@ -39,8 +39,14 @@ const watch = (page) => {
   page.on("pageerror", (error) => problems.push(String(error)));
   page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
 };
+// A goto whose target differs from the current address only by the fragment can be same-document in
+// Chromium and keep the old level, so the fragment the path asks for is pinned in the page itself.
 const open = async (page, path) => {
   await page.goto(`${ORIGIN}/${path}`, { waitUntil: "networkidle" });
+  const wanted = path.includes("#") ? `#${path.split("#")[1]}` : "";
+  await page.evaluate((fragment) => {
+    if (location.hash !== fragment) location.hash = fragment;
+  }, wanted);
   await page.waitForSelector(".tile", { timeout: 10000 });
 };
 const hash = (page) => page.evaluate(() => location.hash);
@@ -82,7 +88,21 @@ try {
   await page.click(".crumbs button >> nth=0");
   await page.waitForFunction(() => location.hash === "" && document.querySelectorAll(".tile").length === 10);
   check("Sve grupe returns to the whole map", (await page.locator(".crumbs").count()) === 0);
-  // D10: opening a group keeps the sentence's shape, so the lead figure tweens to its new value.
+  // D10: opening a group keeps the sentence's shape, so the lead figure tweens to its new value,
+  // and the chart's rectangles are replaced, fading in from below full opacity to settle at 1.
+  await page.evaluate(() => {
+    window.__fade = new Promise((resolve) => {
+      const samples = [];
+      const t0 = performance.now();
+      const tick = () => {
+        const tile = document.querySelector(".tile");
+        if (tile) samples.push(Number(getComputedStyle(tile).opacity));
+        if (performance.now() - t0 < 1200) requestAnimationFrame(tick);
+        else resolve(samples.length > 0 && samples.some((o) => o < 1) && samples[samples.length - 1] === 1);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
   const before = await page.textContent(".fig-lead");
   await page.click(".tile >> nth=1");
   const mid = await page.evaluate(async (start) => {
@@ -98,6 +118,8 @@ try {
   const after = await page.textContent(".fig-lead");
   check("the lead figure tweens its digits when the sentence keeps its shape",
     mid !== "" && mid !== before && mid !== after, `${before} → ${mid} → ${after}`);
+  check("on a level change the chart's rectangles fade in from below full opacity and settle at 1",
+    await page.evaluate(() => window.__fade));
   await page.click(".tile >> nth=2");
   await page.waitForFunction(() => location.hash.length === 4 &&
     document.querySelector("#panel caption")?.textContent.startsWith(`Tabela 1.${location.hash.slice(2)}`));
@@ -132,13 +154,28 @@ try {
   check("the layers switch the ramp of five steps", (await topStep()).includes("6b1a26"));
   await page.click("[data-layer='ilo']");
   check("the ILO layer is blue again", (await topStep()).includes("14355e"));
-  // D10: a layer switch keeps the chart's rectangles and transitions their fill on the same elements.
-  await page.evaluate(() => { window.__chart = document.querySelector("#map svg"); window.__fill = document.querySelector(".tile rect").getAttribute("fill"); });
+  // D10: a layer switch keeps the chart's rectangles and blends their fill on the same elements —
+  // the computed fill passes through intermediate colours, so the check can tell a blend from a snap.
+  await page.evaluate(() => {
+    window.__chart = document.querySelector("#map svg");
+    window.__fill = document.querySelector(".tile rect").getAttribute("fill");
+    window.__blend = new Promise((resolve) => {
+      const fills = new Set();
+      const t0 = performance.now();
+      const tick = () => {
+        fills.add(getComputedStyle(document.querySelector(".tile rect")).fill);
+        if (performance.now() - t0 < 1200) requestAnimationFrame(tick);
+        else resolve(fills.size >= 3);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
   await page.click("[data-layer='model']");
   await page.waitForTimeout(320);
-  check("a layer switch keeps the chart's rectangles and transitions their fill",
+  check("a layer switch keeps the chart's rectangles and blends their fill through intermediate colours",
     (await page.evaluate(() => document.querySelector("#map svg") === window.__chart)) &&
-    (await page.evaluate(() => document.querySelector(".tile rect").getAttribute("fill"))) !== (await page.evaluate(() => window.__fill)));
+    (await page.evaluate(() => document.querySelector(".tile rect").getAttribute("fill"))) !== (await page.evaluate(() => window.__fill)) &&
+    (await page.evaluate(() => window.__blend)));
   await page.click("[data-layer='ilo']");
 
   // The wage of group 6 is printed in parentheses in the bulletin: it is less reliable and says so everywhere.
@@ -191,9 +228,9 @@ try {
     konobar.includes("5131") && konobar.includes("ILO"), konobar);
   await open(page, "index.html?script=cyr");
   await page.keyboard.press("/");
-  await page.keyboard.type("конобар");
+  await page.keyboard.type(toCyrillic("konobar"));  // Cyrillic is generated, never typed by hand
   await page.waitForFunction(() => !document.getElementById("results").hidden);
-  check("the search finds конобар in the Cyrillic script", (await page.locator("#results li:not(.empty)").count()) >= 1);
+  check("the search finds konobar in the Cyrillic script", (await page.locator("#results li:not(.empty)").count()) >= 1);
 
   await open(page, "index.html#/2512");
   const entry = await text(page, ".column .entry");
@@ -258,6 +295,25 @@ try {
   check("moving the pointer from a tile onto its source mark hides the tile's tooltip",
     await page.evaluate(() => document.querySelector("#map .tooltip").hidden));
 
+  // A tooltip that is open at the moment of navigation must not survive it: the keyboard path opens a
+  // tile with Enter while its tooltip shows, and no pointer ever leaves the tile to clear it. The
+  // wait is on the rendered level, not on the hash, which changes a task before the page reacts.
+  await open(page, "index.html");
+  await page.locator(".tile").nth(1).focus();
+  const openBox = await page.locator(".tile").nth(1).boundingBox();
+  await page.mouse.move(openBox.x + openBox.width / 2, openBox.y + openBox.height / 2);
+  await page.waitForFunction(() => !document.querySelector("#map .tooltip").hidden);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => location.hash === "#/2" && document.querySelector("#panel .sheet") !== null);
+  await page.waitForTimeout(300);  // let the frame after the render settle
+  const tipState = await page.evaluate(() => {
+    const tip = document.querySelector("#map .tooltip");
+    return tip ? (tip.hidden ? "hidden" : `shown: ${tip.textContent.slice(0, 24)}`) : "no tooltip";
+  });
+  check("opening a tile with Enter while its tooltip shows leaves no tooltip over the new level",
+    tipState === "hidden", tipState);
+  await open(page, "index.html");  // the strip checks below assume the whole map
+
   // A strip exists only for a member whose employed is not published; a group without a score in the
   // layer is a regular rectangle and says its employed.
   check("at the whole map no tile is a strip and the group without a score still says its employed",
@@ -293,6 +349,25 @@ try {
   check("a source mark's box encloses its glyphs, in the legend and in the finding",
     (await page.evaluate(() => document.querySelector(".legend-row .src").getBoundingClientRect().height)) >= 12 &&
     (await page.evaluate(() => document.querySelector(".finding .fig .src").getBoundingClientRect().height)) >= 12);
+  // The controller's resolution: at a sub-major group (and behind an occupation) the table of
+  // occupations is the content, so it stands before the sources and opens inside the first viewport;
+  // the whole map and a major group keep the sources right under the chart's note.
+  await open(page, "index.html#/43");
+  const tableTop = await page.locator("#panel caption").boundingBox();
+  check("at #/43 the table of occupations begins inside the first viewport at 1440 × 900",
+    tableTop !== null && tableTop.y >= 0 && tableTop.y < 900, String(tableTop && Math.round(tableTop.y)));
+  await open(page, "index.html#/4");
+  const sourcesTop = await page.locator(".sources").boundingBox();
+  check("at #/4 the sources block still begins inside the first viewport",
+    sourcesTop !== null && sourcesTop.y >= 0 && sourcesTop.y < 900, String(sourcesTop && Math.round(sourcesTop.y)));
+  await open(page, "index.html#/4311");
+  check("behind an occupation the table of the sub-major group also stands before the sources",
+    await page.evaluate(() => {
+      const figure = document.querySelector("section.figure");
+      const panel = figure.querySelector("#panel");
+      const sources = figure.querySelector(".sources");
+      return panel && sources && (panel.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    }));
   const foreign = [];
   page.on("request", (request) => {
     if (!request.url().startsWith(ORIGIN) && !request.url().startsWith("data:")) foreign.push(request.url());

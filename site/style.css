@@ -56,6 +56,7 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 
 /* The finding */
 .finding { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.3; animation: fade-in 160ms ease-out; }
+.finding.is-tweened { animation: none; }  /* the lead's digits tween alone (D10.1), the sentence does not fade */
 .finding p { margin: 0; }
 .finding p + p { margin-top: .45em; }
 .finding .fig { color: var(--oxblood); font-weight: 700; font-variant-numeric: tabular-nums; }

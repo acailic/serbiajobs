@@ -27,6 +27,9 @@ export function drawMap(d3, container, members, describe, onOpen) {
   }
   const tooltip = d3.select(container.querySelector(".tooltip") ??
     d3.select(container).append("div").attr("class", "tooltip").attr("hidden", "").node());
+  // The tooltip is reused across renders: hide it before the tiles are bound again, so a note that
+  // was open at the moment of navigation never carries its text and position over the new level.
+  tooltip.attr("hidden", "");
 
   const tile = d3.select(svg).selectAll("g.tile").data(tiles, (d) => d.code).join(
     (enter) => {
@@ -77,7 +80,10 @@ export function drawMap(d3, container, members, describe, onOpen) {
         onOpen(d.code);
       }
     })
-    .on("mouseenter", move).on("mousemove", move).on("mouseleave", () => tooltip.attr("hidden", ""))
+    // The tooltip answers to real movement only: after a render the browser re-dispatches a
+    // synthetic mouseover and mouseenter (no mousemove) to the tile under a parked pointer, and
+    // that re-entry must not re-open the note the navigation just closed.
+    .on("mousemove", move).on("mouseleave", () => tooltip.attr("hidden", ""))
     .on("focus", (event, d) => {
       if (fromMark(event)) return;
       tooltip.attr("hidden", null).text(describe.text(d))

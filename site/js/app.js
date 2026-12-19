@@ -24,14 +24,16 @@ let active = 0;  // the result marked in the search list
 let lastWidth = 0;
 let lastHeight = 0;
 let openNote = null;  // the mark whose source note is open
-let shownCode = null;  // the code the page currently shows, for the tween of the lead figure
+let shownCode = null;  // the code the page currently shows
+let shownLayer = null;  // the layer of the shown page: the lead tweens only when it keeps its kind
 
 const motionOk = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The lead figure of the finding tweens from its previous value to the new one (D10): whole map to a
-// group, when the sentence keeps its shape. Reduced motion leaves the new value standing.
+// The lead figure of the finding tweens from its previous value to the new one (D10) whenever the
+// navigation keeps its kind; a layer switch or an entry fades instead. Reduced motion leaves the new
+// value standing.
 const PRINTED = new Intl.NumberFormat("de-DE");  // thousands separated by a dot, as numbers are written in Serbian
-const parseFigure = (text) => Number(text.replace(/\./g, "").replace(",", "."));
+const parseFigure = (text) => Number(text.replace(/\./g, ""));
 
 function tweenLead(fromText) {
   const el = document.querySelector(".fig-lead");
@@ -39,7 +41,8 @@ function tweenLead(fromText) {
   const from = parseFigure(fromText);
   const to = parseFigure(el.textContent);
   if (!Number.isFinite(from) || !Number.isFinite(to)) return;
-  const print = (value) => (el.textContent.includes(",") ? value.toFixed(1).replace(".", ",") : PRINTED.format(Math.round(value)));
+  // The lead figure is a number of employed or a wage: always grouped integers, never a decimal.
+  const print = (value) => PRINTED.format(Math.round(value));
   const start = performance.now();
   const step = (now) => {
     const t = Math.min(1, (now - start) / 400);
@@ -151,10 +154,11 @@ function draw() {
 function render() {
   const view = prepare(data, layer);
   const code = selection();
-  // The lead figure tweens when the sentence keeps its shape (whole map to a group, D10); everything
-  // else fades in, by the stylesheet.
+  // The lead figure tweens whenever the navigation keeps its kind (a number of the employed on both
+  // sides: the whole map to a group or a sub-major group, and between the levels back up, D10.1); a
+  // layer switch changes the sentence, and an occupation replaces it with the entry — those fade in.
   const prevLead = document.querySelector(".fig-lead");
-  const tweenFrom = shownCode === null && code && code.length === 1 && prevLead ? prevLead.textContent : null;
+  const tweenFrom = prevLead && shownLayer === layer && shownCode !== code ? prevLead.textContent : null;
   // The chart's svg survives the render: while the level of the chart stays, its rectangles keep
   // their elements and the fill and stroke transition; when the level changes, they fade in.
   const keep = document.getElementById("map")?.children ?? [];
@@ -162,14 +166,20 @@ function render() {
   document.title = t(STRINGS.siteTitle);
   // The chart is the whole map, or the sub-major groups of a major group (also behind an occupation).
   const chartCode = code && code.length === 4 ? code.slice(0, 2) : code;
+  const table = `<div id="panel">${panel(view, code)}</div>`;
+  const sources = sourcesBlock();
+  // At a sub-major group, and behind an occupation, the table of occupations is the content the
+  // visitor came for: it stands between the note and the sources, and opens inside the first
+  // viewport. The other levels keep the sources right under the note. The single column keeps D12's
+  // own order through the stylesheet, whatever this DOM order is.
+  const afterNote = code && code.length >= 2 ? `${table}${sources}` : `${sources}${table}`;
   app.innerHTML = runningHead() +
     `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="subtitle">${ui("subtitle")}</p>` +
     `<div class="folio"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
     `<section class="figure">${crumbs(code)}` +
     `<p class="ptitle">${chartCaption(view, chartCode)}</p>` +
     `<div id="map" class="map"></div><p class="chart-note">${chartNote(view, code)}</p>` +
-    sourcesBlock() +
-    `<div id="panel">${panel(view, code)}</div>` +
+    afterNote +
     `</section></div>` +
     `<footer class="notes"><p>${ui("areaNote")}</p></footer>` +
     `<section id="method" class="method" hidden aria-label="${ui("methodTitle")}">${methodHtml(data)}</section>` +
@@ -177,10 +187,14 @@ function render() {
     `<aside id="source-note" class="source-note" role="note" hidden></aside>`;
   if (keep.length) document.getElementById("map").replaceChildren(...keep);
   shownCode = code;
+  shownLayer = layer;
   document.getElementById("search").value = query;
   showResults();
   draw();
-  if (tweenFrom) tweenLead(tweenFrom);
+  if (tweenFrom) {
+    document.querySelector(".finding")?.classList.add("is-tweened");  // the digits tween alone, without the fade
+    tweenLead(tweenFrom);
+  }
 }
 
 // The note about a source: one sentence, opened beside the mark that called it.
