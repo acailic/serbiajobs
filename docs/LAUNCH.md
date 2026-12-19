@@ -60,23 +60,23 @@ git push
 Posao objavljuje ono što je komitovano u `site/`: `data.json` i `z/` moraju biti komitovani (generisani su i u
 `.gitignore`-u nisu), kao i `fonts/`, koja je deo sajta.
 
-Pisma su datoteke sajta: deset `.woff2` datoteka u `site/fonts/`, ukupno 134.588 bajtova — dve familije, PT Serif i
-PT Sans Narrow, svaka podeljena po pismu na latiničke i ćiriličke podskupove. Deklariše ih `site/fonts.css`, a
-teksti njihove licence SIL Open Font License stoje pored njih (`OFL-PTSerif.txt`, `OFL-PTSansNarrow.txt`). Tok
-objave šalje ih sa ostalim datotekama: ništa se ne instalira i nijedno pismo ne stiže sa drugog servera.
+Fontovi su datoteke sajta: deset `.woff2` datoteka u `site/fonts/`, ukupno 134.588 bajtova — dve familije, PT Serif
+i PT Sans Narrow, svaka podeljena po pismu na latiničke i ćiriličke podskupove. Deklariše ih `site/fonts.css`, a
+tekstovi njihove licence SIL Open Font License stoje pored njih (`OFL-PTSerif.txt`, `OFL-PTSansNarrow.txt`). Akcija
+objave šalje ih sa ostalim datotekama: ništa se ne instalira i nijedan font ne stiže sa drugog servera.
 
 ## 4. Provera posle objave
 
-Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs` (210 provera u čitaču bez glave), naredbom
-iz dela „Testovi“ u README-u. Posle objave otvoriti:
+Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs`, naredbom iz dela „Testovi“ u README-u;
+broj svojih provera ispisuje na kraju svakog rada. Posle objave otvoriti:
 
 - Sajt: <https://acailic.github.io/serbiajobs/>
 - Zanimanje: <https://acailic.github.io/serbiajobs/#/2512>
 - Stranica za deljenje: <https://acailic.github.io/serbiajobs/z/2512.html>, ubačena u Viber ili WhatsApp, treba da
   pokaže naslov i opis sa ocenama.
 - Ćirilica: <https://acailic.github.io/serbiajobs/?script=cyr>
-- Telefon: stranicu široku 360 i 390 piksela proverava i smoke; uprkos tome, posle objave otvoriti je jednom i na
-  pravom telefonu.
+- Telefon: stranice od 360 i 390 piksela — proverava ih i `scripts/smoke.mjs`; uprkos tome, posle objave otvoriti
+  ih jednom i na pravom telefonu.
 
 ## 5. Kasnije izmene
 

@@ -16,7 +16,7 @@ A static website, in Serbian, that answers two questions about a job in Serbia: 
 
 ## Positioning
 
-Every one of the 427 occupations with a Serbian name, on one map: the area is the number of people who do the work, the colour is the exposure, and each occupation carries two independent scores — the ILO's research score and a language model's 0–10 with a rationale in Serbian — beside official Serbian figures on employment and wages. Every number says where it comes from and nothing is estimated.
+Every one of the 427 occupations is on one map under its official name — Serbian, or the classification's English name where the office published none. The area is the number of people who do the work, the colour is the exposure, and each occupation carries two independent scores — the ILO's research score and a language model's 0–10 with a rationale in Serbian — beside official Serbian figures on employment and wages. Every number says where it comes from and nothing is estimated.
 
 ## Operating Context
 
@@ -28,19 +28,19 @@ Every one of the 427 occupations with a Serbian name, on one map: the area is th
 ## Capabilities and Constraints
 
 - Nested map: 10 major groups, 43 sub-major groups, 427 occupations as equal tiles. Headcounts stop at the sub-major group: **no occupation gets a headcount.**
-- Three colour layers: the ILO score, the model's score, the mean annual wage of a major group. Search over names and synonyms in either script, with or without diacritics. A card per occupation, a static page per occupation, a method panel.
+- Three colour layers: the ILO score, the model's score, the mean annual wage of a major group. Search over names and synonyms in either script, with or without diacritics. An entry per occupation in the left column, a static page per occupation, a method section under the button "Odakle brojevi?".
 - The honesty rule: every number carries exactly one label, RZS, ILO or model; a value that was not published says "nije objavljeno"; a value the source flagged says "manje pouzdano". Nothing on the page is estimated.
 - The interface is only in Serbian, in both scripts. Latin is authored, Cyrillic is generated. There is no English interface.
 - Wages are shown only at the level of the ten major groups.
 - Nothing is copied from karpathy/jobs, which has no licence; it is named as the inspiration.
 - At runtime the site asks nothing from any other server. It has no build step.
-- Visual world since 2026-12-18: Bilten, a statistical bulletin that became a living page (direction contract in `.impeccable/surfaces/site-index-html.md`). The visible title of the map is 'Veštačka inteligencija i zanimanja u Srbiji'; the name used by `<title>` and by shared links stays 'AI i zanimanja u Srbiji'.
+- Visual world since 2026-12-18: Bilten, a statistical bulletin that became a living page (direction contract in `.impeccable/surfaces/site-index-html.md`). The visible title of the map is 'Veštačka inteligencija i zanimanja u Srbiji', and since the rebuild it is also the map's `<title>`; the pages for messengers keep the site name 'AI i zanimanja u Srbiji' after the occupation's name.
 - **Open decision:** the sizes of the sub-major groups come from Eurostat's table of the office's own survey, with the office's database as a cross-check. The user was asked once and has not answered; everything else about the nested map is confirmed.
-- **Open decision:** no accessibility standard has been set. The keyboard operation the page has today (the `/` key for search, `Esc`, the left arrow) and both scripts stay. What the build verified on 2026-12-19: the keyboard focus order, reduced motion, the 24 px target size of the legend's marks, the contrast of the ruled rows' words (6.36 : 1, computed once with the WCAG formula), and the page at widths from 360 to 2560 px. No full audit against a standard was made.
+- **Open decision:** no accessibility standard has been set. The keyboard operation the page has today (the `/` key for search, `Esc`, the left arrow) and both scripts stay. What the build verified on 2026-12-19: the keyboard focus order, reduced motion, the 24 px target size of the legend's marks, a standing unit test that keeps the text on every step of the three ramps at 4.5 : 1 or better (`tests/js/treemap.test.js`), the contrast of the ruled rows' words (6.36 : 1, computed once with the WCAG formula), and the page at widths from 360 to 2560 px. No full audit against a standard was made.
 
 ## Brand Commitments
 
-- Name: serbiajobs. Title of the site: "AI i zanimanja u Srbiji".
+- Name: serbiajobs. Title of the page: "Veštačka inteligencija i zanimanja u Srbiji" (in the tab and in link previews too); the name "AI i zanimanja u Srbiji" stays on the repository and after the occupation's name in the titles of the messenger pages.
 - Voice: plain Serbian, short sentences, no alarm ("the score is not a prediction that the job will disappear").
 - Tone of the page: the calm of a printed bulletin; one accent (oxblood); every figure with its source beside it.
 - Attribution is part of the product: the Statistical Office's figures carry its name and link, the ILO's work carries its citation and both disclaimers its licence asks for, the model's score is called an opinion.
