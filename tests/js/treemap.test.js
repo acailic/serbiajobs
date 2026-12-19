@@ -141,6 +141,14 @@ test("The height model keeps the measured line heights, its margin on the safe s
   // the regime of the mark changes at its 11 px floor
   assert.ok(figureLineHeight(21) < figureLineHeight(22) && figureLineHeight(21) < figureLineHeight(14) * 2);
   assert.ok(Math.abs(figureLineHeight(21.2) - figureLineHeight(21)) < 1.5, "the two regimes meet at the floor");
+  // G3: the gap between the name and its figures is the measured 1.6 px — at the desk's first
+  // tile (281.5 × 51.8) the row of two figures misses a 2 px gap by 0.4 px and fits a 1.6 one,
+  // so the tile keeps both its figures.
+  const fit = fitLabel(281.5, 51.8, "Rukovodioci (direktori), funkcioneri i zakonodavci",
+    [ILO_FIG("36"), RZS_FIG("114.500")]);
+  assert.ok(fit, "the desk's first tile holds a label");
+  assert.equal(fit.figures, 2, JSON.stringify(fit));
+  assert.equal(fit.figSize, 14, JSON.stringify(fit));
 });
 
 // The fit of a tile's label (D12, defect 4; fix round B2): the label a tile can hold, or nothing.

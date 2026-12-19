@@ -293,6 +293,51 @@ try {
   }
   await page.evaluate(() => document.activeElement?.blur?.());
 
+  // G1: no line of the finding opens with punctuation — the colon after a named group stays bound
+  // to the group's last word, in both scripts, at every width of the list and in every layer.
+  const punctuationStarts = async (scope) => scope.evaluate(() => {
+    const finding = document.querySelector(".finding");
+    if (!finding) return ["no finding on the page"];
+    const walker = document.createTreeWalker(finding, NodeFilter.SHOW_TEXT);
+    const chars = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const text = node.textContent;
+      for (let i = 0; i < text.length; i++) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rect = range.getClientRects()[0];
+        if (rect && rect.width) chars.push({ top: rect.top, left: rect.left, ch: text[i] });
+      }
+    }
+    chars.sort((a, b) => a.top - b.top || a.left - b.left);
+    const lines = [];
+    for (const c of chars) {
+      const line = lines.find((l) => Math.abs(l.top - c.top) < 4);
+      if (line) line.chars.push(c);
+      else lines.push({ top: c.top, chars: [c] });
+    }
+    return lines
+      .map((l, k) => ({ line: k + 1, ch: l.chars[0].ch }))
+      .filter((l) => ":,.;!?…›".includes(l.ch))
+      .map((l) => `line ${l.line} opens with "${l.ch}"`);
+  });
+  for (const [width, height, script] of [
+    [1440, 900, "lat"], [1280, 720, "lat"], [360, 740, "lat"],
+    [1440, 900, "cyr"], [1280, 720, "cyr"], [360, 740, "cyr"],
+  ]) {
+    for (const layer of ["ilo", "model", "wage"]) {
+      await page.setViewportSize({ width, height });
+      await open(page, script === "cyr" ? "index.html?script=cyr" : "index.html");
+      if (layer !== "ilo") { await page.click(`[data-layer='${layer}']`); await waitLayer(page, layer); }
+      const bad = await punctuationStarts(page);
+      check(`at ${width} × ${height} in ${script} on ${layer} no finding line opens with punctuation (G1)`,
+        bad.length === 0, bad.join(" | "));
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });  // the blocks below assume the desk
+
   // The wage of group 6 is printed in parentheses in the bulletin: it is less reliable and says so everywhere.
   await open(page, "index.html");
   await page.click("[data-layer='wage']");
@@ -1002,6 +1047,22 @@ try {
   check("at 1440 × 900 every label is the fit's own sizes, and at least 8 tiles keep the sketch's sizes",
     deskFit.bad.length === 0 && deskFit.keptBase >= 8,
     `${deskFit.bad.join(" | ")} (${deskFit.keptBase} of ${deskFit.seen} at the sketch's size)`);
+
+  // G3: the chart's first tile keeps both its figures at the measured gap, with nothing clipped.
+  const firstTile = await page.evaluate(() => {
+    const g = document.querySelector("g.tile");
+    const figs = [...g.querySelectorAll(".tile-fig")].map((f) => f.textContent.trim());
+    const label = g.querySelector(".tile-label");
+    return {
+      figs,
+      clean: label.scrollHeight <= label.clientHeight + 1 && label.scrollWidth <= label.clientWidth + 1,
+      rect: `${Math.round(+g.querySelector("rect").getAttribute("width") * 10) / 10}x${Math.round(+g.querySelector("rect").getAttribute("height") * 10) / 10}`,
+    };
+  });
+  check("at 1440 × 900 the chart's first tile shows both its figures, nothing clipped (G3)",
+    firstTile.figs.length === 2 && firstTile.figs[0].startsWith("36") && firstTile.figs[1].startsWith("114.500") &&
+    firstTile.clean,
+    `${firstTile.rect} figures ${JSON.stringify(firstTile.figs)}, label clean: ${firstTile.clean}`);
 
   // Reduced motion (D10.4): nothing on the page takes time, and the lead never tweens.
   await page.emulateMedia({ reducedMotion: "reduce" });

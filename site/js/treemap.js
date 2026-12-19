@@ -121,7 +121,7 @@ const MARK_BOX = { rzs: 2.1, ilo: 1.95, model: 3.45 };
 const LINE = 1.22;       // the rendered line height of the name (A2): the stylesheet sets 1.22,
                          // measured as the smallest value whose box covers PT Serif's content
                          // area on both Chromium builds; the model promises the same box
-const FIG_GAP = 2;       // the gap between the name and its figures: the real margin-top is 1.6 px
+const FIG_GAP = 1.6;     // the gap between the name and its figures: the figures' real margin-top, measured
 // The height of one line of figures, measured in the page's own classes on both Chromium builds
 // (both agreed to a hundredth of a pixel): a 14 px figure line is 23.13 px, an 18 px one 25.75,
 // a 21.2 px one 28.03, a 27.2 px one 35.89, a 56 px one 73.91. The raised mark of the figure
