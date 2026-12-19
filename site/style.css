@@ -298,9 +298,11 @@ footer:not(.notes) p { margin: .35rem 0; }
   .legend-row .ends { grid-area: 2 / 1 / 3 / 2; }
   .legend-row .src { grid-area: 2 / 2 / 3 / 3; justify-self: end; }
 }
-@media (max-width: 400px) {
+@media (max-width: 479.98px) {
   .legend-row .ramp i { width: 16px; }
-  .map { height: calc(130vw - 52px); }  /* on a phone about 1.3 times the map's width (fix round B2) */
+  /* on a phone about 1.3 times the map's width (fix round B2); the whole phone range below 480 px
+     takes it (F2), so a 414 or 430 px phone names as many tiles as a 360 px one */
+  .map { height: calc(130vw - 52px); }
 }
 /* The running head of a phone (defect 5): the name and the two controls share the first line, the
    year takes the second, and no separator leads a line. */

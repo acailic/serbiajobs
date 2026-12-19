@@ -540,9 +540,14 @@ try {
   }
 
   // The tiles of a phone keep their names (fix round B2): a label steps down, turns its figures or
-  // keeps the name alone, but a decent tile is not left nameless.
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const [path, minimum] of [["index.html", 8], ["index.html#/2", 5]]) {
+  // keeps the name alone, but a decent tile is not left nameless. F2: the taller phone chart holds
+  // for the whole phone range, so 414 and 430 px name as many tiles as 360 does.
+  for (const [width, height, path, minimum] of [
+    [360, 740, "index.html", 8], [360, 740, "index.html#/2", 5],
+    [414, 896, "index.html", 8], [414, 896, "index.html#/2", 5],
+    [430, 932, "index.html", 8], [430, 932, "index.html#/2", 5],
+  ]) {
+    await page.setViewportSize({ width, height });
     await open(page, path);
     const named = await page.evaluate(() => {
       let n = 0, boxes = 0;
@@ -554,7 +559,7 @@ try {
       }
       return { n, boxes };
     });
-    check(`at 360 on ${path} at least ${minimum} tiles carry a name`, named.n >= minimum,
+    check(`at ${width} on ${path} at least ${minimum} tiles carry a name`, named.n >= minimum,
       `${named.n} named, ${named.boxes} with a label box`);
   }
 

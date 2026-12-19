@@ -30,6 +30,8 @@ const REVIEW = [
   ["index.html", "desktop", 1440],
   ["index.html", "mobile", 390],
   ["index.html", "w360", 360],
+  ["index.html", "w414", 414],
+  ["index.html", "w430", 430],
   ["index.html#/43", "w360-submajor", 360],
   ["index.html#/2", "w360-group", 360],
   ["index.html#/2", "w360-sheet", 360],
