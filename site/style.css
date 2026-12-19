@@ -196,6 +196,15 @@ footer:not(.notes) p { margin: .35rem 0; }
 .back button { padding: 0; color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .back button:hover, .back button:focus-visible { color: var(--ink); }
 
+/* The static pages of site/z/: the entry of an occupation printed on the same paper, without
+   scripts. One column of the method's measure; the name speaks in the title's voice, the Cyrillic
+   name under it in the subtitle's; the sources stand as a list of the three notes. */
+.entry-page { margin: 26px var(--margin) 40px; max-width: 46rem; }
+.entry-page h1 { margin: 0; font-size: clamp(30px, 3.5vw, 50px); font-weight: 600; line-height: 1.1; letter-spacing: -.005em; }
+.entry-page .subtitle { margin: 15px 0 0; }
+.entry-page .entry { margin-top: 26px; }
+.entry-page .verdict { margin: .9rem 0 0; font-size: 13px; color: var(--ink-soft); }
+
 /* Motion (D10): one authored moment per change, all of it gone under reduced motion */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes tile-in { from { opacity: .4; } }

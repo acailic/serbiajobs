@@ -380,15 +380,22 @@ try {
   check("the footer names the sources and the attributions",
     ["Republički zavod za statistiku", "lfsa_egai2d", "© Eurostat", "ILO", "CC BY 4.0", "karpathy/jobs", "d3", "MIT"].every((word) => footer.includes(word)));
 
+  const own = [];  // every request of the static pages: the world must come from the site alone
+  page.on("request", (request) => own.push(request.url()));
   await page.goto(`${ORIGIN}/z/2512.html`, { waitUntil: "networkidle" });
-  check("the static page has the title and the description, and links to the map",
+  check("the static page has the title and the description, links to the map, and no button of a script",
     (await page.title()).endsWith("— AI i zanimanja u Srbiji") &&
     (await page.locator('meta[name="description"]').getAttribute("content")).includes("Izloženost po ILO-u") &&
-    (await page.locator('a[href="../index.html#/2512"]').count()) === 1, await page.title());
-  const unmarked = !(await text(page, ".scores")).includes("manje pouzdano");  // still the page of 2512
+    (await page.locator('a[href="../index.html#/2512"]').count()) === 1 &&
+    (await page.locator("button").count()) === 0, await page.title());
+  const unmarked = !(await text(page, ".facts")).includes("manje pouzdano");  // still the page of 2512
   await page.goto(`${ORIGIN}/z/6111.html`, { waitUntil: "networkidle" });
   check("the static page marks that wage, and the page of an occupation of another group does not",
-    (await text(page, ".scores")).includes("manje pouzdano") && unmarked);
+    (await text(page, ".facts")).includes("manje pouzdano") && unmarked);
+  check("the static page takes its world from the site: stylesheets and fonts among its own requests",
+    own.some((url) => url.endsWith("/fonts.css")) && own.some((url) => url.endsWith("/style.css")) &&
+    own.some((url) => url.includes("pt-serif-regular-cyr.woff2")) && own.some((url) => url.includes(".woff2")) &&
+    own.every((url) => url.startsWith(ORIGIN) || url.startsWith("data:")), own.join(" | "));
 
   const phone = await browser.newPage({ viewport: { width: 360, height: 740 } });
   watch(phone);

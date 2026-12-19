@@ -11,6 +11,9 @@ from pipeline import config
 from pipeline.core import fetch, srtext
 
 SITE_TITLE = "AI i zanimanja u Srbiji"
+RUNNING = "{bulletin} · zanimanje {code}"  # the running head of a static page
+VERDICT = "Ocena izloženosti nije predviđanje nestanka posla."
+MODEL_UNNAMED = "bez imena"  # when the score stage has not recorded which model scored
 CATEGORIES = {  # the ILO's potential25, said in Serbian
     "Exposed: Gradient 4": "Najviša izloženost: većina zadataka je u oblasti gde veštačka inteligencija može da preuzme veliki deo posla.",
     "Exposed: Gradient 3": "Znatna izloženost: pojedini zadaci ostaju manje izloženi, ali potencijal automatizacije raste.",
@@ -19,11 +22,31 @@ CATEGORIES = {  # the ILO's potential25, said in Serbian
     "Minimal Exposure": "Niska izloženost: pojedini zadaci pokazuju umeren potencijal, ali zanimanje ostaje uglavnom pošteđeno.",
     "Not Exposed": "Nije izloženo: većina zadataka ostaje netaknuta veštačkom inteligencijom.",
 }
-NOTE = ("Izvori i objašnjenje ocena su u panelu „Odakle brojevi“ na mapi. Zaposleni: Anketa o radnoj snazi, "
-        "Republički zavod za statistiku (ne pokriva Kosovo i Metohiju). Zarade: RZS, Bilten „Istraživanje o "
-        "strukturi zarada, 2022“ (firme sa 10 i više zaposlenih). Ocenu izloženosti dali su Gmyrek i sar. 2025, "
-        "ILO Working Paper 140 (CC BY 4.0), preuzetu nepromenjeno. Ocenu modela dao je {model}. "
-        "Ocena izloženosti nije predviđanje nestanka posla.")
+# The words of the static page: the same keys the interactive entry takes from site/js/strings.js.
+# The sentences exist twice, once per runtime, and the test keeps the two identical.
+UI = {
+    "bulletin": "Statistički bilten",
+    "rzsName": "Republički zavod za statistiku",
+    "iloName": "Međunarodna organizacija rada",
+    "crumbsLabel": "Put do onoga što je otvoreno",
+    "code": "Šifra",
+    "synonyms": "Drugi nazivi",
+    "cardIlo": "Izloženost po ILO-u",
+    "layerModel": "Ocena modela",
+    "cardWage": "Prosečna godišnja zarada u glavnoj grupi",
+    "of100": "od 100",
+    "of10": "od 10",
+    "perYear": "dinara godišnje",
+    "notPublished": "nije objavljeno",
+    "lessReliable": "manje pouzdano",
+    "cardNoModel": "Model nije dao ocenu za ovo zanimanje.",
+    "noSerbianName": "RZS nema srpski naziv za ovo zanimanje; prikazan je naziv na engleskom.",
+}
+NOTES = {
+    "noteRzs": "{rzs}: broj zaposlenih je iz Ankete o radnoj snazi za {lfs}. godinu, a zarade iz Istraživanja o strukturi zarada za {wages}. godinu.",
+    "noteIlo": "{ilo}: ocena izloženosti po zanimanju, iz radne sveske 140 (2025).",
+    "noteModel": "Jezički model {model}: ocena od 0 do 10 je njegovo mišljenje o zadacima zanimanja, ne merenje.",
+}
 PAGE = """<!doctype html>
 <html lang="sr-Latn">
 <head>
@@ -35,26 +58,27 @@ PAGE = """<!doctype html>
 <meta property="og:description" content="{description}">
 <meta property="og:type" content="website">
 <link rel="canonical" href="{map}">
-<style>
-body {{ margin: 2rem auto; max-width: 34rem; padding: 0 1rem; font-family: system-ui, "Segoe UI", Roboto, sans-serif; line-height: 1.5; color: #1c1c1c; }}
-h1 {{ margin: 0.4rem 0 0; }} .cyr {{ font-weight: normal; font-size: 1.1rem; margin: 0.2rem 0 0; }}
-.scores {{ display: flex; gap: 2rem; margin: 1.2rem 0; }} .scores b {{ display: block; font-size: 2.2rem; }}
-.label {{ font-size: 0.85rem; color: #555; }} .note {{ font-size: 0.85rem; color: #555; border-top: 1px solid #ddd; padding-top: 0.8rem; }}
-</style>
+<link rel="icon" href="data:,">
+<link rel="preload" href="../fonts/pt-serif-regular-lat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/pt-serif-regular-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/pt-serif-bold-lat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/pt-sans-narrow-bold-lat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<p><a href="{map}">&larr; {site_title}</a></p>
+<header class="running"><span>{running}</span><span class="r"><a href="{map}">{site_title}</a></span></header>
+<main class="entry-page">
 <h1>{name}</h1>
-<p class="cyr" lang="sr-Cyrl">{name_cyr}</p>
-<p class="label">{code} &middot; {group} &middot; {submajor}{synonyms}</p>
-<div class="scores">
-<div><b>{ilo}</b><span class="label">Izloženost po ILO-u, 0&ndash;100<br><b>ILO</b></span></div>
-<div><b>{llm}</b><span class="label">Ocena modela, 0&ndash;10<br><b>model</b></span></div>
-<div><b>{wage}</b><span class="label">Prosečna godišnja zarada u grupi, RSD<br><b>RZS</b>{wage_flag}</span></div>
-</div>
-<p>{category}</p>
-<p>{rationale}</p>
-<p class="note">{note}</p>
+<p class="subtitle" lang="sr-Cyrl">{name_cyr}</p>
+<article class="entry">
+{crumbs}
+{hint}
+<dl class="facts">{facts}</dl>
+<p class="verdict">{verdict}</p>
+</article>
+<div class="sources">{sources}</div>
+</main>
 </body>
 </html>
 """
@@ -119,27 +143,57 @@ def describe(occupation: dict) -> str:
 
 
 def page_html(data: dict, occupation: dict) -> str:
-    """The static page of one occupation."""
+    """The static page of one occupation: the entry of the bulletin, without scripts."""
     escape = html.escape
     group = next(g for g in data["groups"] if g["code"] == occupation["group"])
     submajor = next(s for s in data["submajors"] if s["code"] == occupation["submajor"])
-    synonyms = occupation["synonyms"]["lat"][:6]
+    synonyms = occupation["synonyms"]["lat"]
     mean = group["wage_annual_mean"]
-    model = data["meta"]["llm"]["model"] or "model čije ime nije zabeleženo"
+    model_name = data["meta"]["llm"]["model"] or MODEL_UNNAMED
+
+    def fact(label: str, body: str) -> str:
+        return f"<div><dt>{label}</dt><dd>{body}</dd></div>"
+
+    facts = [fact(escape(UI["code"]), escape(occupation["code"]))]
+    if synonyms:
+        facts.append(fact(escape(UI["synonyms"]), escape(", ".join(synonyms))))
+    facts.append(fact(escape(UI["cardIlo"]),
+                      f'<span class="fig">{round(occupation["ilo"]["score"] * 100)}'
+                      f'<span class="src">ILO</span></span> {escape(UI["of100"])}'
+                      f"<p>{escape(occupation['ilo']['category_sr']['lat'])}</p>"))
+    if occupation["llm"]:
+        facts.append(fact(escape(UI["layerModel"]),
+                          f'<span class="fig">{occupation["llm"]["score"]}'
+                          f'<span class="src">model</span></span> {escape(UI["of10"])}'
+                          f"<p>{escape(occupation['llm']['rationale']['lat'])}</p>"))
+    else:
+        facts.append(fact(escape(UI["layerModel"]), f"<p>{escape(UI['cardNoModel'])}</p>"))
+    if mean is None:
+        facts.append(fact(escape(UI["cardWage"]), escape(UI["notPublished"])))
+    else:
+        flag = f'<i class="flag"> · {escape(UI["lessReliable"])}</i>' if group["wage_reliability"] == "low" else ""
+        wage = f"{mean:,}".replace(",", ".")
+        facts.append(fact(escape(UI["cardWage"]),
+                          f'<span class="fig">{wage}<span class="src">RZS</span></span> '
+                          f'{escape(UI["perYear"])}{flag}'))
+    hint = (f'<p class="hint">{escape(UI["noSerbianName"])}</p>'
+            if occupation["name_source"] != "rzs" else "")
+    crumbs = (f'<nav class="crumbs" aria-label="{escape(UI["crumbsLabel"])}">'
+              f'<a href="../index.html#/{group["code"]}">{escape(group["name"]["lat"])}</a> › '
+              f'<a href="../index.html#/{submajor["code"]}">{escape(submajor["name"]["lat"])}</a></nav>')
+    sources = "".join(f"<p>{line}</p>" for line in (
+        '<span class="src">RZS</span> ' + escape(NOTES["noteRzs"].format(
+            rzs=UI["rzsName"], lfs=data["meta"]["lfs"]["year"], wages=data["meta"]["wages"]["year"])),
+        '<span class="src">ILO</span> ' + escape(NOTES["noteIlo"].format(ilo=UI["iloName"])),
+        '<span class="src">model</span> ' + NOTES["noteModel"].format(model=f"<code>{escape(model_name)}</code>"),
+    ))
     return PAGE.format(
         title=escape(f"{occupation['name']['lat']} — {SITE_TITLE}"), description=escape(describe(occupation)),
-        map=f"../index.html#/{occupation['code']}", site_title=SITE_TITLE,
+        map=f"../index.html#/{occupation['code']}", site_title=escape(SITE_TITLE),
+        running=escape(RUNNING.format(bulletin=UI["bulletin"], code=occupation["code"])),
         name=escape(occupation["name"]["lat"]), name_cyr=escape(occupation["name"]["cyr"]),
-        code=occupation["code"], group=escape(group["name"]["lat"]), submajor=escape(submajor["name"]["lat"]),
-        synonyms=escape(" · " + ", ".join(synonyms)) if synonyms else "",
-        ilo=round(occupation["ilo"]["score"] * 100),
-        llm=occupation["llm"]["score"] if occupation["llm"] else "&ndash;",
-        wage=f"{mean:,}".replace(",", ".") if mean is not None else "nije objavljena",
-        wage_flag="<br>manje pouzdano" if group["wage_reliability"] == "low" else "",
-        category=escape(occupation["ilo"]["category_sr"]["lat"]),
-        rationale=escape(occupation["llm"]["rationale"]["lat"]) if occupation["llm"]
-        else "Model nije dao ocenu za ovo zanimanje.",
-        note=escape(NOTE.format(model=model)),
+        crumbs=crumbs, hint=hint, facts="".join(facts),
+        verdict=escape(VERDICT), sources=sources,
     )
 
 

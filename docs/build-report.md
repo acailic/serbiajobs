@@ -1,6 +1,6 @@
 # Build report
 
-Built 2026-12-18T12:53:22+00:00, with the Labour Force Survey of 2025.
+Built 2026-12-19T01:06:47+00:00, with the Labour Force Survey of 2025.
 
 ## Counts
 

@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,17 @@ from tests import sample_data
 def built(scores=None):
     files = sample_data.interim()
     return build.build(files["occupations.json"], files["lfs.json"], files["wages.json"], scores)
+
+
+def strings_values(*keys):
+    """The values `keys` carry in site/js/strings.js: the sentences the map and the pages share."""
+    text = (Path(build.config.SITE) / "js" / "strings.js").read_text(encoding="utf-8")
+    pattern = "|".join(re.escape(key) for key in keys)
+    found = dict(re.findall(rf'({pattern}):\s*"([^"]*)"', text))
+    missing = sorted(set(keys) - set(found))
+    if missing:
+        raise AssertionError(f"site/js/strings.js does not define: {missing}")
+    return found
 
 
 class BuildTests(unittest.TestCase):
@@ -41,23 +53,61 @@ class BuildTests(unittest.TestCase):
                          "Половина задатака је за рачунаром, а половина тражи присуство човека.")
         self.assertEqual(data["meta"]["llm"], {"model": "m", "scored": "2026-01-01T00:00:00+00:00"})
 
+    def test_the_page_and_the_map_share_their_sentences(self):
+        """The static page speaks the map's words: the same keys of strings.js, verbatim."""
+        spoken = strings_values(*build.UI, *build.NOTES)
+        self.assertEqual({key: spoken[key] for key in build.UI}, build.UI)
+        self.assertEqual({key: spoken[key] for key in build.NOTES}, build.NOTES)
+
     def test_a_static_page(self):
         data = built(sample_data.scores())
         page = build.page_html(data, data["occupations"][0])
         self.assertIn("<title>Name 1110 — AI i zanimanja u Srbiji</title>", page)
-        self.assertIn('href="../index.html#/1110"', page)
-        self.assertIn("Izloženost po ILO-u: 50 od 100. Ocena modela: 5 od 10.", page)
         self.assertIn('<meta property="og:title" content="Name 1110 — AI i zanimanja u Srbiji">', page)
+        self.assertLess(page.index('<link rel="stylesheet" href="../fonts.css">'),
+                        page.index('<link rel="stylesheet" href="../style.css">'))
+        self.assertIn("<h1>Name 1110</h1>", page)
+        self.assertIn('href="../index.html#/1110"', page)
+        # Both scores carry their source as a plain mark: a page without scripts has no button.
+        self.assertIn('<span class="fig">50<span class="src">ILO</span></span> od 100', page)
+        self.assertIn('<span class="fig">5<span class="src">model</span></span> od 10', page)
+        self.assertNotIn("<button", page)
+        self.assertNotIn("<style", page)
         self.assertIn("Ocena izloženosti nije predviđanje nestanka posla.", page)
+        self.assertIn("Izloženost po ILO-u: 50 od 100. Ocena modela: 5 od 10.", page)
+        # The three notes about the sources: the same sentences the map fills.
+        self.assertIn('<span class="src">RZS</span> ' + build.NOTES["noteRzs"].format(
+            rzs="Republički zavod za statistiku", lfs="2025", wages="2022"), page)
+        self.assertIn('<span class="src">ILO</span> ' + build.NOTES["noteIlo"].format(
+            ilo="Međunarodna organizacija rada"), page)
+        self.assertIn('<span class="src">model</span> ' + build.NOTES["noteModel"].format(
+            model="<code>m</code>"), page)
         without = built()  # no score file: every occupation is unscored
         self.assertIn("Ocena modela: nije data.", build.describe(without["occupations"][0]))
+        page = build.page_html(without, without["occupations"][0])
+        self.assertIn("Model nije dao ocenu za ovo zanimanje.", page)
+
+    def test_a_page_without_a_serbian_name_says_so(self):
+        data = built(sample_data.scores())
+        data["occupations"][0]["name_source"] = "isco-en"
+        self.assertIn("RZS nema srpski naziv za ovo zanimanje; prikazan je naziv na engleskom.",
+                      build.page_html(data, data["occupations"][0]))
+
+    def test_a_wage_that_is_not_published_says_so_on_the_page(self):
+        files = sample_data.interim()
+        files["wages.json"]["wages"]["6"] = {"mean": None, "median": None, "reliability": "none"}
+        data = build.build(files["occupations.json"], files["lfs.json"], files["wages.json"], None)
+        in_sixth = next(o for o in data["occupations"] if o["group"] == "6")
+        page = build.page_html(data, in_sixth)
+        self.assertIn("nije objavljeno", page)
+        self.assertNotIn("dinara godišnje", page)
 
     def test_a_wage_printed_in_parentheses_is_marked_on_the_page(self):
         files = sample_data.interim()
         files["wages.json"]["wages"]["6"]["reliability"] = "low"
         data = build.build(files["occupations.json"], files["lfs.json"], files["wages.json"], None)
         in_sixth = next(o for o in data["occupations"] if o["group"] == "6")
-        self.assertIn("<b>RZS</b><br>manje pouzdano</span>", build.page_html(data, in_sixth))
+        self.assertIn('dinara godišnje<i class="flag"> · manje pouzdano</i>', build.page_html(data, in_sixth))
         in_seventh = next(o for o in data["occupations"] if o["group"] == "7")
         self.assertNotIn("manje pouzdano", build.page_html(data, in_seventh))
 
