@@ -1,10 +1,10 @@
 // The page: the bulletin's shell, the finding, the chart, and the wiring of every control.
 import { forCode, parent, parse } from "./address.js";
 import { CODE, footerHtml, methodHtml } from "./about.js";
-import { employed, iloScore, missing } from "./format.js";
+import { employed, missing } from "./format.js";
 import { figure, mark, noteHtml, SOURCE_OF } from "./figures.js";
 import { finding } from "./finding.js";
-import { card, chartCaption, chartNote, countsHtml, escapeHtml, legendHtml, nameOf, panel, prepare, textOf, tooltipText } from "./panel.js";
+import { card, chartCaption, chartNote, chartSelection, countsHtml, crumbs, escapeHtml, legendHtml, nameOf, panel, prepare, resultsHtml, searchBlock, textOf, tooltipText } from "./panel.js";
 import { drawMap } from "./render.js";
 import { buildIndex, search } from "./search.js";
 import { currentScript, rememberScript, toCyrillic } from "./script.js";
@@ -51,12 +51,17 @@ function tweenLead(fromText) {
   if (!Number.isFinite(from) || !Number.isFinite(to)) return;
   // The lead figure is a number of employed or a wage: always grouped integers, never a decimal.
   const print = (value) => PRINTED.format(Math.round(value));
+  // While the digits roll, no number is on the page that a source published (M7): the figure and
+  // its mark dim together for the whole roll and settle at the published value at full strength.
+  const box = el.closest(".fig");
+  if (box) box.classList.add("is-rolling");
   const start = performance.now();
   const step = (now) => {
     const t = Math.min(1, (now - start) / 400);
     const eased = 1 - (1 - t) ** 3;  // exponential ease-out
     el.textContent = print(from + (to - from) * eased);
     if (t < 1) requestAnimationFrame(step);
+    else if (box) box.classList.remove("is-rolling");
   };
   requestAnimationFrame(step);
 }
@@ -83,25 +88,6 @@ function runningHead() {
     `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${otherName}</button>` +
     `<a id="repo" href="${CODE}" aria-label="${ui("repoLabel")}">GitHub</a></span></header>`;
 }
-
-// The path to the open level, above the caption: every ancestor a button, the level itself plain text.
-function crumbs(code) {
-  if (!code) return "";
-  const group = find(data.groups, code[0]);
-  const items = [`<button data-code="">${ui("allGroups")}</button>`,
-    code.length === 1 ? `<span>${nameOf(group.name)}</span>` : `<button data-code="${group.code}">${nameOf(group.name)}</button>`];
-  if (code.length > 1) {
-    const submajor = find(data.submajors, code.slice(0, 2));
-    items.push(code.length === 2 ? `<span>${nameOf(submajor.name)}</span>` : `<button data-code="${submajor.code}">${nameOf(submajor.name)}</button>`);
-  }
-  return `<nav class="crumbs" aria-label="${ui("crumbsLabel")}">${items.join(" › ")}</nav>`;
-}
-
-// The search: one ruled line with the placeholder and the slash that focuses it; the results drop under it.
-const searchBlock = () => `<div class="find"><input id="search" type="search" autocomplete="off" spellcheck="false"` +
-  ` placeholder="${ui("searchPlaceholder")}" aria-label="${ui("searchLabel")}" aria-describedby="search-hint">` +
-  `<kbd aria-hidden="true">/</kbd><p class="hint" id="search-hint">${ui("searchHint")}</p>` +
-  `<ul id="results" role="listbox" aria-label="${ui("searchLabel")}" hidden></ul></div>`;
 
 // The left column opens with the finding; an occupation has none, so its entry takes the column.
 const columnHead = (view, code) => (code && code.length === 4
@@ -178,15 +164,18 @@ function render() {
   // The lead figure tweens whenever the navigation keeps its kind (a number of the employed on both
   // sides: the whole map to a group or a sub-major group, and between the levels back up, D10.1); a
   // layer switch changes the sentence, and an occupation replaces it with the entry — those fade in.
+  // An occupation is guarded explicitly (F11): the entry has no lead, so tweenLead would return
+  // anyway, but the stale query must not mark a finding that no longer exists as tweened.
   const prevLead = document.querySelector(".fig-lead");
-  const tweenFrom = prevLead && shownLayer === layer && shownCode !== code ? prevLead.textContent : null;
+  const intoEntry = Boolean(code) && code.length === 4;
+  const tweenFrom = prevLead && !intoEntry && shownLayer === layer && shownCode !== code ? prevLead.textContent : null;
   // The chart's svg survives the render: while the level of the chart stays, its rectangles keep
   // their elements and the fill and stroke transition; when the level changes, they fade in.
   const keep = document.getElementById("map")?.children ?? [];
   document.documentElement.lang = currentScript() === "cyr" ? "sr-Cyrl" : "sr-Latn";
   document.title = t(STRINGS.siteTitle);
   // The chart is the whole map, or the sub-major groups of a major group (also behind an occupation).
-  const chartCode = code && code.length === 4 ? code.slice(0, 2) : code;
+  const chartCode = chartSelection(code);
   const table = `<div id="panel">${panel(view, code)}</div>`;
   const sources = sourcesBlock();
   // At a sub-major group, and behind an occupation, the table of occupations is the content the
@@ -198,7 +187,7 @@ function render() {
   app.innerHTML = runningHead() +
     `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="subtitle">${ui("subtitle")}</p>` +
     `<div class="folio" data-level="${level}"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
-    `<section class="figure">${crumbs(code)}` +
+    `<section class="figure">${crumbs(data, code)}` +
     `<p class="ptitle">${chartCaption(view, chartCode)}</p>` +
     `<div id="map" class="map"></div><p class="chart-note">${chartNote(view, code)}</p>` +
     afterNote +
@@ -250,21 +239,17 @@ function toggleNote(markEl) {
   requestAnimationFrame(() => el.classList.add("open"));
 }
 
-// The results are ruled rows: the name, then the code, the ILO score and, when a synonym matched, the synonym.
-function resultsHtml() {
-  if (!hits.length) return query ? `<li class="empty">${ui("noResults")}</li>` : "";
-  return hits.map(({ code, via }, k) => {
-    const occupation = find(data.occupations, code);
-    return `<li role="option" aria-selected="${k === active}"><button data-code="${code}" class="${k === active ? "active" : ""}">` +
-      `<span class="hit-name">${nameOf(occupation.name)}</span>` +
-      `<small>${code} · ILO ${iloScore(occupation.ilo.score)}${via ? ` › ${escapeHtml(via)}` : ""}</small></button></li>`;
-  }).join("");
-}
-
+// The results are the combobox's options (I1): the input says when the list is open and names the
+// active option; with no result open it names none. The markup itself is panel's resultsHtml.
 function showResults() {
   const list = document.getElementById("results");
-  list.innerHTML = resultsHtml();
+  list.innerHTML = resultsHtml(hits, data, query, active);
   list.hidden = !list.children.length;
+  const input = document.getElementById("search");
+  if (!input) return;
+  input.setAttribute("aria-expanded", String(hits.length > 0));
+  if (hits.length) input.setAttribute("aria-activedescendant", `result-${active}`);
+  else input.removeAttribute("aria-activedescendant");
 }
 
 async function share(code) {
@@ -316,6 +301,18 @@ function wire() {
     if (!event.target.closest(".src") && !event.target.closest(".source-note")) closeNote();
   });
 
+  // The note sits beside the mark that opened it, so it belongs to that one place (M4): a scroll of
+  // the window moves the mark away and closes the note; a resize closes it only when the width
+  // changes — a phone's address bar changes the height without the visitor moving anything.
+  window.addEventListener("scroll", closeNote, { passive: true });
+  let noteWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth !== noteWidth) {
+      noteWidth = window.innerWidth;
+      closeNote();
+    }
+  });
+
   app.addEventListener("input", (event) => {
     if (event.target.id !== "search") return;
     query = event.target.value;
@@ -336,12 +333,16 @@ function wire() {
       event.preventDefault();
       if (hits[active]) openResult(hits[active].code);
     } else if (event.key === "Escape") {
-      event.stopPropagation();
-      query = "";
-      event.target.value = "";
-      hits = [];
-      showResults();
-      event.target.blur();
+      // With a query the search clears itself and keeps the event (as today); with an empty one
+      // Escape goes on to the document's order — the note, then the method, then the entry (M5).
+      if (query) {
+        event.stopPropagation();
+        query = "";
+        event.target.value = "";
+        hits = [];
+        showResults();
+        event.target.blur();
+      }
     }
   });
 

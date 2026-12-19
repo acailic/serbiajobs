@@ -3,7 +3,7 @@
 // stylesheet reads data-label), so a sentence reads as one plain sentence. The group named by the top
 // sentence is a button, and rides inside that sentence's figure span, next to the number it opens.
 import { decimal, employed, missing, wage } from "./format.js";
-import { mark } from "./figures.js";
+import { escapeHtml, mark } from "./figures.js";
 import { nameOf } from "./panel.js";
 import { fill as say, ui } from "./strings.js";
 
@@ -19,7 +19,7 @@ const lead = (value, source) => `<span class="fig"><span class="fig-lead">${valu
 // "Stručnjaci i umetnici: 55", the name a button that opens the group. The number and its mark
 // stay on one line (span.num).
 const named = (member, value, source) =>
-  `<span class="fig"><button type="button" class="name" data-code="${member.code}">${nameOf(member.name)}</button>: ` +
+  `<span class="fig"><button type="button" class="name" data-code="${escapeHtml(member.code)}">${nameOf(member.name)}</button>: ` +
   `<span class="num">${value}${mark(source, false)}</span></span>`;
 
 const rounded = (value) => String(Math.round(value));

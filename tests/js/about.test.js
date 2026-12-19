@@ -46,11 +46,12 @@ test("The model's name and the retrieval date come from the data: they are escap
   assert.ok(footerHtml(odd).includes("preuzeto 2026-12-18,"));
 });
 
-test("The method section opens inline under the notes, its title a level down from the section's name", () => {
+test("The method section opens inline under the notes, its title a level under the page's, its parts a level under it (M2)", () => {
   const html = methodHtml(data);
-  assert.ok(html.startsWith("<h3>"));
-  assert.ok(html.includes("<h4>"));
-  assert.ok(!html.includes("<h2>"));
+  assert.ok(html.startsWith("<h2>"));
+  assert.ok(html.includes("<h3>"));
+  assert.ok(!html.includes("<h3>Odakle brojevi</h3>"));
+  assert.ok(!html.includes("<h4>"));
 });
 
 test("The footer carries the sources, the Eurostat dataset with its date, and the attribution of RZS", () => {

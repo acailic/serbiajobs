@@ -70,6 +70,11 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .finding .fig .name:hover, .finding .fig .name:focus-visible { color: var(--oxblood); }
 .finding .fig .src { margin-left: .18em; }
 .num, .fig-lead { white-space: nowrap; }
+/* M7: while the lead's digits roll, the figure and its mark are both half out — no number under a
+   source mark that the source has not published. The dim and the settle take at most the fast
+   motion time (120 ms) in and out; under reduced motion nothing rolls and nothing dims. */
+.finding .fig { transition: opacity var(--t-fast) ease-out; }
+.finding .fig.is-rolling { opacity: .5; }
 .fig-lead { font-size: clamp(44px, 4.5vw, 64px); line-height: 1; }
 .finding .flag { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: .6em; white-space: nowrap; }
 
@@ -82,12 +87,12 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .find kbd { margin-left: auto; font: 700 12px/1 var(--sans); border: 1px solid var(--ink); padding: 3px 6px 2px; }
 .find .hint { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #results { position: absolute; z-index: 6; left: 0; right: 0; top: 100%; margin: 6px 0 0; padding: 0 .6rem; list-style: none; background: var(--paper); border: 1px solid var(--ink); max-height: 20rem; overflow: auto; }
-#results li { border-top: 1px solid var(--rule); }
+/* The options carry their own click (I1): no button sits inside an option. */
+#results li { border-top: 1px solid var(--rule); padding: .4rem 0; cursor: pointer; }
 #results li:first-child { border-top: 0; }
-#results li.empty { padding: .4rem 0; color: var(--ink-soft); }
-#results button { display: block; width: 100%; padding: .4rem 0; }
+#results li.empty { color: var(--ink-soft); cursor: default; }
 #results .hit-name, #results small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#results button.active, #results button:hover { color: var(--oxblood); }
+#results li.active, #results li:hover { color: var(--oxblood); }
 #results small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
 /* The legend that switches the layer: a row holds the layer button, the ends of its scale and the
@@ -124,6 +129,10 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .sheet td { border-top: 1px solid var(--rule); padding: 6px 12px 5px 0; }
 .sheet tr:first-child td { border-top: 0; }
 .sheet .n { white-space: nowrap; }
+/* A sentence for a value the source did not publish reads quieter than a figure (F6): italic, the
+   soft ink, never bold — two of them in neighbouring columns must not read as one sentence.
+   --ink-soft on the paper is 6.36 : 1, above the 4.5 : 1 the body floor asks. */
+.sheet .absent { font-style: italic; font-weight: 400; color: var(--ink-soft); }
 .sheet .flag { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: .78em; margin-left: .35em; }  /* the marker may wrap under its figure */
 .sheet .name { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; padding: 2px; margin: -2px; }
 .sheet .name:hover, .sheet .name:focus-visible { color: var(--oxblood); }
@@ -169,7 +178,11 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .map-svg { display: block; width: 100%; height: 100%; }
 .tile { cursor: pointer; animation: tile-in 180ms ease-out both; }
 .tile rect { shape-rendering: crispEdges; stroke: rgba(28, 26, 23, .55); stroke-width: 1; transition: fill var(--t) cubic-bezier(.2, .8, .2, 1), stroke var(--t) cubic-bezier(.2, .8, .2, 1); }
-.tile:hover rect, .tile:focus rect { stroke: var(--ink); }
+.tile:hover rect { stroke: var(--ink); }
+/* M3: on keyboard focus the rectangle is outlined at 2 px in the tile's own label colour (render.js
+   sets the stroke from describe.ink), at full strength within one frame — the stroke does not
+   transition here, while the fill keeps the layer change's 240 ms. */
+.tile:focus rect { stroke-width: 2; transition: fill var(--t) cubic-bezier(.2, .8, .2, 1); }
 .tile.selected rect { stroke: var(--oxblood); stroke-width: 2; }
 .tile:focus { outline: none; }
 .tile-label { display: flex; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; line-height: 1.15; pointer-events: none; }
@@ -213,8 +226,10 @@ button.src:hover, button.src:focus-visible { color: var(--oxblood); }
 .notes button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .notes button:hover, .notes button:focus-visible { color: var(--oxblood); }
 .method { margin: 16px var(--side) 0; font-size: 14px; max-width: 46rem; }
-.method h3 { font-size: 22px; font-weight: 700; margin: 0 0 .5rem; }
-.method h4 { font-size: 16px; font-weight: 700; margin: 1rem 0 .25rem; }
+/* M2: the method's title is an h2 — the heading order from the page's h1 skips no level — and its
+   parts are h3 under it, styled as the h3 and h4 of the earlier rounds were. */
+.method h2 { font-size: 22px; font-weight: 700; margin: 0 0 .5rem; }
+.method h3 { font-size: 16px; font-weight: 700; margin: 1rem 0 .25rem; }
 .method p { margin: .35rem 0; }
 .method .labels { margin: .5rem 0; }
 .method .labels div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .25rem .75rem; padding: .6rem 0; border-top: 1px solid var(--rule); }

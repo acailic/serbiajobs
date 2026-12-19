@@ -90,9 +90,16 @@ export function drawMap(d3, container, members, describe, onOpen) {
     .on("mousemove", move).on("mouseleave", () => tooltip.attr("hidden", ""))
     .on("focus", (event, d) => {
       if (fromMark(event)) return;
+      // On the keyboard the tile outlines itself in its own label colour (M3): describe.ink is the
+      // colour the label on this fill is set in, at least 4.5:1 by the unit test; the stylesheet
+      // drops the stroke transition on focus, so the ring is at full strength within one frame.
+      d3.select(event.currentTarget).select("rect").style("stroke", describe.ink(d));
       tooltip.attr("hidden", null).text(describe.text(d))
         .style("left", `${Math.min(d.x + 6, width / 2)}px`).style("right", "")
         .style("top", `${Math.min(d.y + 6, height - 64)}px`);
     })
-    .on("blur", () => tooltip.attr("hidden", ""));
+    .on("blur", (event) => {
+      d3.select(event.currentTarget).select("rect").style("stroke", null);
+      tooltip.attr("hidden", "");
+    });
 }

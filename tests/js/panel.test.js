@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { card, chartCaption, chartNote, countsHtml, escapeHtml, legendHtml, panel, prepare, textOf, tooltipText } from "../../site/js/panel.js";
+import { card, chartCaption, chartNote, countsHtml, crumbs, escapeHtml, legendHtml, panel, prepare, resultsHtml, searchBlock, textOf, tooltipText } from "../../site/js/panel.js";
 import { toCyrillic } from "../../site/js/script.js";
 import { both, sample } from "./sample.js";
 
@@ -39,8 +39,8 @@ test("The whole map lists the major groups in a sheet: one row per group, the so
   assert.ok(html.includes("5,3</td>"));    // the model average, one decimal with a comma
   assert.ok(html.includes("2.000.000</td>"));
   assert.ok(html.includes("<td role=\"cell\" class=\"n\" data-label=\"Zaposleni RZS\">600<i class=\"flag\">manje pouzdano</i></td>"));  // group 9, flagged
-  assert.ok(html.includes("bez ocene ILO-a</td>"));  // group 9 holds no occupation with a score
-  assert.ok(html.includes("nije objavljeno</td>"));  // group 9 has no wage
+  assert.ok(html.includes("<i class=\"absent\">bez ocene ILO-a</i></td>"));  // group 9 holds no occupation with a score
+  assert.ok(html.includes("<i class=\"absent\">nije objavljeno</i></td>"));  // group 9 has no wage
   assert.equal((html.match(/class="src"/g) || []).length, 4);  // two RZS, one ILO, one model, in the headings
   assert.ok(html.includes("<th scope=\"col\" role=\"columnheader\" class=\"n\">Zaposleni <button"));
   assert.ok(!html.includes("is-selected"));  // nothing is open yet
@@ -66,7 +66,7 @@ test("A sub-major group lists its occupations sorted by ILO score, highest first
   assert.ok(order[0] < order[1] && order[1] < order[2], String(order));
   assert.ok(html.includes(">90</td>") && html.includes(">9</td>"));   // 2512: 90 by ILO, 9 by the model
   assert.ok(html.includes(">60</td>") && html.includes(">5</td>"));   // 2519
-  assert.ok(html.includes(">40</td>") && html.includes("model nije dao ocenu</td>"));  // 2511 has no model score
+  assert.ok(html.includes(">40</td>") && html.includes("<i class=\"absent\">model nije dao ocenu</i></td>"));  // 2511 has no model score
 });
 
 test("A caption numbers the chart and the table by the path, in the layer's words", () => {
@@ -209,10 +209,102 @@ test("Each figure of a sheet carries the word of its column for the stacked rows
   assert.ok(html.includes('<td role="cell" class="n" data-label="Zaposleni RZS">600<i class="flag">manje pouzdano</i></td>'));
   // The absence sentences already name their source: no second word before them. The word of the
   // employed and of the wage carries RZS as text, because the ruled rows have no heading marks.
-  assert.ok(html.includes("<td role=\"cell\" class=\"n\">bez ocene ILO-a</td>"));
-  assert.ok(html.includes('<td role="cell" class="n" data-label="Zarada RZS">nije objavljeno</td>'));
+  assert.ok(html.includes("<td role=\"cell\" class=\"n\"><i class=\"absent\">bez ocene ILO-a</i></td>"));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="Zarada RZS"><i class="absent">nije objavljeno</i></td>'));
   const jobs = panel(prepare(data, "ilo"), "25");
   assert.ok(jobs.includes('<td role="cell" class="n" data-label="ILO">90</td>'));
   assert.ok(jobs.includes('<td role="cell" class="n" data-label="model">9</td>'));
-  assert.ok(jobs.includes("<td role=\"cell\" class=\"n\">model nije dao ocenu</td>"));  // 2511 has no model score
+  assert.ok(jobs.includes("<td role=\"cell\" class=\"n\"><i class=\"absent\">model nije dao ocenu</i></td>"));  // 2511 has no model score
+});
+
+// F6: two absence sentences in neighbouring columns of the compact table read as one sentence;
+// quieter type separates them from the figures. Group 9 of the sample lacks both scores and a wage.
+test("The absence sentences of a sheet are set quieter than its figures: italic, soft ink, never bold", () => {
+  const html = panel(prepare(data, "ilo"), null);
+  assert.equal((html.match(/<i class="absent">(bez ocene ILO-a|model nije dao ocenu|nije objavljeno)<\/i>/g) || []).length, 3);
+  assert.ok(!html.includes("<td role=\"cell\" class=\"n\">bez ocene ILO-a</td>"));
+});
+
+// M1: the page of an occupation carries two paths — the entry's and the chart's — and they must
+// not share one label.
+test("The entry's path carries its own label, different from the chart's", () => {
+  const entry = card(prepare(data, "ilo"), data.occupations[1]);
+  assert.ok(entry.includes('aria-label="Put do zanimanja"'), entry.slice(0, 200));
+  const chart = crumbs(data, "25");
+  assert.ok(chart.includes('aria-label="Put do onoga što je otvoreno"'));
+  assert.ok(!chart.includes("Put do zanimanja") && !entry.includes('aria-label="Put do onoga što je otvoreno"'));
+});
+
+// I1, the markup half: the input is the combobox of the results; an option carries the click.
+test("The search input is the combobox of its results, and each result is an option that carries the click", () => {
+  const block = searchBlock();
+  assert.ok(block.includes('role="combobox"') && block.includes('aria-controls="results"') &&
+    block.includes('aria-autocomplete="list"') && block.includes('aria-expanded="false"'), block);
+  const list = resultsHtml([{ code: "2512", via: "" }, { code: "2511", via: "programer" }], data, "pro", 1);
+  assert.ok(list.includes('<li role="option" id="result-0" data-code="2512" aria-selected="false"'));
+  assert.ok(list.includes('<li role="option" id="result-1" data-code="2511" aria-selected="true" class="active">'));
+  assert.ok(!list.includes("<button"));  // no interactive content inside an option
+  assert.ok(list.includes("› programer"));
+  assert.ok(resultsHtml([], data, "pro", 0).includes('role="option" aria-disabled="true"'));  // the empty message
+  assert.equal(resultsHtml([], data, "", 0), "");
+});
+
+// I2: every code the data carries is text like any other — the sheets, the card, its crumbs and
+// the results escape it, exactly as the static pages do (tests/test_build.py). The hostile codes
+// keep the length shape of real ones, because panel branches on the length.
+test("Every hostile code enters the page's markup only escaped", () => {
+  const odd = sample();
+  odd.groups[0].code = "&";
+  odd.submajors[0].code = '1"';
+  odd.submajors[0].group = "&";
+  odd.occupations[0].code = '1<1"';
+  odd.occupations[0].group = "&";
+  odd.occupations[0].submajor = '1"';
+  const view = prepare(odd, "ilo");
+  const code = "1&lt;1&quot;";
+  const wholeMap = panel(view, null);
+  const group = panel(view, "&");
+  const entry = card(view, odd.occupations[0]);
+  const results = resultsHtml([{ code: '1<1"', via: '">&' }], odd, "x", 0);
+  for (const [name, html] of [["the sheet of the whole map", wholeMap], ["the sheet of a group", group],
+    ["the entry", entry], ["the results", results]]) {
+    assert.ok(!html.includes('1<1"'), `${name}: the raw occupation code`);
+    assert.ok(!html.includes("<1"), `${name}: a raw < of the codes`);
+    assert.ok(!html.includes('1"'), `${name}: the raw sub-major code`);
+  }
+  assert.ok(wholeMap.includes('data-code="&amp;"') && wholeMap.includes("<td role=\"cell\" class=\"n\">&amp;</td>") &&
+    wholeMap.includes('data-code="&amp;">Stručnjaci'), wholeMap);
+  assert.ok(group.includes('data-code="1&quot;"') && group.includes("Podgrupe glavne grupe &amp;"), group);
+  assert.ok(entry.includes(`<dd>${code}</dd>`) && entry.includes(`href="z/${code}.html"`) &&
+    entry.includes('data-code="&amp;"') && entry.includes('data-code="1&quot;"'), entry);
+  assert.ok(results.includes(`data-code="${code}"`) && results.includes("&gt;&amp;"), results);
+  assert.ok(!results.includes("<button"), results);
+  // The chart's own path renders codes from the data as attributes; the address itself can only
+  // ever carry digits (address.js parses #/1234), so the path is pinned with the sample's codes.
+  const path = crumbs(data, "25");
+  assert.ok(path.includes('data-code="2"') && path.includes('aria-label="Put do onoga što je otvoreno"'), path);
+});
+
+// Missing check (3): the sheet of the occupation's sub-major group marks exactly its own row.
+test("Behind an occupation exactly its own row carries is-selected", () => {
+  const html = panel(prepare(data, "ilo"), "2512");
+  assert.equal((html.match(/is-selected/g) || []).length, 1);
+  assert.ok(html.includes('<tr role="row" data-code="2512" class="is-selected">'));
+});
+
+// Missing check (4): the results escape a hostile name and a hostile synonym.
+test("The results escape a hostile name and a hostile synonym", () => {
+  const odd = sample();
+  odd.occupations[0].name = both('<No&me">');
+  const html = resultsHtml([{ code: "2511", via: '<syn"on&' }], odd, "x", 0);
+  assert.ok(html.includes("&lt;No&amp;me&quot;&gt;"), html);
+  assert.ok(html.includes("&lt;syn&quot;on&amp;"), html);
+  assert.ok(!html.includes("<No&me") && !html.includes("<syn"));
+  assert.ok(!html.includes("<button"));
+});
+
+// Missing check (5): behind an occupation the chart keeps the number of its sub-major group.
+test("Behind an occupation the chart's caption is Grafikon 1.<sub-major>", () => {
+  assert.equal(chartCaption(prepare(data, "ilo"), "25").startsWith("Grafikon 1.25."), true);
+  assert.ok(chartCaption(prepare(data, "ilo"), "25").includes("Podgrupe glavne grupe 2"));
 });

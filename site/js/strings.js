@@ -25,6 +25,7 @@ export const STRINGS = {
     "zanimanja u podgrupi imaju istu površinu.",
   allGroups: "Sve grupe",
   crumbsLabel: "Put do onoga što je otvoreno",
+  crumbsEntry: "Put do zanimanja",
   groupsHeading: "Glavne grupe zanimanja",
   byIlo: "po izloženosti veštačkoj inteligenciji",
   byModel: "po oceni modela",

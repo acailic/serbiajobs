@@ -39,7 +39,7 @@ export function methodHtml(data) {
   const wageYear = data.meta.wages.year;
   const count = data.meta.counts.occupations;
   const model = data.meta.llm.model ? raw(`<code>${escapeHtml(data.meta.llm.model)}</code>`) : "–";
-  return `<h3>${ui("methodTitle")}</h3>` +
+  return `<h2>${ui("methodTitle")}</h2>` +
     p("Svaki broj na ovoj mapi nosi jednu od tri oznake: RZS, ILO ili model.") +
     `<dl class="labels">` +
     label(t("RZS"),
@@ -62,14 +62,14 @@ export function methodHtml(data) {
         "da sudi samo po toj listi. To je mišljenje jednog modela, a ne merenje. Ocena se može ponoviti " +
         "komandom ", raw(`<code>${SCORE_COMMAND}</code>`), ".")) +
     `</dl>` +
-    `<h4>${t("Obuhvat istraživanja")}</h4>` +
+    `<h3>${t("Obuhvat istraživanja")}</h3>` +
     p("Anketa o radnoj snazi ne pokriva Kosovo i Metohiju. Istraživanje o strukturi zarada pokriva firme sa 10 i " +
       "više zaposlenih, u delatnostima od B do S, i takođe ne pokriva Kosovo i Metohiju.") +
-    `<h4>${t("Šta ocena izloženosti ne znači")}</h4>` +
+    `<h3>${t("Šta ocena izloženosti ne znači")}</h3>` +
     p("Ocena izloženosti opisuje koliki deo zadataka jednog zanimanja veštačka inteligencija može da preuzme. " +
       "Nije predviđanje da će posao nestati i ne kaže koliko će radnih mesta biti ugašeno niti kada. Data je " +
       "po zanimanju za ceo svet, pa je za isto zanimanje ista u svakoj državi.") +
-    `<h4>${t("Izvor ocena izloženosti")}</h4>` +
+    `<h3>${t("Izvor ocena izloženosti")}</h3>` +
     `<p class="original" lang="en">${ILO_CITATION}</p>` +
     p("Ocene su preuzete nepromenjeno iz repozitorijuma ", raw(`<a href="${ILO_REPOSITORY}">pgmyrek/2025_GenAI_scores_ISCO08</a>`),
       " pod licencom CC BY 4.0. Ova mapa nije proizvod Međunarodne organizacije rada; njen znak i logo nisu " +
