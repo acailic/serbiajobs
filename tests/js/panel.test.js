@@ -38,7 +38,7 @@ test("The whole map lists the major groups in a sheet: one row per group, the so
   assert.ok(html.includes(">55</td>"));    // the ILO average, a bare value
   assert.ok(html.includes("5,3</td>"));    // the model average, one decimal with a comma
   assert.ok(html.includes("2.000.000</td>"));
-  assert.ok(html.includes("<td class=\"n\">600<i class=\"flag\">manje pouzdano</i></td>"));  // group 9, flagged
+  assert.ok(html.includes("<td class=\"n\" data-label=\"Zaposleni\">600<i class=\"flag\">manje pouzdano</i></td>"));  // group 9, flagged
   assert.ok(html.includes("bez ocene ILO-a</td>"));  // group 9 holds no occupation with a score
   assert.ok(html.includes("nije objavljeno</td>"));  // group 9 has no wage
   assert.equal((html.match(/class="src"/g) || []).length, 4);  // two RZS, one ILO, one model, in the headings
@@ -135,7 +135,7 @@ test("A wage the bulletin printed in parentheses is marked less reliable whereve
   const poor = sample();
   poor.groups[0].wage_reliability = "low";
   const wages = prepare(poor, "wage");
-  assert.ok(panel(wages, null).includes("<td class=\"n\">2.000.000<i class=\"flag\">manje pouzdano</i></td>"));  // the sheet
+  assert.ok(panel(wages, null).includes("<td class=\"n\" data-label=\"Zarada\">2.000.000<i class=\"flag\">manje pouzdano</i></td>"));  // the sheet
   assert.ok(!panel(wages, "2").includes("2.000.000"));  // the table of a group has no wage column
   assert.equal(tooltipText(wages, wages.group("2")),
     "Stručnjaci i umetnici · 1.000 zaposlenih (RZS) · Zarada: 2.000.000 dinara godišnje (RZS, manje pouzdano)");
@@ -170,8 +170,11 @@ test("The legend is three rows that switch the layer, each with its five steps, 
   assert.deepEqual([...wageRow.matchAll(/#([0-9a-f]{6})/g)].map((m) => m[1]),
     ["eef3ea", "cfdfc4", "a3c294", "3f6b36", "22471f"]);
   assert.ok(wageRow.includes("0 – 2.000.000"));
-  // A row is a div with two siblings: the button that switches the layer and the button for the source.
+  // A row is a div with two sibling buttons: the one that switches the layer and the source's.
+  // The ends of the scale are a plain span of the row, so a phone can put them on the mark's line.
   assert.equal((wageRow.match(/<button/g) || []).length, 2);
+  assert.ok(wageRow.includes("</button>" +
+    `<span class="ends">0 – 2.000.000</span><button type="button" class="src" data-source="rzs"`));
   assert.ok(wageRow.includes('class="legend-layer"') && wageRow.includes('class="src" data-source="rzs"'));
   const iloRow = rows.find((row) => row.includes('data-layer="ilo"'));
   assert.ok(iloRow.includes("0 – 100") && iloRow.includes('data-source="ilo"'));
@@ -192,4 +195,23 @@ test("The note under the chart says what the surface and the colour are, with th
   assert.equal((ilo.match(/class="src"/g) || []).length, 2);
   assert.equal((chartNote(prepare(data, "model"), "2").match(/class="src"/g) || []).length, 2);
   assert.ok(chartNote(prepare(data, "wage"), null).includes("podgrupe nemaju objavljenu zaradu"));
+});
+
+// The stacked rows of a phone (carried item C): every figure carries the word that names it, the
+// same word as the column heading — except where the cell's own sentence already names its source.
+test("Each figure of a sheet carries the word of its column for the stacked rows of a phone", () => {
+  const html = panel(prepare(data, "ilo"), null);
+  assert.ok(html.includes('<td class="n" data-label="Zaposleni">1.000</td>'));
+  assert.ok(html.includes('<td class="n" data-label="ILO">55</td>'));
+  assert.ok(html.includes('<td class="n" data-label="model">5,3</td>'));
+  assert.ok(html.includes('<td class="n" data-label="Zarada">2.000.000</td>'));
+  // A flagged figure keeps its flag beside it, and its word with it.
+  assert.ok(html.includes('<td class="n" data-label="Zaposleni">600<i class="flag">manje pouzdano</i></td>'));
+  // The absence sentences already name their source: no second word before them.
+  assert.ok(html.includes("<td class=\"n\">bez ocene ILO-a</td>"));
+  assert.ok(html.includes('<td class="n" data-label="Zarada">nije objavljeno</td>'));
+  const jobs = panel(prepare(data, "ilo"), "25");
+  assert.ok(jobs.includes('<td class="n" data-label="ILO">90</td>'));
+  assert.ok(jobs.includes('<td class="n" data-label="model">9</td>'));
+  assert.ok(jobs.includes("<td class=\"n\">model nije dao ocenu</td>"));  // 2511 has no model score
 });

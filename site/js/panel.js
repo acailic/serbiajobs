@@ -20,6 +20,16 @@ export const textOf = (bilingual) => bilingual[script()];
 export const nameOf = (bilingual) => escapeHtml(textOf(bilingual));
 
 const LAYER_KEY = { ilo: "layerIlo", model: "layerModel", wage: "layerWage" };
+// The word that names a figure in the stacked rows of a phone (carried item C): the word of its
+// column. It is left off when the cell's own sentence already names its source ("model nije dao
+// ocenu", "bez ocene ILO-a"), so no figure carries two words for one source.
+const word = (label, printed) => (printed.toLowerCase().includes(label.toLowerCase()) ? "" : ` data-label="${label}"`);
+// One cell of a sheet: its printed value, its flag, and the word of its column for a phone.
+const cell = (value, absent, format, label, flag = "") => {
+  const printed = missing(value) ? absent : format(value);
+  return `<td class="n"${word(label, printed)}>${printed}${flag}</td>`;
+};
+const ILO = () => "ILO";  // the protected name stays Latin in both scripts
 
 // Everything the page needs from site/data.json for one layer.
 export function prepare(data, layer) {
@@ -61,7 +71,6 @@ export function prepare(data, layer) {
 
 // The marker that follows a flagged value in a table: no middle dot, the cell already separates them.
 const cellFlag = (low) => (low ? `<i class="flag">${ui("lessReliable")}</i>` : "");
-const cell = (value, absent, format) => (missing(value) ? absent : format(value));
 // A row of a sheet: the whole row carries the code, and the row of the open level is marked.
 const trOpen = (member, selection) =>
   `<tr data-code="${member.code}"${member.code === selection ? " class=\"is-selected\"" : ""}>`;
@@ -86,10 +95,11 @@ function sheet(view) {
     return trOpen(member, null) +
       `<td class="n">${member.code}</td>` +
       `<td>${nameButton(member)}</td>` +
-      `<td class="n">${cell(member.employed, ui("notPublished"), employed)}${cellFlag(member.reliability === "low")}</td>` +
-      `<td class="n">${cell(ilo, ui("noScore"), (value) => String(Math.round(value)))}</td>` +
-      `<td class="n">${cell(model, ui("noModelScore"), decimal)}</td>` +
-      `<td class="n">${cell(member.wage_annual_mean, ui("notPublished"), wage)}${cellFlag(member.wage_reliability === "low")}</td></tr>`;
+      cell(member.employed, ui("notPublished"), employed, ui("employedColumn"), cellFlag(member.reliability === "low")) +
+      cell(ilo, ui("noScore"), (value) => String(Math.round(value)), ILO()) +
+      cell(model, ui("noModelScore"), decimal, MODEL()) +
+      cell(member.wage_annual_mean, ui("notPublished"), wage, ui("layerWage"), cellFlag(member.wage_reliability === "low")) +
+      `</tr>`;
   }).join("");
   return sheetHtml(null, ui("tableGroups"), head, rows);
 }
@@ -107,9 +117,10 @@ function groupSheet(view, group, selection) {
     return trOpen(member, selection) +
       `<td class="n">${member.code}</td>` +
       `<td>${nameButton(member)}</td>` +
-      `<td class="n">${cell(member.employed, ui("notPublished"), employed)}${cellFlag(member.reliability === "low")}</td>` +
-      `<td class="n">${cell(ilo, ui("noScore"), (value) => String(Math.round(value)))}</td>` +
-      `<td class="n">${cell(model, ui("noModelScore"), decimal)}</td></tr>`;
+      cell(member.employed, ui("notPublished"), employed, ui("employedColumn"), cellFlag(member.reliability === "low")) +
+      cell(ilo, ui("noScore"), (value) => String(Math.round(value)), ILO()) +
+      cell(model, ui("noModelScore"), decimal, MODEL()) +
+      `</tr>`;
   }).join("");
   return sheetHtml(group.code, fill("tableSubmajors", { group: group.code }), head, rows);
 }
@@ -119,11 +130,15 @@ function submajorSheet(view, submajor, selection) {
   const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("occupationColumn")}</th>` +
     `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
     `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
-  const rows = view.occupationsOf(submajor.code).map((occupation) => trOpen(occupation, selection) +
-    `<td class="n">${occupation.code}</td>` +
-    `<td>${nameButton(occupation)}</td>` +
-    `<td class="n">${iloScore(occupation.ilo.score)}</td>` +
-    `<td class="n">${occupation.llm ? occupation.llm.score : ui("noModelScore")}</td></tr>`).join("");
+  const rows = view.occupationsOf(submajor.code).map((occupation) => {
+    const ilo = String(iloScore(occupation.ilo.score));
+    const model = occupation.llm ? String(occupation.llm.score) : ui("noModelScore");
+    return trOpen(occupation, selection) +
+      `<td class="n">${occupation.code}</td>` +
+      `<td>${nameButton(occupation)}</td>` +
+      `<td class="n"${word(ILO(), ilo)}>${ilo}</td>` +
+      `<td class="n"${word(MODEL(), model)}>${model}</td></tr>`;
+  }).join("");
   return sheetHtml(submajor.code, fill("tableOccupations", { code: submajor.code }), head, rows);
 }
 
@@ -140,7 +155,8 @@ export function countsHtml(data) {
 // The legend and the layer switch in one: three rows, each with the five steps of its ramp, its name,
 // its source mark and the ends of the scale. Under them one sentence names the colourless rectangle.
 // A button cannot carry another, so a row is a div with two siblings: the button that switches the
-// layer and the button that opens the note about the source.
+// layer and the button that opens the note about the source. The ends of the scale are a plain span
+// of the row between them, so a phone can set them on the mark's line (defect 3).
 export function legendHtml(view) {
   const rows = LAYERS.map((layer) => {
     const active = layer === view.layer;
@@ -149,8 +165,8 @@ export function legendHtml(view) {
     return `<div class="legend-row${active ? " is-active" : ""}">` +
       `<button type="button" class="legend-layer" data-layer="${layer}" aria-pressed="${active}">` +
       `<span class="ramp" aria-hidden="true">${STEPS[layer].map((step) => `<i style="background:${step}"></i>`).join("")}</span>` +
-      `<span class="legend-name">${ui(LAYER_KEY[layer])}</span>` +
-      `<span class="ends">0 – ${top}</span></button>` +
+      `<span class="legend-name">${ui(LAYER_KEY[layer])}</span></button>` +
+      `<span class="ends">0 – ${top}</span>` +
       `${mark(SOURCE_OF[layer])}</div>`;
   }).join("");
   const grey = view.layer === "wage" ? ui("submajorNoWage") : view.layer === "model" ? ui("noModelScore") : ui("noScore");

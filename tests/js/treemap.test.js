@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { colorFor, layout, mean, occupationValue, scaleMax, STEPS, textColor, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
+import { colorFor, fitLabel, layout, mean, occupationValue, scaleMax, STEPS, textColor, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
 
 // d3 is vendored as a script for the browser. In Node it runs the way a browser runs a classic script: a require()
 // would read it as an ES module, because this package declares that type.
@@ -112,4 +112,46 @@ test("Layout: nothing without a value means no strip; nothing with a value means
   assert.equal(tiles.find((tile) => tile.code === "25").width, 300 - 16);
   const only = layout(d3, [{ code: "95", value: null }], 300, 150);
   assert.deepEqual(only.map((tile) => tile.code), ["95"]);
+});
+
+// The fit of a tile's label (D12, defect 4): the label a tile can hold, or nothing. The ladder of
+// the brief: the type steps down, then a short wide tile puts its figures in one row, then the
+// name gives up lines, then all but one figure, then the tile shows no label at all.
+test("A label keeps the sketch's sizes on a tile where they fit, at both floors and both ceilings", () => {
+  // sqrt(300*220) = 256.9: name .0526*s = 13.5, figure .1057*s = 27.2, everything fits by far.
+  const roomy = fitLabel(300, 220, 21, 2);
+  assert.deepEqual(roomy, { nameSize: 13.5, figSize: 27.2, nameLines: 1, figureRow: false, figures: 2 });
+  assert.deepEqual(fitLabel(1000, 800, 8, 2), { nameSize: 26, figSize: 56, nameLines: 1, figureRow: false, figures: 2 });
+  // The floors of the sketch hold in a tile that is small but still roomy enough.
+  assert.deepEqual(fitLabel(140, 110, 15, 2), { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 2 });
+});
+
+test("A label steps its type down when the sketch's sizes would not fit", () => {
+  // 162x61 is the tile whose figures were cut at 1280x720 (defect 4): two figures at the floor no
+  // longer hold, so the tile keeps its name and the layer's figure — one figure, never a cut.
+  assert.deepEqual(fitLabel(162, 61, 12, 2), { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 1 });
+  // A tile too short for even the stepped-down column turns its figures into one row.
+  const flattened = fitLabel(200, 52, 12, 2);
+  assert.equal(flattened.figureRow, true);
+  assert.equal(flattened.figSize < 18 && flattened.figSize >= 14, true, String(flattened.figSize));
+  assert.equal(flattened.nameSize, 12);
+  // A tall narrow tile keeps the column of figures.
+  const tall = fitLabel(110, 320, 20, 2);
+  assert.equal(tall.figureRow, false);
+  assert.equal(tall.figSize <= 18 && tall.figSize >= 14, true, String(tall.figSize));
+});
+
+test("A label gives up name lines, then keeps one figure, then gives up entirely", () => {
+  // A long name on a small tile: the name is clamped before anything is cut by the box.
+  const clamped = fitLabel(120, 90, 60, 2);
+  assert.equal(clamped.nameLines < Math.ceil(60 / Math.floor(108 / (0.56 * 12))), true, JSON.stringify(clamped));
+  assert.ok(clamped, "a 120x90 tile still holds a name and two figures");
+  // One figure beside the name is the last rung before no label.
+  const one = fitLabel(130, 55, 40, 2);
+  assert.deepEqual(one, { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 1 });
+  // Nothing at all: below the 72x48 box the label is hidden, as today.
+  assert.equal(fitLabel(60, 200, 20, 2), null);
+  assert.equal(fitLabel(100, 40, 20, 2), null);
+  // A tile with no figures keeps a bare name, or nothing.
+  assert.deepEqual(fitLabel(120, 90, 12, 0), { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 0 });
 });

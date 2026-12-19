@@ -95,3 +95,62 @@ export function layout(d3, members, width, height) {
   });
   return tiles;
 }
+
+// The label a tile can hold (D12, defect 4). Input: the tile's box, the length of its name and the
+// number of its figures. Output: the type sizes, the number of name lines, whether the figures
+// stand in a row, and how many figures stay — or null when not even one figure fits beside the
+// name. The ladder of the brief: the type steps down (to the readability floor of 12 and 14 px),
+// then a tile that is short and wide sets its figures in one row instead of a column, then the
+// name gives up lines, then all but one figure, then the tile shows no label at all. Where the
+// sketch's own sizes fit, they are returned unchanged.
+const NAME_FLOOR = 12;   // px, the floor of the name
+const FIG_FLOOR = 14;    // px, the readability floor of a stepped-down figure
+const CHAR_EM = 0.56;    // the width of a name letter in em (PT Serif 700, measured)
+const FIG_EM = 6.2;      // the width of the widest figure with its mark in em ("2.009.371" RZS)
+const LINE = 1.15;       // the line height of the name
+const FIG_LINE = 1.32;   // one figure row: its 1.2 line and the room its raised mark keeps below it
+const FIG_GAP = 2;       // the gap between the name and its figures, in px
+
+export function fitLabel(width, height, nameLength, figureCount) {
+  if (width < 72 || height < 48) return null;
+  const round1 = (value) => Math.round(value * 10) / 10;
+  const innerW = width - 12, innerH = height - 12;
+  const s = Math.sqrt(width * height);
+  const baseName = round1(Math.max(NAME_FLOOR, Math.min(26, 0.0526 * s)));
+  const baseFig = round1(Math.max(18, Math.min(56, 0.1057 * s)));
+  const linesFor = (size) => Math.max(1, Math.ceil(nameLength / Math.max(1, Math.floor(innerW / (CHAR_EM * size)))));
+  const heightOf = (size, fig, row, lines) => lines * LINE * size + (figureCount ? FIG_GAP : 0) +
+    (row ? FIG_LINE * fig : figureCount * FIG_LINE * fig);
+  const widthOf = (fig, row) => figureCount === 0 ? 0
+    : row ? figureCount * FIG_EM * fig + (figureCount - 1) * 3 : FIG_EM * fig;
+  // The largest type, stepped down from the sketch's sizes, whose label still holds the name on
+  // at most `maxLines` lines and the figures beside it.
+  const tryFit = (row, maxLines) => {
+    const steps = Math.max(0, Math.round((baseFig - FIG_FLOOR) / 0.5));
+    for (let step = 0; step <= steps; step++) {
+      const fig = Math.max(FIG_FLOOR, baseFig - step * 0.5);
+      const size = round1(Math.max(NAME_FLOOR, Math.min(baseName, (fig / baseFig) * baseName)));
+      const lines = Math.min(linesFor(size), maxLines);
+      if (heightOf(size, fig, row, lines) <= innerH && widthOf(fig, row) <= innerW)
+        return { nameSize: size, figSize: round1(fig), nameLines: lines, figureRow: row };
+    }
+    return null;
+  };
+  const orientations = innerW > innerH ? [false, true] : [false];
+  let found;
+  for (const row of orientations) { found = tryFit(row, Infinity); if (found) break; }  // the type steps down
+  if (!found) {
+    for (const row of orientations) {                                                    // the name gives up lines
+      for (let maxLines = linesFor(NAME_FLOOR) - 1; maxLines >= 1; maxLines--) {
+        found = tryFit(row, maxLines);
+        if (found) break;
+      }
+      if (found) break;
+    }
+  }
+  if (!found && figureCount > 1) {                                                       // one figure beside the name
+    const one = fitLabel(width, height, nameLength, 1);
+    return one ? { ...one, figures: 1 } : null;
+  }
+  return found ? { ...found, figures: figureCount } : null;
+}

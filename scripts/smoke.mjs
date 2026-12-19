@@ -414,6 +414,467 @@ try {
   check("the page fits 390 px", (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 390,
     String(await phone.evaluate(() => document.documentElement.scrollWidth)));
 
+  // ---- Task 5: responsive, motion and accessibility (D10–D12; defects 1–5; carried A–C; the 2560 measure) ----
+
+  const WIDTHS = [
+    [360, 740], [390, 844], [414, 896], [768, 1024], [1024, 768], [1180, 900],
+    [1280, 900], [1440, 900], [1600, 900], [2560, 1040],
+  ];
+  const SWEEP_PAGES = [
+    ["index.html", "root"], ["index.html#/2", "group"], ["index.html#/1", "group"],
+    ["index.html#/43", "submajor"], ["index.html#/2512", "occupation"],
+  ];
+
+  // The page's own side margin, read from the running head, which every width keeps.
+  const pageMargin = (scope) => scope.evaluate(() =>
+    parseFloat(getComputedStyle(document.querySelector(".running")).marginLeft));
+
+  // Everything outside the chart whose right edge crosses the viewport.
+  const beyondRight = (scope) => scope.evaluate(() => {
+    const vw = window.innerWidth, bad = [];
+    const name = (el) => (typeof el.className === "string" ? el.className : el.className?.baseVal ?? "");
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest("#map")) continue;  // the chart may use its whole box
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.right > vw + 0.5)
+        bad.push(`${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${name(el)}@${Math.round(r.right)}`);
+    }
+    return bad.slice(0, 4);
+  });
+
+  // Every tile label sits inside its own box (defect 4), at every width, page and layer.
+  const tileLabelsFit = (scope) => scope.evaluate(() => {
+    const bad = [];
+    for (const g of document.querySelectorAll("g.tile")) {
+      const label = g.querySelector(".tile-label");
+      if (!label) continue;
+      const box = label.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;  // no label: the tile is too small, as today
+      if (label.scrollHeight > label.clientHeight + 1 || label.scrollWidth > label.clientWidth + 1)
+        bad.push(`"${(g.getAttribute("aria-label") ?? "").slice(0, 14)}" ${label.scrollWidth}x${label.scrollHeight} over ${label.clientWidth}x${label.clientHeight}`);
+    }
+    return bad.slice(0, 3);
+  });
+
+  const waitLayer = (scope, layer) => scope.waitForFunction(
+    (l) => document.querySelector(`.legend-row.is-active .legend-layer[data-layer='${l}']`) !== null, layer);
+
+  // The sweep: every width of the list, the whole map, two major groups, a sub-major group and an
+  // occupation, all three layers: one margin on both sides (defect 1), nothing sideways, the sheet
+  // inside its box (carried C), every tile label inside its tile (defect 4).
+  for (const [width, height] of WIDTHS) {
+    await page.setViewportSize({ width, height });
+    for (const [path, level] of SWEEP_PAGES) {
+      await open(page, path);
+      const problems = [];
+      for (const layer of ["ilo", "model", "wage"]) {
+        if (layer !== "ilo") { await page.click(`[data-layer='${layer}']`); await waitLayer(page, layer); }
+        const { scroll, inner } = await page.evaluate(() =>
+          ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+        if (scroll !== inner) problems.push(`${layer}: scrollWidth ${scroll} ≠ ${inner}`);
+        const over = await beyondRight(page);
+        if (over.length) problems.push(`${layer}: past the right edge ${over.join(",")}`);
+        const panelOver = await page.evaluate(() => {
+          const p = document.getElementById("panel");
+          return p ? p.scrollWidth - p.clientWidth : 0;
+        });
+        if (panelOver > 0) problems.push(`${layer}: the sheet overflows its box by ${panelOver}px`);
+        const tiles = await tileLabelsFit(page);
+        if (tiles.length) problems.push(`${layer} labels: ${tiles.join(" | ")}`);
+      }
+      await page.click("[data-layer='ilo']");
+      await waitLayer(page, "ilo");
+      check(`at ${width} × ${height} on ${path}: nothing scrolls sideways, the sheet fits its box, every tile label sits in its tile (ilo, model, wage)`,
+        problems.length === 0, problems.join(" | "));
+
+      if (width <= 1179) {  // one column: one page margin on both sides (defect 1)
+        const bad = await page.evaluate(() => {
+          const vw = window.innerWidth;
+          const margin = parseFloat(getComputedStyle(document.querySelector(".running")).marginLeft);
+          const bad = [];
+          for (const sel of [".finding", ".entry", ".find", ".legend", ".figure .crumbs", "#map", ".chart-note", ".sources", ".counts", "#panel"]) {
+            const el = document.querySelector(sel);
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (Math.abs(r.left - margin) > 0.75) bad.push(`${sel} left ${Math.round(r.left)} ≠ ${margin}`);
+            if (Math.abs(vw - r.right - margin) > 0.75) bad.push(`${sel} right ${Math.round(vw - r.right)} ≠ ${margin}`);
+          }
+          return bad;
+        });
+        check(`at ${width} × ${height} on ${path}: every block keeps one page margin on both sides`,
+          bad.length === 0, bad.join(" | "));
+      }
+
+      if (width === 2560) {  // the measure of very wide screens: one centred column of about 1800 px
+        const edges = await page.evaluate(() => {
+          const sels = [".running", ".title", ".subtitle", ".folio", ".notes", "footer:not(.notes)"];
+          const lefts = sels.map((s) => Math.round(document.querySelector(s).getBoundingClientRect().left));
+          const rights = sels.map((s) => Math.round(document.querySelector(s).getBoundingClientRect().right));
+          return { lefts, rights, vw: window.innerWidth };
+        });
+        check("at 2560 the top-level blocks share one centred measure, at least 300 px from each edge",
+          new Set(edges.lefts).size === 1 && new Set(edges.rights).size === 1 &&
+          edges.lefts[0] >= 300 && edges.vw - edges.rights[0] >= 300, JSON.stringify(edges));
+      }
+      if (width === 1600) {
+        const edges = await page.evaluate(() => {
+          const sels = [".running", ".title", ".subtitle", ".folio", ".notes", "footer:not(.notes)"];
+          const margin = parseFloat(getComputedStyle(document.querySelector(".running")).marginLeft);
+          const bad = [];
+          for (const s of sels) {
+            const r = document.querySelector(s).getBoundingClientRect();
+            if (Math.abs(r.left - margin) > 1 || Math.abs(window.innerWidth - r.right - margin) > 1) bad.push(s);
+          }
+          return bad;
+        });
+        check("at 1600 the top-level blocks keep the paper margin, unmoved by the wide measure",
+          edges.length === 0, edges.join(" | "));
+      }
+
+      if (width === 360 || width === 1024) {  // carried A: the visual order is the DOM order, per level
+        const found = await page.evaluate(() => {
+          const top = (sel) => document.querySelector(sel)?.getBoundingClientRect().top ?? null;
+          const fig = document.querySelector("section.figure");
+          const panel = fig?.querySelector("#panel"), sources = fig?.querySelector(".sources");
+          return {
+            map: top("#map"), note: top(".chart-note"), sources: top(".sources"),
+            counts: top(".counts"), panel: top("#panel"),
+            domPanelFirst: Boolean(panel && sources && (panel.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          };
+        });
+        const tableFirst = level === "submajor" || level === "occupation";
+        const seq = tableFirst
+          ? ["map", "note", "panel", "sources", "counts"]
+          : ["map", "note", "sources", "counts", "panel"];
+        const ordered = seq.every((part, k) => k === 0 || (found[part] !== null && found[seq[k - 1]] !== null && found[part] >= found[seq[k - 1]]));
+        check(`at ${width} on ${path}: the blocks under the chart stand in the DOM order (${seq.join(" → ")})`,
+          ordered && found.domPanelFirst === tableFirst, JSON.stringify(found));
+      }
+
+      if ((width === 360 || width === 1024) && level !== "root") {  // defect 2: the way back clears the legend
+        const gap = await page.evaluate(() => {
+          const legend = document.querySelector(".legend")?.getBoundingClientRect();
+          const crumbs = document.querySelector(".figure .crumbs")?.getBoundingClientRect();
+          const ptitle = document.querySelector(".ptitle")?.getBoundingClientRect();
+          if (!legend || !crumbs || !ptitle) return null;
+          return { gap: crumbs.top - legend.bottom, caption: ptitle.top - crumbs.bottom };
+        });
+        check(`at ${width} on ${path}: the way back sits at least 24 px under the legend, the caption after it`,
+          gap !== null && gap.gap >= 24 && gap.caption >= -1, JSON.stringify(gap));
+      }
+    }
+
+    if (width === 360) {  // the static page at a phone
+      await page.goto(`${ORIGIN}/z/2512.html`, { waitUntil: "networkidle" });
+      const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+      const over = await beyondRight(page);
+      check("z/2512.html at 360: nothing scrolls sideways and no block crosses the right edge",
+        scroll === 360 && over.length === 0, `scrollWidth ${scroll}; ${over.join(",")}`);
+    }
+
+    if (width === 360 || width === 390 || width === 414) {  // defect 3: the legend rows on a phone
+      await open(page, "index.html");
+      const rows = await page.evaluate(() => {
+        const out = [];
+        for (const row of document.querySelectorAll(".legend-row")) {
+          const m = row.querySelector(".src").getBoundingClientRect();
+          const n = row.querySelector(".legend-name").getBoundingClientRect();
+          const e = row.querySelector(".ends").getBoundingClientRect();
+          const shares = (m.top < e.bottom - 2 && m.bottom > e.top + 2) || (m.top < n.bottom - 2 && m.bottom > n.top + 2);
+          out.push({ height: Math.round(row.getBoundingClientRect().height), shares });
+        }
+        return out;
+      });
+      check(`at ${width} a legend row takes at most two lines and its mark shares a line with the range or the name`,
+        rows.length === 3 && rows.every((row) => row.height <= 72 && row.shares), JSON.stringify(rows));
+    }
+
+    if (width <= 599) {  // defect 5: the running head on a phone
+      await open(page, "index.html");
+      const head = await page.evaluate(() => {
+        const el = document.querySelector(".running");
+        const r = el.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(el).lineHeight) || 18;
+        const lines = Math.round((r.height - 8) / line);
+        const starters = [];
+        for (const part of [el.querySelector(":scope > span"), ...el.querySelectorAll(".r > *")]) {
+          const b = part.getBoundingClientRect();
+          if (b.width && b.x <= r.left + 2) {
+            const before = getComputedStyle(part, "::before").content;
+            if (before && before !== "none" && before !== "normal") starters.push(`${part.tagName}:${before}`);
+          }
+        }
+        return { lines, starters };
+      });
+      check(`at ${width} the running head takes at most two lines and no line begins with a separator`,
+        head.lines <= 2 && head.starters.length === 0, JSON.stringify(head));
+    }
+  }
+
+  // The first viewport (the composition contract, D12): the running head, the title, the finding,
+  // the search, the legend and the chart above the fold; the sources may close it where they fit.
+  const firstViewport = async (width, height, sels, label) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "index.html");
+    const bad = await page.evaluate((selectors) => {
+      const out = [];
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        const r = el?.getBoundingClientRect();
+        if (!r || r.width === 0) { out.push(`${sel} missing`); continue; }
+        if (r.bottom > window.innerHeight + 0.5 || r.top < -0.5)
+          out.push(`${sel} bottom ${Math.round(r.bottom)} of ${window.innerHeight}`);
+      }
+      return out;
+    }, sels);
+    check(`the first viewport at ${width} × ${height} holds ${label}`, bad.length === 0, bad.join(" | "));
+  };
+  const SIX = [".running", "#app h1", ".finding", ".find", ".legend", "#map"];
+  await firstViewport(1280, 900, SIX, "the running head, the title, the finding, the search, the legend and the chart");
+  await firstViewport(1440, 900, [...SIX, ".sources"], "the six and the sources");
+  await firstViewport(1600, 900, SIX, "the running head, the title, the finding, the search, the legend and the chart");
+  await firstViewport(2560, 1040, SIX, "the running head, the title, the finding, the search, the legend and the chart");
+  await firstViewport(1280, 720, SIX, "the six of the first viewport on a small laptop");
+  await firstViewport(1440, 790, SIX, "the six of the first viewport on a small laptop");
+  await firstViewport(360, 740, ["#app h1", ".finding", ".find"], "the title, the finding and the search above the fold at 360");
+  await firstViewport(390, 844, ["#app h1", ".finding", ".find"], "the title, the finding and the search above the fold at 390");
+
+  // The desk pin of defect 4: at 1440 × 900 the labels are exactly what the fit prescribes, and
+  // the tiles where the sketch's own sizes fit keep those sizes unchanged.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "index.html");
+  const deskFit = await page.evaluate(async () => {
+    const { fitLabel } = await import("./js/treemap.js");
+    const bad = [];
+    let keptBase = 0, seen = 0;
+    for (const g of document.querySelectorAll("g.tile")) {
+      const name = g.querySelector(".tile-name");
+      const rect = g.querySelector("rect");
+      const label = g.querySelector(".tile-label");
+      if (!name || !rect || !label) continue;
+      const box = label.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      seen++;
+      const w = rect.width.baseVal.value, h = rect.height.baseVal.value;
+      const fit = fitLabel(w, h, name.textContent.length, g.querySelectorAll(".tile-fig").length);
+      const shownName = parseFloat(name.style.fontSize);
+      const shownFig = parseFloat(g.querySelector(".tile-fig")?.style.fontSize ?? "0");
+      if (Math.abs(shownName - fit.nameSize) > 0.06 || Math.abs(shownFig - fit.figSize) > 0.06)
+        bad.push(`${name.textContent.slice(0, 10)}: ${shownName}/${shownFig} ≠ ${fit.nameSize}/${fit.figSize}`);
+      const base = Math.max(12, Math.min(26, 0.0526 * Math.sqrt(w * h)));
+      if (Math.abs(shownName - base) < 0.06) keptBase++;
+    }
+    return { bad, keptBase, seen };
+  });
+  check("at 1440 × 900 every label is the fit's own sizes, and the tiles that fit keep the sketch's sizes",
+    deskFit.bad.length === 0 && deskFit.keptBase >= 4,
+    `${deskFit.bad.join(" | ")} (${deskFit.keptBase} of ${deskFit.seen} at the sketch's size)`);
+
+  // Reduced motion (D10.4): nothing on the page takes time, and the lead never tweens.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "index.html");
+  const still = await page.evaluate(() => {
+    const bad = [];
+    for (const sel of [".tile rect", ".finding", ".fig-lead", ".source-note", ".legend-row"]) {
+      const el = document.querySelector(sel);
+      if (!el) { bad.push(`${sel} missing`); continue; }
+      const c = getComputedStyle(el);
+      for (const prop of ["transitionDuration", "transitionDelay", "animationDuration", "animationDelay"]) {
+        if (c[prop].split(",").some((part) => parseFloat(part) > 0)) bad.push(`${sel} ${prop} ${c[prop]}`);
+      }
+    }
+    return bad;
+  });
+  check("with prefers-reduced-motion: reduce no transition or animation on the page takes time",
+    still.length === 0, still.join(" | "));
+  const reducedLead = [];
+  await page.evaluate(() => { location.hash = "#/2"; });
+  await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel tr[data-code]").length === 6);
+  for (let k = 0; k < 8; k++) { reducedLead.push(await page.textContent(".fig-lead")); await page.waitForTimeout(50); }
+  check("with reduced motion the lead figure shows its final value at once, without tweening",
+    new Set(reducedLead).size === 1 && reducedLead[0] !== "", reducedLead.join(" → "));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "index.html");  // a fresh page: the finding of the navigation above was tweened, not faded
+  const timed = await page.evaluate(() => {
+    const read = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+    const one = (value) => value.split(",").map((part) => part.trim());
+    return {
+      fill: one(read(".tile rect", "transitionDuration")), tileIn: one(read(".tile", "animationDuration")),
+      finding: one(read(".finding", "animationDuration")), note: one(read(".source-note", "transitionDuration")),
+      fillDelay: one(read(".tile rect", "transitionDelay")), findingDelay: one(read(".finding", "animationDelay")),
+    };
+  });
+  check("without the preference the durations and delays are D10's (240/180/160/120 ms, no delay)",
+    timed.fill.every((v) => v === "0.24s") && timed.tileIn.every((v) => v === "0.18s") &&
+    timed.finding.every((v) => v === "0.16s") && timed.note.every((v) => v === "0.12s") &&
+    timed.fillDelay.every((v) => v === "0s") && timed.findingDelay.every((v) => v === "0s"), JSON.stringify(timed));
+
+  // The keyboard: Tab from the top reaches the script switch, the search, the three layer buttons
+  // (each followed by its mark) and then the rectangles, in the order of the page.
+  const tabStops = async (scope, count) => {
+    const seq = [];
+    await scope.evaluate(() => { if (document.activeElement?.blur) document.activeElement.blur(); });
+    for (let k = 0; k < count; k++) {
+      await scope.keyboard.press("Tab");
+      const stop = await scope.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const r = el.getBoundingClientRect();
+        const name = (typeof el.className === "string" ? el.className : el.className?.baseVal ?? "");
+        return {
+          d: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${name ? `.${name.trim().split(/\s+/).join(".")}` : ""}` +
+            `${el.dataset?.layer ? `[${el.dataset.layer}]` : ""}${el.dataset?.code ? `[${el.dataset.code}]` : ""}`,
+          visible: r.width > 0 && r.height > 0,
+        };
+      });
+      if (!stop) break;
+      seq.push(stop);
+    }
+    return seq;
+  };
+  const at = (seq, needle) => seq.findIndex((stop) => stop.d.includes(needle));
+  for (const [width, height, path] of [[1440, 900, "index.html"], [360, 740, "index.html"], [1440, 900, "index.html#/2512"], [360, 740, "index.html#/2512"]]) {
+    await page.setViewportSize({ width, height });
+    await open(page, path);
+    await page.reload({ waitUntil: "networkidle" });  // a fresh document: Tab starts from the top
+    await page.waitForSelector(".tile");
+    const seq = await tabStops(page, 44);
+    const scriptAt = at(seq, "#script-toggle");
+    const searchAt = at(seq, "#search");
+    const layerAt = ["ilo", "model", "wage"].map((l) => at(seq, `[${l}]`));
+    const firstTile = seq.findIndex((stop) => stop.d.startsWith("g.tile"));
+    const lastTile = seq.map((stop) => stop.d.startsWith("g.tile")).lastIndexOf(true);
+    // Inside the chart the tiles and the source marks of their labels interleave: the marks are
+    // part of the tile they sit in. No other control may cut into the run of the rectangles.
+    const ok =
+      scriptAt >= 0 && searchAt > scriptAt &&
+      layerAt.every((i) => i > searchAt) && layerAt[0] < layerAt[1] && layerAt[1] < layerAt[2] &&
+      layerAt.every((i) => seq[i + 1]?.d.includes(".src")) &&
+      firstTile > layerAt[2] + 1 &&
+      seq.slice(firstTile, lastTile + 1).every((stop) => stop.d.startsWith("g.tile") || stop.d === "button.src") &&
+      seq.every((stop) => stop.visible);
+    let crumbsOk = true;
+    let crumbsNote = "";
+    if (path.includes("2512")) {
+      const between = seq.slice(layerAt[2] + 2, firstTile);
+      crumbsNote = `; between the legend and the chart: ${between.map((s) => s.d).join(", ") || "nothing"}`;
+      crumbsOk = between.some((s) => s.d.startsWith("button"));
+    }
+    check(`Tab at ${width} × ${height} on ${path} reaches script, search, layers with their marks, then the rectangles${path.includes("2512") ? ", the way back between the legend and the chart" : ""}`,
+      ok && crumbsOk,
+      `${seq.map((s) => s.d).join(" → ")}${crumbsNote}`);
+  }
+  // Esc and the left arrow at a phone, and "/" for the search.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, "index.html#/2512");
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector(".tile");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => location.hash === "#/25");
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForFunction(() => location.hash === "#/2");  // the parent of a sub-major group
+  await page.keyboard.press("/");
+  check("at 360 Esc closes the card, the left arrow returns to the parent, / reaches the search",
+    (await hash(page)) === "#/2" && await page.evaluate(() => document.activeElement.id === "search"));
+
+  // The note about a source stays inside a phone's viewport, from a legend mark, the finding's and the sources'.
+  const noteInside = async (sel, label) => {
+    await page.click(sel);
+    await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+    const r = await page.evaluate(() => {
+      const b = document.getElementById("source-note").getBoundingClientRect();
+      return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom) };
+    });
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("source-note").hidden);
+    return { label, r, ok: r.left >= 0 && r.right <= 360.5 && r.top >= 0 && r.bottom <= 740.5 };
+  };
+  await page.click("[data-layer='ilo']");
+  const notes = [
+    await noteInside(".legend-row .src", "a legend mark"),
+    await noteInside(".finding .fig .src", "the finding's mark"),
+    await noteInside(".sources .src", "a sources mark"),
+  ];
+  check("at 360 the note about a source opens inside the viewport from any mark",
+    notes.every((n) => n.ok), notes.map((n) => `${n.label}: ${JSON.stringify(n.r)}`).join(" | "));
+
+  // Hit targets (carried B): the three marks of the legend carry at least 24 × 24, and the enlarged
+  // target of one control covers no other. The controls under 24 px are printed for the report.
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: width === 360 ? 740 : 900 });
+    await open(page, "index.html");
+    const hits = await page.evaluate(() => {
+      const focusables = [...document.querySelectorAll("button, a[href], input, [tabindex]:not([tabindex='-1'])")]
+        .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+        .map((el) => ({ el, r: el.getBoundingClientRect() }));
+      const problems = [];
+      for (const mark of document.querySelectorAll(".legend-row .src")) {
+        const m = mark.getBoundingClientRect();
+        if (m.width < 24 || m.height < 24) problems.push(`legend mark ${m.width.toFixed(0)}x${m.height.toFixed(0)}`);
+        const box = { x: m.x + m.width / 2 - 12, y: m.y + m.height / 2 - 12 };
+        for (const { el, r } of focusables) {
+          if (el === mark) continue;
+          const other = (typeof el.className === "string" ? el.className : el.className?.baseVal ?? "");
+          if (box.x < r.right - 0.01 && box.x + 24 > r.left + 0.01 && box.y < r.bottom - 0.01 && box.y + 24 > r.top + 0.01)
+            problems.push(`a legend mark's target covers ${el.tagName.toLowerCase()}.${other}`);
+        }
+      }
+      const small = [];
+      for (const { el, r } of focusables) {
+        if (r.width >= 24 && r.height >= 24) continue;
+        const name = (typeof el.className === "string" ? el.className : el.className?.baseVal ?? "");
+        small.push(`${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${name ? `.${name.split(" ").join(".")}` : ""}${el.dataset?.source ? `[${el.dataset.source}]` : ""} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      }
+      return { problems, small: [...new Set(small)] };
+    });
+    console.log(`INFO controls under 24 px at ${width}: ${hits.small.join("; ") || "none"}`);
+    check(`at ${width} the three legend marks carry targets of 24 × 24 and cover no other control`,
+      hits.problems.length === 0, hits.problems.join(" | "));
+  }
+
+  // The sheet of a phone prints as ruled rows (carried C): a real table still, its words in the rows.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, "index.html");
+  const stacked = await page.evaluate(() => {
+    const sheet = document.querySelector(".sheet");
+    const row = sheet.querySelector("tbody tr");
+    const rowDisplay = getComputedStyle(row).display;
+    const nameSize = parseFloat(getComputedStyle(sheet.querySelector(".name")).fontSize);
+    const sheetSize = parseFloat(getComputedStyle(sheet.querySelector("td[data-label]")).fontSize);
+    const label = getComputedStyle(sheet.querySelector("td[data-label]"), "::before").content;
+    const headMark = sheet.querySelector("thead .src");
+    const headMarkGone = getComputedStyle(headMark).display === "none";
+    const names = [...document.querySelectorAll(".sheet .name")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }).length;
+    return { rowDisplay, nameSize, sheetSize, label, headMarkGone, names, caption: getComputedStyle(sheet.querySelector("caption")).fontSize };
+  });
+  check("at 360 the sheet prints as ruled rows: the words beside the figures, a 16 px name, a real table with its headings for a screen reader",
+    stacked.rowDisplay === "grid" && stacked.nameSize >= 16 && stacked.sheetSize >= 14 &&
+    stacked.label && stacked.label !== "none" && stacked.headMarkGone && stacked.names > 0, JSON.stringify(stacked));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "index.html");
+  const tableMode = await page.evaluate(() => getComputedStyle(document.querySelector(".sheet tbody tr")).display);
+  check("at 1440 the sheet is still a ruled table of columns", tableMode === "table-row", tableMode);
+
+  // A phone has no hover: a tap opens a tile, a tap on a mark opens the note and not the tile.
+  const touch = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 740 } });
+  const tp = await touch.newPage();
+  watch(tp);
+  await open(tp, "index.html");
+  await tp.tap(".tile >> nth=1");
+  await tp.waitForFunction(() => location.hash.length === 3 && document.querySelector("#panel .sheet"));
+  await tp.waitForTimeout(250);  // let the frame after the render settle
+  const tipAfterTap = await tp.evaluate(() => document.querySelector("#map .tooltip")?.hidden ?? true);
+  await open(tp, "index.html");
+  await tp.tap(".tile .src >> nth=0");
+  await tp.waitForFunction(() => !document.getElementById("source-note").hidden);
+  const tappedMark = (await hash(tp)) === "" && (await tp.evaluate(() => document.getElementById("source-note").textContent.length)) > 0;
+  await touch.close();
+  check("a tap opens a tile with the tooltip hidden; a tap on a tile's mark opens the note and not the tile",
+    tipAfterTap && tappedMark, `tooltip hidden: ${tipAfterTap}, note without opening: ${tappedMark}`);
+
   check("no error in the browser's console", problems.length === 0, problems.join(" | "));
 } finally {
   await browser.close();

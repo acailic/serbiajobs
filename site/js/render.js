@@ -47,12 +47,16 @@ export function drawMap(d3, container, members, describe, onOpen) {
     .attr("aria-label", (d) => describe.text(d));
 
   tile.select("rect").attr("width", (d) => d.width).attr("height", (d) => d.height).attr("fill", (d) => describe.fill(d));
-  // A tile too small for its label has no label; the tooltip says everything on hover.
+  // A tile whose label does not fit (describe.label answers "" then, D12) has no label; the tooltip
+  // says everything on hover.
   tile.select("foreignObject")
-    .attr("display", (d) => (!d.strip && d.width >= 72 && d.height >= 48 ? null : "none"))
     .attr("x", 6).attr("y", 6)
     .attr("width", (d) => Math.max(0, d.width - 12)).attr("height", (d) => Math.max(0, d.height - 12))
-    .select("div").style("color", (d) => describe.ink(d)).html((d) => describe.label(d));
+    .each(function (d) {
+      const label = describe.label(d);
+      d3.select(this).attr("display", !d.strip && label ? null : "none")
+        .select("div").style("color", describe.ink(d)).html(label);
+    });
   tile.select("text")
     .attr("display", (d) => (d.strip && d.height >= 120 ? null : "none"))
     .attr("transform", `translate(${STRIP_WIDTH - 3}, ${height - 8}) rotate(-90)`)

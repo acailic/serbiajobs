@@ -4,12 +4,12 @@ import { CODE, footerHtml, methodHtml } from "./about.js";
 import { employed, iloScore, missing } from "./format.js";
 import { figure, mark, noteHtml, SOURCE_OF } from "./figures.js";
 import { finding } from "./finding.js";
-import { card, chartCaption, chartNote, countsHtml, escapeHtml, legendHtml, nameOf, panel, prepare, tooltipText } from "./panel.js";
+import { card, chartCaption, chartNote, countsHtml, escapeHtml, legendHtml, nameOf, panel, prepare, textOf, tooltipText } from "./panel.js";
 import { drawMap } from "./render.js";
 import { buildIndex, search } from "./search.js";
 import { currentScript, rememberScript, toCyrillic } from "./script.js";
 import { SERVE_COMMAND, STRINGS, fill, t, ui } from "./strings.js";
-import { textColor, valueText } from "./treemap.js";
+import { fitLabel, textColor, valueText } from "./treemap.js";
 
 const app = document.getElementById("app");
 const d3 = globalThis.d3;
@@ -65,10 +65,11 @@ const open = (code) => { location.hash = code ? forCode(code) : ""; };
 const openResult = (code) => { query = ""; hits = []; showResults(); open(code); };
 
 // The running head of the bulletin: the name on the left; the year, the script and the code on the right.
+// The year is a span of its own so a phone can set it alone on the second line (defect 5).
 function runningHead() {
-  const other = currentScript() === "cyr" ? "lat" : "cyr";
+  const other = currentScript() === "cyr" ? "cyr" : "lat";
   return `<header class="running"><span>${ui("bulletin")}</span>` +
-    `<span class="r">${fill("dataFor", { year: String(data.meta.lfs.year) })}` +
+    `<span class="r"><span class="year">${fill("dataFor", { year: String(data.meta.lfs.year) })}</span>` +
     `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${toCyrillic(SCRIPT_NAME[other])}</button>` +
     `<a id="repo" href="${CODE}" aria-label="${ui("repoLabel")}">GitHub</a></span></header>`;
 }
@@ -127,12 +128,16 @@ function describe(view, group, code) {
     ink: (tile) => textColor(view.fill(member(tile))),
     label: (tile) => {
       const m = member(tile);
-      const s = Math.sqrt(tile.width * tile.height);  // the type follows the size of the rectangle
-      const nameSize = Math.max(12, Math.min(26, 0.0526 * s));
-      const figSize = Math.max(18, Math.min(56, 0.1057 * s));
-      return `<span class="tile-name" style="font-size:${nameSize.toFixed(1)}px">${nameOf(m.name)}</span>` +
-        `<span class="tile-figures">${figuresOf(tile).map((f) =>
-          `<span class="tile-fig" style="font-size:${figSize.toFixed(1)}px">${f}</span>`).join("")}</span>`;
+      // What fits in this tile (D12, defect 4): the type steps down, a short wide tile sets its
+      // figures in a row, the name is clamped to its lines, a smaller tile keeps one figure, and a
+      // tile too small for even that shows no label (the tooltip says everything).
+      const fit = fitLabel(tile.width, tile.height, textOf(m.name).length, figuresOf(tile).length);
+      if (!fit) return "";
+      const figures = figuresOf(tile).slice(0, fit.figures).map((f) =>
+        `<span class="tile-fig" style="font-size:${fit.figSize.toFixed(1)}px">${f}</span>`).join("");
+      return `<span class="tile-name" style="font-size:${fit.nameSize.toFixed(1)}px;` +
+        `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${fit.nameLines};overflow:hidden">${nameOf(m.name)}</span>` +
+        `<span class="tile-figures"${fit.figureRow ? ' style="flex-direction:row;column-gap:.35em"' : ""}>${figures}</span>`;
     },
     text: (tile) => {
       const m = member(tile);
@@ -170,12 +175,13 @@ function render() {
   const sources = sourcesBlock();
   // At a sub-major group, and behind an occupation, the table of occupations is the content the
   // visitor came for: it stands between the note and the sources, and opens inside the first
-  // viewport. The other levels keep the sources right under the note. The single column keeps D12's
-  // own order through the stylesheet, whatever this DOM order is.
+  // viewport. The other levels keep the sources right under the note. The single column orders the
+  // blocks by the level marker below (carried item A): the tail after the chart follows the DOM.
   const afterNote = code && code.length >= 2 ? `${table}${sources}` : `${sources}${table}`;
+  const level = !code ? "root" : code.length === 1 ? "group" : code.length === 2 ? "submajor" : "occupation";
   app.innerHTML = runningHead() +
     `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="subtitle">${ui("subtitle")}</p>` +
-    `<div class="folio"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
+    `<div class="folio" data-level="${level}"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
     `<section class="figure">${crumbs(code)}` +
     `<p class="ptitle">${chartCaption(view, chartCode)}</p>` +
     `<div id="map" class="map"></div><p class="chart-note">${chartNote(view, code)}</p>` +
