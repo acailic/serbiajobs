@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T00:00:00Z",
+  "title": "Design System: Bilten (serbiajobs)",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Bulletin Paper", "canonical": "#f6f1e6", "tonalRamp": ["#1c1a17", "#3a352b", "#574e3d", "#74694f", "#92845f", "#b1a176", "#d3bd93", "#f6f1e6"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1c1a17", "tonalRamp": ["#0c0b09", "#1c1a17", "#332f28", "#4a453b", "#615b4e", "#787261", "#8f8873", "#a6a085"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#5d574c", "tonalRamp": ["#0c0b09", "#1c1a17", "#332f28", "#4a453b", "#5d574c", "#787261", "#8f8873", "#a6a085"] },
+      "oxblood": { "role": "primary", "displayName": "Oxblood", "canonical": "#7a1f2b", "tonalRamp": ["#2a0a10", "#42121a", "#5e1620", "#7a1f2b", "#96353e", "#ad5157", "#c47a7e", "#dbabb0"] },
+      "oxblood-deep": { "role": "primary", "displayName": "Deep Oxblood (primary hover)", "canonical": "#5e1620", "tonalRamp": ["#2a0a10", "#42121a", "#5e1620", "#7a1f2b", "#96353e", "#ad5157", "#c47a7e", "#dbabb0"] },
+      "rule": { "role": "neutral", "displayName": "Rule Grey (ink at 40%)", "canonical": "rgba(28, 26, 23, .4)", "tonalRamp": ["#0c0b09", "#1c1a17", "#332f28", "#4a453b", "#615b4e", "#787261", "#8f8873", "#a6a085"] },
+      "neutral": { "role": "neutral", "displayName": "Neutral Tile", "canonical": "#e7e1d3", "tonalRamp": ["#1a1815", "#332f27", "#4d4739", "#665e48", "#80765b", "#9c9271", "#c2b790", "#e7e1d3"] },
+      "bare": { "role": "neutral", "displayName": "Bare Tile", "canonical": "#dcd6c8", "tonalRamp": ["#181613", "#312d25", "#4a4436", "#635b48", "#7d7460", "#978e75", "#b5ac92", "#dcd6c8"] },
+      "ilo-mist": { "role": "ramp", "displayName": "ILO ramp, step 0 (ink on it)", "canonical": "#eef1f6", "tonalRamp": ["#14355e", "#4a6a92", "#9fb4cf", "#cdd7e5", "#eef1f6"] },
+      "ilo-haze": { "role": "ramp", "displayName": "ILO ramp, step 1 (ink on it)", "canonical": "#cdd7e5", "tonalRamp": ["#14355e", "#4a6a92", "#9fb4cf", "#cdd7e5", "#eef1f6"] },
+      "ilo-slate": { "role": "ramp", "displayName": "ILO ramp, step 2 (ink on it)", "canonical": "#9fb4cf", "tonalRamp": ["#14355e", "#4a6a92", "#9fb4cf", "#cdd7e5", "#eef1f6"] },
+      "ilo-steel": { "role": "ramp", "displayName": "ILO ramp, step 3 (paper on it)", "canonical": "#4a6a92", "tonalRamp": ["#14355e", "#4a6a92", "#9fb4cf", "#cdd7e5", "#eef1f6"] },
+      "ilo-navy": { "role": "ramp", "displayName": "ILO ramp, step 4 (paper on it)", "canonical": "#14355e", "tonalRamp": ["#14355e", "#4a6a92", "#9fb4cf", "#cdd7e5", "#eef1f6"] },
+      "model-blush": { "role": "ramp", "displayName": "Model ramp, step 0 (ink on it)", "canonical": "#f6e9e6", "tonalRamp": ["#6b1a26", "#8f2f3a", "#cc8f85", "#e3c3bc", "#f6e9e6"] },
+      "model-clay": { "role": "ramp", "displayName": "Model ramp, step 1 (ink on it)", "canonical": "#e3c3bc", "tonalRamp": ["#6b1a26", "#8f2f3a", "#cc8f85", "#e3c3bc", "#f6e9e6"] },
+      "model-brick": { "role": "ramp", "displayName": "Model ramp, step 2 (ink on it)", "canonical": "#cc8f85", "tonalRamp": ["#6b1a26", "#8f2f3a", "#cc8f85", "#e3c3bc", "#f6e9e6"] },
+      "model-oxblood": { "role": "ramp", "displayName": "Model ramp, step 3 (paper on it)", "canonical": "#8f2f3a", "tonalRamp": ["#6b1a26", "#8f2f3a", "#cc8f85", "#e3c3bc", "#f6e9e6"] },
+      "model-wine": { "role": "ramp", "displayName": "Model ramp, step 4 (paper on it)", "canonical": "#6b1a26", "tonalRamp": ["#6b1a26", "#8f2f3a", "#cc8f85", "#e3c3bc", "#f6e9e6"] },
+      "wage-mist": { "role": "ramp", "displayName": "Wage ramp, step 0 (ink on it)", "canonical": "#eef3ea", "tonalRamp": ["#22471f", "#3f6b36", "#a3c294", "#cfdfc4", "#eef3ea"] },
+      "wage-sage": { "role": "ramp", "displayName": "Wage ramp, step 1 (ink on it)", "canonical": "#cfdfc4", "tonalRamp": ["#22471f", "#3f6b36", "#a3c294", "#cfdfc4", "#eef3ea"] },
+      "wage-leaf": { "role": "ramp", "displayName": "Wage ramp, step 2 (ink on it)", "canonical": "#a3c294", "tonalRamp": ["#22471f", "#3f6b36", "#a3c294", "#cfdfc4", "#eef3ea"] },
+      "wage-forest": { "role": "ramp", "displayName": "Wage ramp, step 3 (paper on it)", "canonical": "#3f6b36", "tonalRamp": ["#22471f", "#3f6b36", "#a3c294", "#cfdfc4", "#eef3ea"] },
+      "wage-pine": { "role": "ramp", "displayName": "Wage ramp, step 4 (paper on it)", "canonical": "#22471f", "tonalRamp": ["#22471f", "#3f6b36", "#a3c294", "#cfdfc4", "#eef3ea"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The page title and the static pages' h1 — the one place the serif sets large (clamp 30–50px, weight 600)." },
+      "headline": { "displayName": "The finding", "purpose": "The sentences that say where the visitor is (clamp 22–30px); their figures are 700 oxblood tabular inside them." },
+      "title": { "displayName": "Title", "purpose": "The entry's occupation name (1.35rem/700); the method's title at 22px, its parts at 16px." },
+      "body": { "displayName": "Body", "purpose": "Everything read in sentences; 16px/1.55, the method at 14px in a 46rem measure." },
+      "label": { "displayName": "Label", "purpose": "PT Sans Narrow uppercase letterspaced .08–.16em: running head, subtitle, legend names, sheet headings, marks." },
+      "figure": { "displayName": "Figure", "purpose": "Every printed value: PT Serif 700, tabular-nums, never wraps." },
+      "lead-figure": { "displayName": "Lead figure", "purpose": "The first figure of the page, opening the finding (clamp 44–64px, oxblood)." },
+      "caption": { "displayName": "Caption", "purpose": "Grafikon/Tabela captions, italic 13.5px." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "t-fast", "value": "120ms ease-out", "purpose": "The source note's open/close and the rolling lead's dim to .5 — the page's fast response time (--t-fast)." },
+      { "name": "t", "value": "240ms cubic-bezier(.2, .8, .2, 1)", "purpose": "Tile fill and stroke when only the layer changes (--t)." },
+      { "name": "fade-in", "value": "160ms ease-out", "purpose": "The finding appears when the sentence changes shape (or a layer switch)." },
+      { "name": "tile-in", "value": "180ms ease-out from opacity .4", "purpose": "Rectangles fade in when the level of the chart changes." },
+      { "name": "lead-tween", "value": "400ms, eased 1 - (1 - t)^3", "purpose": "The lead figure's digits roll from the previous value when the navigation keeps its kind; reduced motion leaves the new value standing." },
+      { "name": "reduced-motion", "value": "all animation and transition durations 0ms", "purpose": "prefers-reduced-motion: reduce zeroes every duration and delay; the JS also checks matchMedia before tweening." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "max-width: 479.98px", "purpose": "The chart grows to calc(130vw - 52px); legend rows and running head restack; the search's short placeholder." },
+      { "name": "running-head", "value": "max-width: 599.98px", "purpose": "The head's year takes the second line; no line leads with a separator." },
+      { "name": "single-column", "value": "max-width: 1179.98px", "purpose": "The folio folds to one column ordered by level: finding/entry, search, legend, crumbs, caption, chart (clamp(300px, 60vw, 460px)), then the tail." },
+      { "name": "measure", "value": "min-width: ~1800px", "purpose": "The content holds one centred measure of 1800px; side margins grow equally (--side)." },
+      { "name": "sheet-compact", "value": "container max-width: 799.98px", "purpose": "The sheet prints as a compact table of the same columns (11–14px, reduced padding, headings wrap)." },
+      { "name": "sheet-rows", "value": "container max-width: 659.98px", "purpose": "The sheet prints as ruled rows: boxes go block, figures flow and wrap with their column's word; headings stay real for assistive technology." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Share: oxblood fill on paper text, radius 0, deepens to #5e1620 on hover.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Podijeli</button>",
+      "css": ".ds-btn-primary { font-family: 'PT Serif', Georgia, serif; font-size: 16px; background: #7a1f2b; color: #f6f1e6; border: 1px solid #7a1f2b; border-radius: 0; padding: .45rem .85rem; cursor: pointer; transition: background 120ms ease-out; } .ds-btn-primary:hover { background: #5e1620; } .ds-btn-primary:focus-visible { outline: 2px solid #7a1f2b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Open page: transparent on paper, 1px ink rule; rule and text turn oxblood on hover.",
+      "html": "<a class=\"ds-btn-outline\" href=\"#\">Otvori stranicu</a>",
+      "css": ".ds-btn-outline { display: inline-block; font-family: 'PT Serif', Georgia, serif; font-size: 16px; background: transparent; color: #1c1a17; border: 1px solid #1c1a17; border-radius: 0; padding: .45rem .85rem; text-decoration: none; transition: color 120ms ease-out, border-color 120ms ease-out; } .ds-btn-outline:hover { color: #7a1f2b; border-color: #7a1f2b; } .ds-btn-outline:focus-visible { outline: 2px solid #7a1f2b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "description": "The way back and every quiet action: underlined text, no box; oxblood at rest (the back button reverses to ink on hover).",
+      "html": "<button class=\"ds-btn-text\" type=\"button\">Nazad na podgrupu</button>",
+      "css": ".ds-btn-text { background: none; border: 0; padding: 0; font-family: 'PT Serif', Georgia, serif; font-size: 16px; color: #7a1f2b; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; } .ds-btn-text:hover, .ds-btn-text:focus-visible { color: #1c1a17; } .ds-btn-text:focus-visible { outline: 2px solid #7a1f2b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Source Mark",
+      "kind": "custom",
+      "refersTo": "source-mark",
+      "description": "The raised mark of a source: a button at max(.52em, 11px), dotted underline, opens the one-sentence note. Never smaller than 11px.",
+      "html": "<button class=\"ds-src\" type=\"button\">RZS</button>",
+      "css": ".ds-src { vertical-align: super; background: none; border: 0; border-bottom: 1px dotted currentcolor; border-radius: 0; padding: 2px 1px; margin-left: .25em; font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-size: max(.52em, 11px); font-weight: 700; line-height: 1.2; letter-spacing: .08em; color: inherit; cursor: pointer; } .ds-src:hover, .ds-src:focus-visible { color: #7a1f2b; } .ds-src:focus-visible { outline: 2px solid #7a1f2b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Figure with Mark",
+      "kind": "custom",
+      "refersTo": "figure-inline",
+      "description": "A figure and its one source: PT Serif 700 tabular in oxblood, the raised mark beside it, never wrapping.",
+      "html": "<span class=\"ds-fig\">539.500<button class=\"ds-src\" type=\"button\">RZS</button></span>",
+      "css": ".ds-fig { font-family: 'PT Serif', Georgia, serif; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: #7a1f2b; white-space: nowrap; } .ds-fig .ds-src { margin-left: .18em; } .ds-src { vertical-align: super; background: none; border: 0; border-bottom: 1px dotted currentcolor; border-radius: 0; padding: 2px 1px; font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-size: max(.52em, 11px); font-weight: 700; line-height: 1.2; letter-spacing: .08em; color: inherit; cursor: pointer; } .ds-src:hover, .ds-src:focus-visible { color: #7a1f2b; }"
+    },
+    {
+      "name": "Search Line",
+      "kind": "input",
+      "description": "A baseline: input and the / hint on one bottom rule; the rule turns oxblood when the line has focus.",
+      "html": "<div class=\"ds-find\"><input class=\"ds-find-input\" type=\"search\" placeholder=\"Nađite zanimanje…\"><kbd class=\"ds-find-kbd\">/</kbd></div>",
+      "css": ".ds-find { display: flex; align-items: baseline; gap: 10px; padding: 3px 0 5px; border-bottom: 1px solid #1c1a17; font-family: 'PT Serif', Georgia, serif; } .ds-find:focus-within { border-bottom-color: #7a1f2b; } .ds-find-input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; font: inherit; font-size: 19px; color: #1c1a17; outline: none; } .ds-find-input::placeholder { color: #5d574c; } .ds-find-kbd { margin-left: auto; font: 700 12px/1 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; border: 1px solid #1c1a17; border-radius: 0; padding: 3px 6px 2px; }"
+    },
+    {
+      "name": "Legend Row (active)",
+      "kind": "custom",
+      "description": "Legend and layer switch in one row: five outlined swatches, the narrow-sans name, the scale's ends, the source mark; the active row takes the oxblood rule.",
+      "html": "<div class=\"ds-legend-row is-active\"><button class=\"ds-legend-layer\" type=\"button\"><span class=\"ds-ramp\"><i style=\"background:#eef1f6\"></i><i style=\"background:#cdd7e5\"></i><i style=\"background:#9fb4cf\"></i><i style=\"background:#4a6a92\"></i><i style=\"background:#14355e\"></i></span><span class=\"ds-legend-name\">Izloženost po ILO-u</span></button><span class=\"ds-ends\">0 – 100</span><button class=\"ds-src\" type=\"button\">ILO</button></div>",
+      "css": ".ds-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; padding: 7px 2px 5px; border-bottom: 1px solid transparent; font-family: 'PT Serif', Georgia, serif; color: #1c1a17; } .ds-legend-row.is-active { border-bottom-color: #7a1f2b; } .ds-legend-layer { display: flex; flex-wrap: wrap; flex: 1 1 auto; align-items: center; gap: 4px 10px; background: none; border: 0; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; text-align: left; } .ds-ramp { display: inline-flex; gap: 4px; } .ds-ramp i { width: 22px; height: 13px; outline: 1px solid rgba(28, 26, 23, .55); outline-offset: -1px; } .ds-legend-name { font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; } .ds-legend-row.is-active .ds-legend-name { color: #7a1f2b; font-weight: 700; } .ds-legend-layer:hover .ds-legend-name { color: #7a1f2b; } .ds-ends { font-variant-numeric: tabular-nums; } .ds-src { vertical-align: super; background: none; border: 0; border-bottom: 1px dotted currentcolor; border-radius: 0; padding: 7px 7px; margin: -7px -6px; font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-size: max(.52em, 11px); font-weight: 700; line-height: 1.2; letter-spacing: .08em; color: inherit; cursor: pointer; } .ds-src:hover, .ds-src:focus-visible { color: #7a1f2b; }"
+    },
+    {
+      "name": "Ruled Sheet Row",
+      "kind": "custom",
+      "description": "The sheet's grammar: narrow-sans uppercase headings with their marks, values right-aligned 700 tabular on 40%-ink rules, the open row on a 2px oxblood rule, absences italic and soft.",
+      "html": "<table class=\"ds-sheet\"><thead><tr><th>Zaposleni <button class=\"ds-src\" type=\"button\">RZS</button></th><th>Ocena modela <button class=\"ds-src\" type=\"button\">model</button></th></tr></thead><tbody><tr class=\"is-selected\"><td class=\"n\">55.123</td><td class=\"n\"><i class=\"absent\">model nije dao ocenu</i></td></tr></tbody></table>",
+      "css": ".ds-sheet { width: 100%; border-collapse: collapse; font-family: 'PT Serif', Georgia, serif; font-size: 15px; color: #1c1a17; } .ds-sheet th { text-align: left; font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 0 12px 6px 0; border-bottom: 1px solid #1c1a17; vertical-align: bottom; } .ds-sheet td { border-top: 1px solid rgba(28, 26, 23, .4); padding: 6px 12px 5px 0; } .ds-sheet .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-sheet .absent { font-style: italic; font-weight: 400; color: #5d574c; } .ds-sheet tr.is-selected td { border-top: 2px solid #7a1f2b; } .ds-src { vertical-align: super; background: none; border: 0; border-bottom: 1px dotted currentcolor; border-radius: 0; padding: 6px 5px; margin-top: -6px; margin-bottom: -6px; font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-size: max(.52em, 11px); font-weight: 700; line-height: 1.2; letter-spacing: .08em; color: inherit; cursor: pointer; } .ds-src:hover, .ds-src:focus-visible { color: #7a1f2b; }"
+    },
+    {
+      "name": "Source Note",
+      "kind": "custom",
+      "description": "The one-sentence note a mark opens: fixed paper, 1px ink rule, 13px/1.45, closes on Esc, scroll or an outside click.",
+      "html": "<div class=\"ds-note\">Republički zavod za statistiku: broj zaposlenih je iz Ankete o radnoj snazi za 2025. godinu, a zarade iz Istraživanja o strukturi zarada za 2022. godinu.</div>",
+      "css": ".ds-note { max-width: 360px; padding: 10px 12px; background: #f6f1e6; border: 1px solid #1c1a17; border-radius: 0; color: #1c1a17; font-family: 'PT Serif', Georgia, serif; font-size: 13px; line-height: 1.45; }"
+    },
+    {
+      "name": "Chart Tile",
+      "kind": "custom",
+      "description": "One outlined rectangle of the map: ramp fill, 1px ink stroke, name over figures spread through the box, the mark riding each figure; hover deepens the stroke to ink.",
+      "html": "<div class=\"ds-tile\" style=\"width:220px;height:140px\"><div class=\"ds-tile-label\" style=\"color:#1c1a17\"><span class=\"ds-tile-name\" style=\"font-size:17.1px\">Stručnjaci i umetnici</span><span class=\"ds-tile-figures\"><span class=\"ds-tile-fig\" style=\"font-size:28.1px\">55<button class=\"ds-src\" type=\"button\">ILO</button></span><span class=\"ds-tile-fig\" style=\"font-size:28.1px\">281.500<button class=\"ds-src\" type=\"button\">RZS</button></span></span></div></div>",
+      "css": ".ds-tile { box-sizing: border-box; background: #9fb4cf; border: 1px solid rgba(28, 26, 23, .55); border-radius: 0; cursor: pointer; } .ds-tile:hover { border-color: #1c1a17; } .ds-tile-label { display: flex; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; padding: 6px; font-family: 'PT Serif', Georgia, serif; line-height: 1.15; } .ds-tile-name { flex: none; font-weight: 700; line-height: 1.22; } .ds-tile-figures { flex: none; display: flex; flex-direction: column; align-items: flex-start; margin-top: .1em; } .ds-tile-fig { font-weight: 700; line-height: 1.2; padding-bottom: .12em; white-space: nowrap; font-variant-numeric: tabular-nums; } .ds-src { vertical-align: super; background: none; border: 0; border-bottom: 1px dotted currentcolor; border-radius: 0; padding: 2px 1px; margin-left: .2em; font-family: 'PT Sans Narrow', 'Arial Narrow', Arial, sans-serif; font-size: max(.52em, 11px); font-weight: 700; line-height: 1.2; letter-spacing: .08em; color: inherit; } .ds-tile:focus-visible { outline: 2px solid #7a1f2b; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Bilten — a statistical bulletin that became a living page.",
+    "overview": "The page is a printed statistical bulletin that answers to the touch. Warm paper (#f6f1e6) is the ground everywhere; ink (#1c1a17) is the only text and hairline colour; oxblood (#7a1f2b) is the one accent, spent on figures and active states and nothing else. Structure comes from hairline rules, not boxes: there is not one border-radius, box-shadow, gradient or pill anywhere in the stylesheet. Figures — not chrome — are the argument: the left column opens with the finding, one or two serif sentences whose numbers are set in oxblood, each raised source mark beside it, and the map, the tables and the entry continue the same grammar. The interface is Serbian only, in both scripts as equals: Latin is authored, Cyrillic is generated. Where the direction contract and the build differ, the build wins: the contract sketched one ink-blue exposure ramp and a giant bare figure; the shipped page gives each of the three layers its own five-step tint ramp and folds the giant number into the finding as its lead figure — the sketch's kickers and hero-metric block were refused and replaced by the finding sentence, which is a rule of this world, not a defect.",
+    "keyCharacteristics": [
+      "Flat paper world: hairline rules, outlined chart rectangles, no boxes, shadows, radii, pills or gradients.",
+      "One accent: oxblood on lead figures, named links and active states; its deep variant #5e1620 only as the primary button's hover.",
+      "The finding sentence leads the column; no kickers, no eyebrows, no hero-metric block.",
+      "The honesty rule: every figure carries exactly one raised source mark (RZS, ILO, model) that opens a one-sentence note; absences and flags are set quieter than figures.",
+      "Two self-hosted ParaType faces (PT Serif, PT Sans Narrow) with Latin and Cyrillic subsets; Cyrillic is never typed by hand.",
+      "Numbers as the argument: tabular figures everywhere a value is printed; figure numbers are paths (\"Grafikon 1.4\", \"Tabela 1.43\").",
+      "Motion is authored once and small: a 160 ms fade, a 180 ms tile fade-in, a 240 ms layer transition, a 400 ms digit tween; all of it zero under reduced motion."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Oxblood is the only accent on the page, and it marks things that carry a number or a state — figures, active rows, selection, focus. It is never decoration.", "section": "colors" },
+      { "name": "The One Mark Rule", "body": "Every figure carries exactly one raised source mark — RZS, ILO or model — a button that opens the one-sentence note about its source. No number without its mark; when a named figure carries the mark, the lead riding beside it goes bare, so no figure is ever marked twice. While the lead's digits tween, figure and mark dim to half together: no unpublished value is ever shown under a mark.", "section": "colors" },
+      { "name": "The Quieter Absence Rule", "body": "A value the source did not publish prints its sentence and a flagged value's \"manje pouzdano\" — both italic, weight 400, soft ink, never bold, so two absences in neighbouring columns cannot read as one figure.", "section": "colors" },
+      { "name": "The No-Arrow Rule", "body": "The typefaces have no arrows: separators and paths are drawn with \"›\", never with U+2190–U+2193. The one place a direction is needed outside text (the way back) is an underlined text button.", "section": "typography" },
+      { "name": "The Tabular Figure Rule", "body": "Every figure is set in PT Serif 700 with tabular-nums and forbidden to wrap; thousands are dots, decimals commas (\"2.869.500\", \"7,0\"), and a heading may wrap while its figures never do.", "section": "typography" },
+      { "name": "The Narrow-Sans Head Rule", "body": "Anything that labels rather than reads — running head, subtitle, legend names, table headings, marks — is PT Sans Narrow, uppercase, letterspaced between .08 and .16em. Sentence text never takes the sans.", "section": "typography" },
+      { "name": "The Centred Measure Rule", "body": "Above about 1800 px of viewport the page stops widening and centres one measure of 1800 px; margins grow equally on both sides.", "section": "layout" },
+      { "name": "The Sheet's Box Rule", "body": "A sheet takes its form from its container's measured minimum — full from 800 px, compact to 800, ruled rows below 660 — whatever the viewport, so no table ever scrolls sideways or lies about its columns.", "section": "layout" },
+      { "name": "The Fold Rule", "body": "The chart yields height so the sources row closes the first viewport at the desk; on phones it gains height (130vw − 52 px) so tiles can speak.", "section": "layout" },
+      { "name": "The Hairline Structure Rule", "body": "Structure is drawn with rules, declared once — a solid ink line for a structural edge, 40 % ink for a row, dotted currentcolor under a mark, 2 px oxblood for selection. No rule ever doubles as a border under a shadow, because there are no shadows.", "section": "elevation" },
+      { "name": "The Finding Leads Rule", "body": "A column opens with the sentence that says where the visitor is — never with a kicker, an eyebrow, or a bare number over a label. (The sketch's kickers and giant-number block were refused and replaced by the finding; that refusal is this world's rule.)", "section": "components" },
+      { "name": "The Whole-Word Rule", "body": "A tile name breaks only between words and a cut ends with \"…\" glued to its last kept word; the fit steps the type down (name floor 12 px, figure floor 14 px, mark floor 11 px) before it ever cuts, and a tile whose first word cannot fit shows no name at all.", "section": "components" },
+      { "name": "The 24-px Target Rule", "body": "Every small control (marks, head controls, method button) grows its hit box to at least 24 px with padding and hands the room straight back with negative margins, so the composition never moves.", "section": "components" }
+    ],
+    "dos": [
+      "Do give every figure exactly one raised source mark — PT Sans Narrow 700, max(.52em, 11px), dotted underline — as a button that opens the one-sentence note about RZS, ILO or the model.",
+      "Do print values in PT Serif 700 tabular-nums, oxblood inside sentences, right-aligned in tables, thousands dotted (\"2.869.500\"), decimals comma (\"7,0\").",
+      "Do keep the chart's height clamp(360px, calc(100vh - 430px), 540px) at the desk (sources close the fold), clamp(300px, 60vw, 460px) in one column, calc(130vw - 52px) below 480 px.",
+      "Do write new sentences in Serbian Latin through STRINGS / t(); Cyrillic is generated, and each script's name in the switch is shown in its own letters.",
+      "Do theme the browser surfaces from the palette: selection oxblood with paper text, caret oxblood, scrollbars --rule on paper, focus ring 2px oxblood, links underlined 1 px at .18em offset.",
+      "Do keep motion to the authored set — 160 ms fade, 180 ms tile-in from opacity .4, 240 ms cubic-bezier(.2,.8,.2,1) layer transition, 120 ms note, 400 ms lead tween — and zero everything under prefers-reduced-motion.",
+      "Do number figures by their path (\"Grafikon 1.4\", \"Tabela 1.43\") and caption them with level, layer and year."
+    ],
+    "donts": [
+      "Don't open a column with a kicker or eyebrow, or lead with a bare hero number over a label — the finding sentence is the opener of this world.",
+      "Don't use boxes, shadows, border-radius, pills or gradients; structure is hairlines on paper, radius is 0 everywhere.",
+      "Don't type an arrow character (U+2190–U+2193 — the faces have no glyphs); use \"›\".",
+      "Don't author Cyrillic by hand or add an English interface; Latin is authored, Cyrillic generated.",
+      "Don't estimate a number or show an unpublished value under a mark; a missing value prints its sentence (italic, soft ink, quieter than a figure), a flagged one adds \"manje pouzdano\".",
+      "Don't set a source mark under 11 px, a tile name under 12 px, a tile figure under 14 px, or break a tile name inside a word; a tile too small shows no label and its tooltip speaks.",
+      "Don't reach for monospace beyond identifiers and commands, and never for \"technical\" costume.",
+      "Don't open a modal for reading; notes open beside their mark and close on Esc, scroll, outside click — and a sheet never scrolls sideways: it changes form by its container's measured minimum."
+    ]
+  }
+}
