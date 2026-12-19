@@ -85,7 +85,14 @@ try {
   // D10: opening a group keeps the sentence's shape, so the lead figure tweens to its new value.
   const before = await page.textContent(".fig-lead");
   await page.click(".tile >> nth=1");
-  const mid = await page.evaluate(() => new Promise((resolve) => setTimeout(() => resolve(document.querySelector(".fig-lead")?.textContent ?? ""), 150)));
+  const mid = await page.evaluate(async (start) => {
+    for (let waited = 0; waited <= 360; waited += 40) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      const now = document.querySelector(".fig-lead")?.textContent ?? "";
+      if (now !== start) return now;
+    }
+    return document.querySelector(".fig-lead")?.textContent ?? "";
+  }, before);
   await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel tr[data-code]").length === 6);
   await page.waitForTimeout(450);  // the tween of the lead runs 400 ms
   const after = await page.textContent(".fig-lead");
