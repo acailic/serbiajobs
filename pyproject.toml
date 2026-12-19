@@ -15,5 +15,10 @@ dependencies = [
 Repository = "https://github.com/acailic/serbiajobs"
 Design = "https://github.com/acailic/serbiajobs/blob/main/docs/superpowers/specs/2026-12-18-serbiajobs-design.md"
 
+[dependency-groups]
+fonts = [
+    "fonttools[woff]>=4.55,<5",
+]
+
 [tool.uv]
 package = false

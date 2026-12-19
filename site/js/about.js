@@ -1,9 +1,8 @@
 // "Odakle brojevi": where every number comes from, and the footer with the sources and the attributions.
+import { ILO_REPOSITORY, RZS_DATABASE } from "./figures.js";
 import { escapeHtml } from "./panel.js";
 import { t, ui } from "./strings.js";
 
-const ILO_REPOSITORY = "https://github.com/pgmyrek/2025_GenAI_scores_ISCO08";
-const RZS_DATABASE = "https://data.stat.gov.rs/?languageCode=sr-Latn";
 const RZS_BULLETIN = "https://publikacije.stat.gov.rs/G2024/Pdf/G20245712.pdf";
 const RZS_CLASSIFICATION = "https://publikacije.stat.gov.rs/G2011/Pdf/G201121007.pdf";
 const EUROSTAT = "https://ec.europa.eu/eurostat/databrowser/view/lfsa_egai2d/default/table?lang=en";
@@ -32,8 +31,6 @@ const say = (parts) => parts.map((part) => (typeof part === "string" ? t(part) :
 
 const p = (...parts) => `<p>${say(parts)}</p>`;
 const label = (tag, body) => `<div><dt>${tag}</dt><dd>${body}</dd></div>`;
-
-export const rzsSource = () => p("Izvor: ", raw(`<a href="${RZS_DATABASE}">`), "Republički zavod za statistiku", raw("</a>."));
 
 export function methodHtml(data) {
   const lfsYear = data.meta.lfs.year;
@@ -96,6 +93,5 @@ export function footerHtml(data) {
       "preuzeto ", retrieved, ", © Eurostat · ", raw(`<a href="${ILO_REPOSITORY}">ILO</a>, <span lang="en">Gmyrek et al. 2025</span>, CC BY 4.0.`)) +
     p("Inspiracija: ", raw(`<a href="${JOBS}">karpathy/jobs</a>. `), "Karta je nacrtana bibliotekom ",
       raw(`<a href="https://d3js.org">d3</a>`), " (ISC). Kod: ", raw(`<a href="${CODE}">acailic/serbiajobs</a>`), ", MIT.") +
-    rzsSource() +
     `</footer>`;
 }

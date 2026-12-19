@@ -34,6 +34,26 @@ SOFTWARE.
 
 `site/vendor/d3.v7.min.js` is d3 7.9.0, <https://d3js.org>, under the ISC licence in `site/vendor/d3.LICENSE`.
 
+## Fonts
+
+The site serves two typefaces, PT Serif (regular, bold, italic) and PT Sans Narrow (regular, bold),
+under the SIL Open Font License 1.1. The full licence text travels with the fonts as
+`site/fonts/OFL-PTSerif.txt` and `site/fonts/OFL-PTSansNarrow.txt`. The copyright lines of the two
+licences are:
+
+> Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public),
+> with Reserved Font Names "PT Sans", "PT Serif" and "ParaType". (PT Serif)
+
+> Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public),
+> with Reserved Font Names "PT Sans" and "ParaType". (PT Sans Narrow)
+
+The WOFF2 files in `site/fonts/` are subsets of the TTF sources in the [google/fonts](https://github.com/google/fonts)
+repository, directories `ofl/ptserif` and `ofl/ptsansnarrow`, taken from commit
+`f8656d9819bfc7754f09a597410c58825a5efcfc` and converted with pyftsubset (TrueType hinting dropped).
+They are subsets covering Serbian Latin, Serbian Cyrillic, the letters of the ILO citation and
+punctuation. The two arrows (U+2190, U+2192) of the stylesheet's Latin range have no glyphs in the
+upstream sources, so a browser takes them from the next family in the font stack.
+
 ## karpathy/jobs
 
 The project is inspired by <https://github.com/karpathy/jobs>. That repository has no licence, so no text, code or

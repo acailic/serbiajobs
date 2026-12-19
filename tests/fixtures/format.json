@@ -1,0 +1,5 @@
+{
+  "comment": "The printed form of published values, pinned once for both runtimes: the pipeline's static pages (pipeline/build.py) and the page's own formatter (site/js/format.js) are tested against these pairs. The ILO inputs avoid an exact .5 tie after the score is scaled, which Python and JavaScript round differently.",
+  "wages": [[0, "0"], [114500, "114.500"], [539500, "539.500"], [1234567, "1.234.567"], [2000000, "2.000.000"], [2009371, "2.009.371"]],
+  "ilo": [[0.0, "0"], [0.0034, "0"], [0.1234, "12"], [0.4266, "43"], [0.9, "90"], [0.9951, "100"]]
+}

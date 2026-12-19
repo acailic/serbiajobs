@@ -14,3 +14,6 @@ export function employed(value) {
 export function wage(value) {
   return missing(value) ? ui("notPublished") : NUMBER.format(value);
 }
+
+// A model score to one decimal, with the comma the page writes numbers with: "7,0".
+export const decimal = (value) => value.toFixed(1).replace(".", ",");

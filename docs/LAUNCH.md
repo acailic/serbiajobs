@@ -6,14 +6,14 @@ a ostalo su naredbe.
 
 ## 1. Repozitorijum postaje javan
 
-GitHub → **Settings** → **General** → **Danger Zone** → **Change repository visibility** → **Make public**.
+GitHub, redom: **Settings**, **General**, **Danger Zone**, **Change repository visibility**, **Make public**.
 
 Pre toga proveriti da u repozitorijumu nema tajni: `.env` je u `.gitignore` i nikad nije komitovan
 (`git ls-files | grep -c "^.env$"` mora biti `0`).
 
 ## 2. GitHub Pages se pali na „GitHub Actions“
 
-GitHub → **Settings** → **Pages** → **Build and deployment** → **Source**: **GitHub Actions**.
+GitHub, redom: **Settings**, **Pages**, **Build and deployment**, **Source**: **GitHub Actions**.
 
 ## 3. Posao koji objavljuje `site/`
 
@@ -58,18 +58,26 @@ git push
 ```
 
 Posao objavljuje ono što je komitovano u `site/`: `data.json` i `z/` moraju biti komitovani (generisani su i u
-`.gitignore`-u nisu).
+`.gitignore`-u nisu), kao i `fonts/`, koja je deo sajta.
+
+Fontovi su datoteke sajta: deset `.woff2` datoteka u `site/fonts/`, ukupno 134.588 bajtova — dve familije, PT Serif
+i PT Sans Narrow, svaka podeljena po pismu na latiničke i ćiriličke podskupove. Deklariše ih `site/fonts.css`, a
+tekstovi njihove licence SIL Open Font License stoje pored njih (`OFL-PTSerif.txt`, `OFL-PTSansNarrow.txt`). Samo
+latinički podskupovi se preuzimaju unapred; fontovi drugog pisma učitavaju se kad ih stranica prvi put zatraži.
+Akcija objave šalje ih sa ostalim datotekama: ništa se ne instalira i nijedan font ne stiže sa drugog servera.
 
 ## 4. Provera posle objave
 
-Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs` (27 provera u čitaču bez glave), naredbom
-iz dela „Testovi“ u README-u. Posle objave otvoriti:
+Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs`, naredbom iz dela „Testovi“ u README-u;
+broj svojih provera ispisuje na kraju svakog pokretanja. Posle objave otvoriti:
 
 - Sajt: <https://acailic.github.io/serbiajobs/>
 - Zanimanje: <https://acailic.github.io/serbiajobs/#/2512>
 - Stranica za deljenje: <https://acailic.github.io/serbiajobs/z/2512.html>, ubačena u Viber ili WhatsApp, treba da
   pokaže naslov i opis sa ocenama.
 - Ćirilica: <https://acailic.github.io/serbiajobs/?script=cyr>
+- Telefon: stranice od 360 i 390 piksela — proverava ih i `scripts/smoke.mjs`; uprkos tome, posle objave otvoriti
+  ih jednom i na pravom telefonu.
 
 ## 5. Kasnije izmene
 
