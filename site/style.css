@@ -174,7 +174,10 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .tile:focus { outline: none; }
 .tile-label { display: flex; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; line-height: 1.15; pointer-events: none; }
 .tile-label .src { pointer-events: auto; }
-.tile-name { font-weight: 700; overflow-wrap: anywhere; }
+/* A name is set with whole words: the fit's model wraps the same way and hands back a name cut at
+   a word boundary with an ellipsis when a word does not fit a line (F1), so nothing here may break
+   inside a word. */
+.tile-name { font-weight: 700; overflow-wrap: normal; }
 .tile-figures { display: flex; flex-direction: column; align-items: flex-start; margin-top: .1em; }
 .tile-fig { font-weight: 700; line-height: 1.2; padding-bottom: .12em; }  /* the line, and the room its raised mark keeps below it */
 .tile-fig .fig .src { margin-left: .2em; }

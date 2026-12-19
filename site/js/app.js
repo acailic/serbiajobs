@@ -146,10 +146,13 @@ function describe(view, group, code) {
       const figures = figuresOf(tile);
       const fit = fitLabel(tile.width, tile.height, textOf(m.name), figures);
       if (!fit) return "";
-      const shown = figures.slice(0, fit.figures).map((f) =>
+      // The fit hands back the name to set: the whole name, or the cut of the word-wrap model —
+      // whole words and a real ellipsis, never a mid-word break (F1). It is the data's name with
+      // words removed, escaped as any text of the data is.
+      const shown = figures.slice(0, fit.figures).filter((f) => fit.figSize !== null).map((f) =>
         `<span class="tile-fig" style="font-size:${fit.figSize.toFixed(1)}px">${figure(f.text, f.mark)}</span>`).join("");
       return `<span class="tile-name" style="font-size:${fit.nameSize.toFixed(1)}px;` +
-        `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${fit.nameLines};overflow:hidden">${nameOf(m.name)}</span>` +
+        `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${fit.nameLines};overflow:hidden">${escapeHtml(fit.name)}</span>` +
         `<span class="tile-figures"${fit.figureRow ? ' style="flex-direction:row;column-gap:.35em"' : ""}>${shown}</span>`;
     },
     text: (tile) => {
