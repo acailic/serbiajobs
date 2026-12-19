@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CODE, footerHtml, methodHtml, rzsSource } from "../../site/js/about.js";
+import { CODE, footerHtml, methodHtml } from "../../site/js/about.js";
 import { toCyrillic } from "../../site/js/script.js";
 import { sample } from "./sample.js";
 
@@ -54,13 +54,15 @@ test("The method section opens inline under the notes, its title a level under t
   assert.ok(!html.includes("<h4>"));
 });
 
-test("The footer carries the sources, the Eurostat dataset with its date, and the attribution of RZS", () => {
+test("The footer carries the sources, the Eurostat dataset with its date, and the attributions", () => {
   const html = footerHtml(data);
   assert.ok(html.includes("© Eurostat"));
   assert.ok(html.includes("<code>lfsa_egai2d</code>, preuzeto 2026-12-18"));
   assert.ok(html.includes("https://publikacije.stat.gov.rs/G2024/Pdf/G20245712.pdf"));
   assert.ok(html.includes("karpathy/jobs") && html.includes("CC BY 4.0"));
   assert.ok(html.includes(`<a href="${CODE}">acailic/serbiajobs</a>`));  // the same address the header links to
-  assert.equal((html.match(/Izvor: /g) || []).length, 1);  // once, on its own line; "Izvori:" lists them
-  assert.ok(rzsSource().includes('Izvor: <a href="https://data.stat.gov.rs'));
+  // G2: the office is named and linked once, in the "Izvori:" line; the repeated last paragraph
+  // that said the same thing again is gone.
+  assert.ok(html.includes("Izvori: "));
+  assert.ok(!html.includes("Izvor: <a"), "the repeated Izvor paragraph is gone");
 });

@@ -13,6 +13,10 @@ test("On the whole map the finding counts the employed and names the most expose
   assert.equal(text(lines[0]), "U Srbiji je 2025. radilo 1.600 ljudi.");
   assert.equal(text(lines[1]), "Najveću prosečnu ocenu izloženosti ima glavna grupa Stručnjaci i umetnici: 55 od 100.");
   assert.ok(lines[1].includes('data-code="2"'));
+  // G1: the colon rides inside the button's own text, glued to the name's last word, so no line
+  // of the finding can open with it.
+  assert.ok(lines[1].includes("umetnici:</button>"), lines[1]);
+  assert.ok(!lines[1].includes("</button>:"), lines[1]);
 });
 
 test("In the wage layer the finding leads with the wage and its year", () => {

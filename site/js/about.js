@@ -32,8 +32,6 @@ const say = (parts) => parts.map((part) => (typeof part === "string" ? t(part) :
 const p = (...parts) => `<p>${say(parts)}</p>`;
 const label = (tag, body) => `<div><dt>${tag}</dt><dd>${body}</dd></div>`;
 
-export const rzsSource = () => p("Izvor: ", raw(`<a href="${RZS_DATABASE}">`), "Republički zavod za statistiku", raw("</a>."));
-
 export function methodHtml(data) {
   const lfsYear = data.meta.lfs.year;
   const wageYear = data.meta.wages.year;
@@ -95,6 +93,5 @@ export function footerHtml(data) {
       "preuzeto ", retrieved, ", © Eurostat · ", raw(`<a href="${ILO_REPOSITORY}">ILO</a>, <span lang="en">Gmyrek et al. 2025</span>, CC BY 4.0.`)) +
     p("Inspiracija: ", raw(`<a href="${JOBS}">karpathy/jobs</a>. `), "Karta je nacrtana bibliotekom ",
       raw(`<a href="https://d3js.org">d3</a>`), " (ISC). Kod: ", raw(`<a href="${CODE}">acailic/serbiajobs</a>`), ", MIT.") +
-    rzsSource() +
     `</footer>`;
 }

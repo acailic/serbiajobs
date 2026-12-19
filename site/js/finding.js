@@ -16,10 +16,15 @@ const fig = (value, source) => `<span class="fig">${value}${mark(source, false)}
 const lead = (value, source) => `<span class="fig"><span class="fig-lead">${value}</span>${mark(source, false)}</span>`;
 
 // The named group and its number in one figure, as the top sentence of the whole map says them:
-// "Stručnjaci i umetnici: 55", the name a button that opens the group. The number and its mark
-// stay on one line (span.num).
+// "Stručnjaci i umetnici: 55", the name a button that opens the group. The colon rides inside the
+// button (G1): the button's box is atomic on both Chromium builds — their style engines coerce a
+// button's display:inline back to inline-block, and a soft wrap follows the box whatever text
+// comes after it, so a colon outside could open a line (a word joiner is measured zero-width
+// there but does not suppress the break). Inside, the flattened text of the name and the colon is
+// one run with no break before the colon, and the name still wraps between its own words. The
+// number and its mark stay on one line (span.num).
 const named = (member, value, source) =>
-  `<span class="fig"><button type="button" class="name" data-code="${escapeHtml(member.code)}">${nameOf(member.name)}</button>: ` +
+  `<span class="fig"><button type="button" class="name" data-code="${escapeHtml(member.code)}">${nameOf(member.name)}:</button> ` +
   `<span class="num">${value}${mark(source, false)}</span></span>`;
 
 const rounded = (value) => String(Math.round(value));
