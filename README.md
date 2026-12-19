@@ -88,12 +88,12 @@ node --test "tests/js/**/*.test.js"
 ```
 
 Jedan JavaScript test poredi ćiriličke nazive u `site/data.json` sa onim što stranica sama izračunava; preskače se
-dok ta datoteka nije izgrađena. Ponašanje stranice u čitaču bez glave proverava `scripts/smoke.mjs`; broj svojih
-provera ispisuje na kraju svakog pokretanja. Jedno pokretanje proverava jedno Chromiumovo izdanje: podrazumevano
-ono bez glave, a pun čitač se bira uz `CHROMIUM_BUILD=chrome`. Slike u `docs/images/` pravi `scripts/shots.mjs`,
-čiji režim
-`review` piše i pregledni skup u `.impeccable/review/`. Oba traže da je Playwright instaliran globalno i da je
-`python3` na raspolaganju:
+dok ta datoteka nije izgrađena. Test provere fontova (`tests/test_check_fonts.py`) traži grupu `fonts`; bez nje se
+preskače, a pokreće se naredbom `uv run --group fonts python -m unittest tests.test_check_fonts`. Ponašanje
+stranice u čitaču bez glave proverava `scripts/smoke.mjs`; broj svojih provera ispisuje na kraju svakog pokretanja.
+Jedno pokretanje proverava jedno Chromiumovo izdanje: podrazumevano ono bez glave, a pun čitač se bira uz
+`CHROMIUM_BUILD=chrome`. Slike u `docs/images/` pravi `scripts/shots.mjs`, čiji režim `review` piše i pregledni
+skup u `.impeccable/review/`. Oba traže da je Playwright instaliran globalno i da je `python3` na raspolaganju:
 
 ```
 NODE_PATH=$(npm root -g) node scripts/smoke.mjs
