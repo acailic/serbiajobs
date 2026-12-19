@@ -190,9 +190,19 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 /* A name is set with whole words: the fit's model wraps the same way and hands back a name cut at
    a word boundary with an ellipsis when a word does not fit a line (F1), so nothing here may break
    inside a word. */
-.tile-name { font-weight: 700; overflow-wrap: normal; }
-.tile-figures { display: flex; flex-direction: column; align-items: flex-start; margin-top: .1em; }
-.tile-fig { font-weight: 700; line-height: 1.2; padding-bottom: .12em; }  /* the line, and the room its raised mark keeps below it */
+/* A1: neither child of the label ever shrinks. A flex child shrinks to the container's height
+   when the content is taller, and clips silently — the container's own scrollHeight stays equal
+   to its clientHeight, so no box check could see it. With flex: none the children keep their
+   natural height, and an error of the fit's model shows as an overflow of .tile-label, which the
+   smoke's box check catches part by part. */
+/* 1.22, not the 1.15 the label inherits: the content area PT Serif really needs per line made
+   every multi-line name scroll 1–2 px past its box at 1.15 (a 14 px line at 17 px, a 16 px one
+   at 20, a 23 px one at 28). Measured on both Chromium builds across 12–26 px and 1–4 lines,
+   1.20 and 1.21 still leave 2 px at about 23 px; 1.22 is the smallest value where the scroll
+   stays within a pixel of the box everywhere. */
+.tile-name { flex: none; font-weight: 700; line-height: 1.22; overflow-wrap: normal; }
+.tile-figures { flex: none; display: flex; flex-direction: column; align-items: flex-start; margin-top: .1em; }
+.tile-fig { font-weight: 700; line-height: 1.2; padding-bottom: .12em; white-space: nowrap; }  /* the line, the room its raised mark keeps below it; digits never wrap */
 .tile-fig .fig .src { margin-left: .2em; }
 .strip-label { font-size: 11px; fill: var(--ink-soft); pointer-events: none; }
 .chart-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-soft); }

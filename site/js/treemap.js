@@ -108,15 +108,42 @@ export function layout(d3, members, width, height) {
 // wraps it between words only (`overflow-wrap: normal`), and the model here wraps the same way.
 const NAME_FLOOR = 12;   // px, the floor of the name
 const FIG_FLOOR = 14;    // px, the readability floor of a stepped-down figure
-const DIGIT_EM = 0.57;   // the width of a digit in em (PT Serif 700, measured on the canvas)
-const SEP_EM = 0.30;     // the width of the thousands dot or the decimal comma in em (measured)
+const DIGIT_EM = 0.60;   // the width of a digit in em (PT Serif 700 measures 0.583 on the canvas)
+const SEP_EM = 0.34;     // the thousands dot or the decimal comma (measured 0.333)
 const GAP_EM = 0.35;     // the column gap between figures of one row, as the stylesheet sets it
 const MARK_MIN = 11;     // px, the marks are never set smaller than this (fix round B7)
-const MARK_EM = { rzs: 1.36, ilo: 1.13, model: 2.20 };  // each mark at its own font, measured
-const LINE = 1.15;       // the line height of the name
-const FIG_LINE = 1.32;   // one figure row: its 1.2 line and the room its raised mark keeps below it
-const FIG_GAP = 2;       // the gap between the name and its figures, in px
-const SAFETY = 1.1;      // the measured figure widths carry a tenth, for the other Chromium build's glyphs
+// The whole box of a mark — glyphs, padding, border, margin — in units of the mark's font size,
+// measured on the rendered page at the 11 px floor on both Chromium builds (the shell draws PT
+// Sans Narrow wider than the full browser: rzs 2.16 vs 1.86, ilo 1.92 vs 1.76, model 3.38 vs
+// 2.91 of 11 px); the wider build is the constant. The old table (1.36/1.13/2.20 for the glyphs
+// alone) ran ~30 % under the real boxes and let figure rows wrap their digits.
+const MARK_BOX = { rzs: 2.1, ilo: 1.95, model: 3.45 };
+const LINE = 1.22;       // the rendered line height of the name (A2): the stylesheet sets 1.22,
+                         // measured as the smallest value whose box covers PT Serif's content
+                         // area on both Chromium builds; the model promises the same box
+const FIG_GAP = 2;       // the gap between the name and its figures: the real margin-top is 1.6 px
+// The height of one line of figures, measured in the page's own classes on both Chromium builds
+// (both agreed to a hundredth of a pixel): a 14 px figure line is 23.13 px, an 18 px one 25.75,
+// a 21.2 px one 28.03, a 27.2 px one 35.89, a 56 px one 73.91. The raised mark of the figure
+// (max(.52em, 11px) of the figure, padded, since fix round B7) rules the line, so the height is
+// piecewise at the mark's 11 px floor — f = 11/.52 ≈ 21.15: below it the mark is constant and
+// the line is 0.653·f + 13.98, above it the mark grows with the figure and the line is 1.32·f.
+// The constants keep about 1.5–2 % of margin, on the safe side (the fit must never promise a
+// shorter label than the page renders); the unit test pins them against the measured table.
+const FIG_MARK_FLOOR = 11 / 0.52;   // the figure size at which the mark's .52em overtakes 11 px
+const FIG_LINE_LOW_A = 0.66;        // × figure size, below the mark floor (measured 0.653)
+const FIG_LINE_LOW_B = 14.3;        // px, below the mark floor (measured 13.98)
+const FIG_LINE_HIGH = 1.34;         // × figure size, above it (measured 1.32)
+
+// One line of figures at `fig` px, as the page renders it (A2).
+export function figureLineHeight(fig) {
+  return fig <= FIG_MARK_FLOOR ? FIG_LINE_LOW_A * fig + FIG_LINE_LOW_B : FIG_LINE_HIGH * fig;
+}
+
+// One line of the name at `size` px (A2), for the tests and for the height model below: the
+// rendered box of the stylesheet's 1.22 line-height.
+export const nameLineHeight = (size) => LINE * size;
+const SAFETY = 1.02;     // the measured figure widths carry 2 % — the mark constants are already the wider build's
 // The advance of one letter of a name, in twelfths of an em, PT Serif 700 as the page renders it
 // (measured on the canvas at 12 px, where every name the fit steps down to is set; Latin,
 // Serbian Cyrillic, digits and the marks a name carries). An unknown character counts as the
@@ -146,28 +173,44 @@ const NAME_SAFETY = 1.05;
 // hyphen too, hyphens — at `size`, with the safety.
 const runW = (text, size) => [...text].reduce((sum, ch) => sum + emOf(ch), 0) * size * NAME_SAFETY;
 // The greedy wrap of a name over lines of `width` px, exactly as the stylesheet's word wrap lays
-// it out. A word wider than a whole line cannot sit anywhere: the name ends at the word boundary
-// before it, with the ellipsis, and the lines count the line the ellipsis joins. A first word that
-// does not fit leaves no name (`fits: false`).
-function wrapName(name, size, width) {
+// it out, over at most `maxLines` lines. The name the page must set is returned: the whole name
+// when it fits its lines, or — cut — its first words over exactly the lines it kept, ending with
+// the ellipsis glued to the last word kept (A4: no space before it, so no line can ever hold a
+// lone ellipsis, and the ellipsis must fit the line it joins; if no kept word can carry it, the
+// name is given up entirely). `cut` says whether words were dropped; `fits` is false when not
+// even one word can be kept. `cut` with an unbounded maxLines means a single word is wider than
+// any line — the caller that promised the whole name refuses such a size.
+function wrapName(name, size, width, maxLines = Infinity) {
   const parts = name.split(/([\s-]+)/);
-  let lines = 1, used = 0, shown = "", fits = false;
-  for (let k = 0; k < parts.length; k += 2) {
-    const word = parts[k], after = parts[k + 1] ?? "";
-    const w = runW(word, size);
-    if (w > width) {  // no line holds it: the name ends here, at the boundary before it
-      if (fits) {
-        if (used + emOf("…") * size * NAME_SAFETY > width) lines += 1;
-        shown += "…";
-      }
-      return { lines, name: shown, fits, cut: true };
+  const lines = [[]];  // the indices of the words on each line
+  let stop = parts.length;  // the index where the name ends: parts.length when nothing is dropped
+  for (let k = 0; k < parts.length && k < stop; k += 2) {
+    const line = lines[lines.length - 1];
+    const widthOf = (indices) => indices.reduce((sum, i) => sum + runW(parts[i] + (parts[i + 1] ?? ""), size), 0);
+    if (runW(parts[k], size) > width) { stop = k; break; }  // no line holds this word
+    if (line.length && widthOf([...line, k]) > width) {
+      if (lines.length >= maxLines) { stop = k; break; }  // the lines are full: the name ends here
+      lines.push([k]);
+    } else {
+      line.push(k);
     }
-    if (used > 0 && used + w > width) { lines += 1; used = 0; }
-    used += w + runW(after, size);
-    shown += word + after;
-    fits = true;
   }
-  return { lines, name: shown, fits, cut: false };
+  const whole = stop >= parts.length;
+  let kept = lines.flat(), fits = kept.length > 0, cut = !whole && fits;
+  if (cut) {
+    // the ellipsis joins the last line: give back words until word + "…" holds that line
+    const ellipsis = runW("…", size);
+    while (fits) {
+      const last = lines[lines.length - 1];
+      const candidate = last.reduce((sum, i) => sum + runW(parts[i] + (parts[i + 1] ?? ""), size), 0);
+      if (candidate - runW(parts[last[last.length - 1] + 1] ?? "", size) + ellipsis <= width) break;
+      last.pop();
+      if (!last.length) { lines.pop(); if (!lines.length) { fits = false; break; } }
+    }
+    kept = lines.flat();
+  }
+  const shown = kept.map((i) => parts[i] + (i + 1 < parts.length ? parts[i + 1] : "")).join("").replace(/[\s-]+$/, "");
+  return { lines: lines.length, name: cut ? shown + "…" : shown, fits, cut };
 }
 
 export function fitLabel(width, height, name, figures = []) {
@@ -178,7 +221,7 @@ export function fitLabel(width, height, name, figures = []) {
   const baseName = round1(Math.max(NAME_FLOOR, Math.min(26, 0.0526 * s)));
   const baseFig = round1(Math.max(18, Math.min(56, 0.1057 * s)));
   // The mark rides at max(.52em of the figure, 11 px), with its padding, its border and its margin.
-  const markW = (fig, mark) => Math.max(0.52 * fig, MARK_MIN) * (MARK_EM[mark] ?? 1.36) + 2 + 0.2 * fig;
+  const markW = (fig, mark) => Math.max(0.52 * fig, MARK_MIN) * (MARK_BOX[mark] ?? 2.1);
   const textW = (text, fig) => [...text].reduce((sum, ch) => sum + (/[.,]/.test(ch) ? SEP_EM : DIGIT_EM) * fig, 0);
   const figuresW = (texts, fig, row) => {
     const one = (f) => textW(f.text, fig) + markW(fig, f.mark);
@@ -187,21 +230,24 @@ export function fitLabel(width, height, name, figures = []) {
       : texts.reduce((wide, f) => Math.max(wide, one(f)), 0);
     return wide * SAFETY;
   };
-  const heightOf = (count, size, fig, row, lines) => lines * LINE * size + (count ? FIG_GAP : 0) +
-    (row ? FIG_LINE * fig : count * FIG_LINE * fig);
+  const heightOf = (count, size, fig, row, lines) => lines * nameLineHeight(size) + (count ? FIG_GAP : 0) +
+    (row ? figureLineHeight(fig) : count * figureLineHeight(fig));
   // The largest type, stepped down from the sketch's sizes, whose label still holds the name —
-  // every word unbroken on at most `maxLines` lines — and the figures beside it.
+  // at most `maxLines` lines of exactly the words the model keeps — and the figures beside it.
+  // When the lines are unbounded, the whole name must fit: a cut there means a word is wider than
+  // any line, and the type steps down instead. When the lines are capped, the rung's own cut is
+  // what the page sets (the model cuts at a word boundary, with the ellipsis), so the rendered
+  // name is exactly `lines` tall — nothing is left for the stylesheet's clamp to hide.
   const tryFit = (texts, row, maxLines) => {
     const steps = Math.max(0, Math.round((baseFig - FIG_FLOOR) / 0.5));
     for (let step = 0; step <= steps; step++) {
       const fig = Math.max(FIG_FLOOR, baseFig - step * 0.5);
       const size = round1(Math.max(NAME_FLOOR, Math.min(baseName, (fig / baseFig) * baseName)));
-      const wrapped = wrapName(name, size, innerW);
-      if (wrapped.cut) continue;  // the type steps down before the name is ever cut
-      const lines = Math.min(wrapped.lines, maxLines);
-      if (heightOf(texts.length, size, fig, row, lines) <= innerH &&
+      const wrapped = wrapName(name, size, innerW, maxLines);
+      if (!wrapped.fits || (maxLines === Infinity && wrapped.cut)) continue;
+      if (heightOf(texts.length, size, fig, row, wrapped.lines) <= innerH &&
           (texts.length === 0 || figuresW(texts, fig, row) <= innerW))
-        return { nameSize: size, figSize: texts.length ? round1(fig) : null, nameLines: lines, figureRow: row, figures: texts.length, name };
+        return { nameSize: size, figSize: texts.length ? round1(fig) : null, nameLines: wrapped.lines, figureRow: row, figures: texts.length, name: wrapped.name };
     }
     return null;
   };
@@ -210,7 +256,7 @@ export function fitLabel(width, height, name, figures = []) {
     let found;
     for (const row of orientations) { found = tryFit(texts, row, Infinity); if (found) break; }  // the type steps down
     if (!found) {
-      for (const row of orientations) {                                                    // the name gives up lines
+      for (const row of orientations) {                                                    // the name gives up lines — cut, not clamped
         for (let maxLines = Math.max(1, wrapName(name, NAME_FLOOR, innerW).lines - 1); maxLines >= 1; maxLines--) {
           found = tryFit(texts, row, maxLines);
           if (found) break;
@@ -222,15 +268,16 @@ export function fitLabel(width, height, name, figures = []) {
   };
   const fit = ladder(figures) ?? ladder(figures.slice(0, 1)) ?? ladder([]);
   if (fit) return fit;
-  // The last resort before nothing (fix round B2, words since F1): the name alone, wrapped between
-  // its words and cut with the ellipsis where a word does not fit a line — but only on a box that
-  // gives its first word room; a tile whose first word does not fit shows no name. The two
-  // narrowest tiles of a 360 px map are named this way; anything narrower stays unlabeled.
-  const innerLines = Math.floor((innerH - FIG_GAP) / (LINE * NAME_FLOOR));
+  // The last resort before nothing (fix round B2, words since F1): the name alone at the floor,
+  // wrapped between its words over exactly the lines the box's height gives, cut with the glued
+  // ellipsis at the word boundary where the lines end — but only while some word can carry the
+  // ellipsis on its line; a tile whose first word does not fit shows no name. The narrow tiles of
+  // a 360 px map are named this way; anything narrower stays unlabeled.
+  const innerLines = Math.floor((innerH - FIG_GAP) / nameLineHeight(NAME_FLOOR));
   if (name.length && innerLines >= 1) {
-    const wrapped = wrapName(name, NAME_FLOOR, innerW);
+    const wrapped = wrapName(name, NAME_FLOOR, innerW, innerLines);
     if (wrapped.fits) {
-      return { nameSize: NAME_FLOOR, figSize: null, nameLines: Math.min(wrapped.lines, innerLines), figureRow: false, figures: 0, name: wrapped.name };
+      return { nameSize: NAME_FLOOR, figSize: null, nameLines: wrapped.lines, figureRow: false, figures: 0, name: wrapped.name };
     }
   }
   return null;

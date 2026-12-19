@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { colorFor, fitLabel, layout, mean, occupationValue, scaleMax, STEPS, textColor, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
+import { colorFor, figureLineHeight, fitLabel, layout, mean, nameLineHeight, occupationValue, scaleMax, STEPS, textColor, tileValue, valueCaption, valueText, wageMax } from "../../site/js/treemap.js";
 
 // d3 is vendored as a script for the browser. In Node it runs the way a browser runs a classic script: a require()
 // would read it as an ES module, because this package declares that type.
@@ -114,6 +114,35 @@ test("Layout: nothing without a value means no strip; nothing with a value means
   assert.deepEqual(only.map((tile) => tile.code), ["95"]);
 });
 
+// A2: the height model's constants are measured in the browser, on the page's own classes
+// (.tile-label, .tile-name, .tile-figures with a real figure and mark), on both Chromium builds,
+// which agreed to a hundredth of a pixel. A name line needs 1.19–1.25 em of content (measured as
+// the scrollHeight of a one-line name at the old 1.15 line-height: 14 px at 12, 17 at 14, 20 at
+// 16, 25 at 20, 31 at 26); the measured smallest line-height whose box covers that content
+// everywhere (12–26 px, 1–4 lines, both builds) is 1.22 — 1.20 and 1.21 still leave 2 px at
+// about 23 px — so the stylesheet sets 1.22 and the model promises the same box. A figure line
+// is ruled by the raised mark (max(.52em, 11px) with its padding, since fix round B7), piecewise
+// at the mark's 11 px floor (f = 11/.52 ≈ 21.15): below it 0.653·f + 13.98, above it 1.32·f.
+// The constants keep about 1.5–2 % of margin, on the safe side.
+const MEASURED = {
+  name: [[12, 14], [13, 16], [14, 17], [15, 18], [16, 20], [18, 22], [20, 25], [24, 29], [26, 31]],
+  figure: [[14, 23.13], [16, 24.42], [18, 25.75], [20, 27.05], [21.2, 28.03], [22, 29.34], [27.2, 35.89], [36, 47.5], [56, 73.91]],
+};
+
+test("The height model keeps the measured line heights, its margin on the safe side", () => {
+  for (const [size] of MEASURED.name) {
+    // the name model is the stylesheet's measured box, exactly
+    assert.equal(nameLineHeight(size), 1.22 * size, `a name line at ${size}`);
+  }
+  for (const [size, height] of MEASURED.figure) {
+    assert.ok(figureLineHeight(size) >= height, `a figure line at ${size}: model ${figureLineHeight(size)} < measured ${height}`);
+    assert.ok(figureLineHeight(size) <= height * 1.03, `a figure line at ${size}: model ${figureLineHeight(size)} far over measured ${height}`);
+  }
+  // the regime of the mark changes at its 11 px floor
+  assert.ok(figureLineHeight(21) < figureLineHeight(22) && figureLineHeight(21) < figureLineHeight(14) * 2);
+  assert.ok(Math.abs(figureLineHeight(21.2) - figureLineHeight(21)) < 1.5, "the two regimes meet at the floor");
+});
+
 // The fit of a tile's label (D12, defect 4; fix round B2): the label a tile can hold, or nothing.
 // Input: the tile's box, the name, and each figure with the mark it carries, because every figure
 // is measured by its own letters. The ladder: the type steps down (to the readability floor of 12
@@ -161,13 +190,19 @@ test("A label gives up name lines, then keeps one figure, then the name alone, t
   // wraps into four lines of whole words, so it stands uncut.
   assert.deepEqual(fitLabel(96, 160, long, [RZS_FIG("2.269.852"), RZS_FIG("114.500")]),
     { nameSize: 12, figSize: null, nameLines: 4, figureRow: false, figures: 0, name: long });
-  // A name cut at a word boundary: on the 78 px tile the model judges "mašinama" a hair wider than
-  // a whole line (the safety errs toward the ellipsis), so the name ends at the boundary before it.
-  const cut = fitLabel(78, 202, "Rukovaoci mašinama i postrojenjima, montieri i vozači", [ILO_FIG("20"), RZS_FIG("347.600")]);
+  // A name cut at a word boundary, the ellipsis glued to the word it keeps (A4): on the 80 px tile
+  // "postrojenjima," is wider than any line, so the name ends at the boundary before it, and "i"
+  // can carry the ellipsis on its line.
+  const cut = fitLabel(80, 202, "Rukovaoci mašinama i postrojenjima, montieri i vozači", [ILO_FIG("20"), RZS_FIG("347.600")]);
   assert.deepEqual(cut,
-    { nameSize: 12, figSize: null, nameLines: 2, figureRow: false, figures: 0, name: "Rukovaoci …" });
-  assert.ok(!cut.name.includes("postrojenjima") && !cut.name.includes("montieri") && !cut.name.includes("mašinama"),
+    { nameSize: 12, figSize: null, nameLines: 3, figureRow: false, figures: 0, name: "Rukovaoci mašinama i…" });
+  assert.ok(!cut.name.includes("postrojenjima") && !cut.name.includes("montieri") && !cut.name.includes("vozači"),
     JSON.stringify(cut));
+  assert.ok(!cut.name.includes(" …") && !cut.name.endsWith(" …"), "no space before the ellipsis");
+  // The 78 px tile cannot be named at all: "Rukovaoci" alone fits its 66 px line, but
+  // "Rukovaoci…" (62 + 12 real px) does not, and a lone ellipsis on the next line is forbidden
+  // (A4) — measured reason, see the report.
+  assert.equal(fitLabel(78, 202, "Rukovaoci mašinama i postrojenjima, montieri i vozači", [ILO_FIG("20"), RZS_FIG("347.600")]), null);
   // Nothing at all: not even the longest word of the name fits the width, or one line of the name
   // the height — on such a tile the label is hidden, as today.
   assert.equal(fitLabel(46, 200, "Zanatlije i srodni", []), null);
