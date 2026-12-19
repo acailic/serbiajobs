@@ -347,11 +347,27 @@ try {
     second.active === "result-1" && third.active === "result-2" && third.selected[2] === "true",
     JSON.stringify([second, third]));
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => location.hash.length > 2 && document.getElementById("results").hidden);
+  // The render that follows the hashchange replaces the page: wait for it, or the steps below
+  // type into an input that is about to be taken out of the DOM.
+  await page.waitForFunction(() => location.hash.length > 2 && document.getElementById("results").hidden &&
+    document.querySelector(".column .entry") !== null);
   check("Enter opens the first result and closes the list", (await hash(page)) !== "" && !(await page.locator("#results").isVisible()), await hash(page));
   const closed = await combo();
   check("with the list closed the combobox says so and names no option (I1)",
     closed.expanded === "false" && closed.active === null, JSON.stringify(closed));
+  // N1: the listbox speaks for the combobox while it stands, even when it holds only the sentence.
+  await page.keyboard.press("/");
+  await page.keyboard.type("zzzzqqqq");
+  await page.waitForFunction(() => !document.getElementById("results").hidden &&
+    document.getElementById("results").innerText.includes("Ništa ne odgovara."));
+  const empty = await combo();
+  check("a query with no results shows the sentence and the combobox says expanded (N1)",
+    empty.expanded === "true" && empty.active === null, JSON.stringify(empty));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.getElementById("results").hidden);
+  const afterEmpty = await combo();
+  check("with the list hidden again the combobox says collapsed and names no option (N1)",
+    afterEmpty.expanded === "false" && afterEmpty.active === null, JSON.stringify(afterEmpty));
 
   // Every hit is a ruled row with the name, the code and the ILO score; "konobar" is found in both scripts.
   await open(page, "index.html");
@@ -613,7 +629,8 @@ try {
   ];
   const SWEEP_PAGES = [
     ["index.html", "root"], ["index.html#/2", "group"], ["index.html#/1", "group"],
-    ["index.html#/43", "submajor"], ["index.html#/2512", "occupation"],
+    ["index.html#/5", "group"], ["index.html#/13", "submajor"], ["index.html#/33", "submajor"],
+    ["index.html#/96", "submajor"], ["index.html#/43", "submajor"], ["index.html#/2512", "occupation"],
   ];
 
   // Everything outside the chart whose right edge crosses the viewport.
@@ -629,16 +646,28 @@ try {
     return bad.slice(0, 4);
   });
 
-  // Every tile label sits inside its own box (defect 4), at every width, page and layer.
+  // Every tile label sits inside its own box, part by part (A3; defect 4): the container and each
+  // child — the name and the figures — hold their own content, and the name ends above the figures.
+  // The container alone can pass while a squeezed child clips (the flex children used to shrink),
+  // so each part is measured on its own.
   const tileLabelsFit = (scope) => scope.evaluate(() => {
     const bad = [];
+    const over = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
     for (const g of document.querySelectorAll("g.tile")) {
       const label = g.querySelector(".tile-label");
       if (!label) continue;
       const box = label.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;  // no label: the tile is too small, as today
-      if (label.scrollHeight > label.clientHeight + 1 || label.scrollWidth > label.clientWidth + 1)
-        bad.push(`"${(g.getAttribute("aria-label") ?? "").slice(0, 14)}" ${label.scrollWidth}x${label.scrollHeight} over ${label.clientWidth}x${label.clientHeight}`);
+      const name = g.querySelector(".tile-name"), figs = g.querySelector(".tile-figures");
+      for (const [part, el] of [["label", label], ["name", name], ["figures", figs]]) {
+        if (el && over(el))
+          bad.push(`"${(g.getAttribute("aria-label") ?? "").slice(0, 14)}" ${part} ${el.scrollWidth}x${el.scrollHeight} over ${el.clientWidth}x${el.clientHeight}`);
+      }
+      if (name && figs) {
+        const nb = name.getBoundingClientRect(), ft = figs.getBoundingClientRect();
+        if (nb.bottom > ft.top + 1)
+          bad.push(`"${(g.getAttribute("aria-label") ?? "").slice(0, 14)}" name bottom ${Math.round(nb.bottom)} under figures top ${Math.round(ft.top)}`);
+      }
     }
     return bad.slice(0, 3);
   });
@@ -692,9 +721,16 @@ try {
 
   // The tiles of a phone keep their names (fix round B2): a label steps down, turns its figures or
   // keeps the name alone, but a decent tile is not left nameless. F2: the taller phone chart holds
-  // for the whole phone range, so 414 and 430 px name as many tiles as 360 does.
+  // for the whole phone range, so the whole range 360–430 px names as many tiles as 360 does (A5).
+  // At 360 the honest floor is 7 of 10 (A5, lowered with the measured reason): the unnamed three
+  // are width-bound, and a taller chart (tried at 1.4 × the width) names none of them — "Rukovaoci"
+  // sits on a 78 px tile whose line holds neither "Rukovaoci…" (74 real px + the 12 px insets in a
+  // 66 px line) nor a lone ellipsis (A4 forbids it); the "Rukovođenje" tile is 35 px wide for a 95
+  // px word; "Vojna zanimanja" is a 12 px sliver. From 390 px the tiles have the width and 8 hold.
   for (const [width, height, path, minimum] of [
-    [360, 740, "index.html", 8], [360, 740, "index.html#/2", 5],
+    [360, 740, "index.html", 7], [360, 740, "index.html#/2", 5],
+    [390, 844, "index.html", 8], [390, 844, "index.html#/2", 5],
+    [400, 850, "index.html", 8], [400, 850, "index.html#/2", 5],
     [414, 896, "index.html", 8], [414, 896, "index.html#/2", 5],
     [430, 932, "index.html", 8], [430, 932, "index.html#/2", 5],
   ]) {
@@ -873,12 +909,17 @@ try {
     }
   }
 
-  // The same layout in Cyrillic (fix round A4): the tile fit and the margins at a phone and at a
-  // desk, on the whole map and on a major group. The desk width of the full table is in the list
-  // (F3): the ZARADA clip of the Cyrillic headings lived exactly there.
-  for (const [width, height, path] of [[360, 740, "index.html?script=cyr"], [1280, 900, "index.html?script=cyr"],
+  // The same layout in Cyrillic (fix round A4): the tile fit — part by part since A3 — and the
+  // margins, at a phone and at the desk, on the pages of the Latin sweep. The desk width of the
+  // full table is in the list (F3): the ZARADA clip of the Cyrillic headings lived exactly there.
+  for (const [width, height, path] of [
+    [360, 740, "index.html?script=cyr"], [360, 740, "index.html#/2?script=cyr"],
+    [360, 740, "index.html#/5?script=cyr"], [360, 740, "index.html#/13?script=cyr"],
+    [360, 740, "index.html#/33?script=cyr"], [360, 740, "index.html#/96?script=cyr"],
     [1440, 900, "index.html?script=cyr"], [1440, 900, "index.html#/2?script=cyr"],
-    [360, 740, "index.html#/2?script=cyr"], [1280, 900, "index.html#/2?script=cyr"]]) {
+    [1440, 900, "index.html#/5?script=cyr"], [1440, 900, "index.html#/13?script=cyr"],
+    [1440, 900, "index.html#/33?script=cyr"], [1440, 900, "index.html#/96?script=cyr"],
+  ]) {
     await page.setViewportSize({ width, height });
     await open(page, path);
     const problems = [];

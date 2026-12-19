@@ -240,14 +240,15 @@ function toggleNote(markEl) {
 }
 
 // The results are the combobox's options (I1): the input says when the list is open and names the
-// active option; with no result open it names none. The markup itself is panel's resultsHtml.
+// active option; with no result open it names none. The listbox is the truth of "open" (N1) — it
+// stands while a query has no results too, holding the sentence, and the combobox says so.
 function showResults() {
   const list = document.getElementById("results");
   list.innerHTML = resultsHtml(hits, data, query, active);
   list.hidden = !list.children.length;
   const input = document.getElementById("search");
   if (!input) return;
-  input.setAttribute("aria-expanded", String(hits.length > 0));
+  input.setAttribute("aria-expanded", String(!list.hidden));
   if (hits.length) input.setAttribute("aria-activedescendant", `result-${active}`);
   else input.removeAttribute("aria-activedescendant");
 }
