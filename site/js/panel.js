@@ -1,6 +1,6 @@
-// The panel beside the map: the legend, the sheet, the lists, the occupation tiles and the card, as HTML strings.
+// The panel beside the map: the sheet of the level, the legend, the caption and the entry, as HTML strings.
 import { decimal, employed, iloScore, missing, wage } from "./format.js";
-import { escapeHtml, figureNumber, mark, SOURCE_OF } from "./figures.js";
+import { escapeHtml, figure, figureNumber, mark, SOURCE_OF } from "./figures.js";
 import { currentScript } from "./script.js";
 import { fill, t, ui } from "./strings.js";
 import { colorFor, LAYERS, NEUTRAL, numberLabel, occupationValue, scaleMax, STEPS, tileValue, valueCaption, valueText } from "./treemap.js";
@@ -59,65 +59,22 @@ export function prepare(data, layer) {
   };
 }
 
-// [number, caption, source] → "539.500 zaposlenih · RZS" and "52 od 100 · ILO" on separate lines.
-function figures(view, member) {
-  const lines = [missing(member.employed) ? ui("notPublished") : `${employed(member.employed)} ${ui("employed")}`];
-  if (member.reliability === "low") lines[0] += " · " + ui("lessReliable");
-  lines[0] += " · " + RZS();
-  if (view.layer !== "wage" || !isSubmajor(member)) {
-    const [number, caption, source] = view.number(member);
-    const flag = wageIsLow(view, member) ? ` · ${ui("lessReliable")}` : "";
-    lines.push(caption ? `<b>${number}</b> ${caption}${flag} · ${source}` : `${number}${flag} · ${source}`);
-  }
-  return `<span class="figures">${lines.map((line) => `<span>${line}</span>`).join("")}</span>`;
-}
-
-const row = (view, member) => `<li><button class="row" data-code="${member.code}" style="--fill:${view.fill(member)}">` +
-  `<span class="row-name">${nameOf(member.name)}</span>${figures(view, member)}</button></li>`;
-
-const crumbs = (view, codes) => `<p class="crumbs">${codes.map((code) =>
-  `<button data-code="${code}">${nameOf((code.length === 1 ? view.group(code) : view.submajor(code)).name)}</button>`)
-  .join(" › ")}</p>`;
-
-function jobs(view, list) {
-  return `<ul class="jobs">${list.map((occupation) => `<li><button class="job" data-code="${occupation.code}" title="${nameOf(occupation.name)}" ` +
-    `style="--fill:${view.jobFill(occupation)}"><span class="job-name">${nameOf(occupation.name)}</span>` +
-    `<span class="job-scores"><span>ILO ${iloScore(occupation.ilo.score)}</span>` +
-    `<span>model ${occupation.llm ? occupation.llm.score : "–"}</span></span></button></li>`).join("")}</ul>`;
-}
-
-export function card(view, occupation) {
-  const group = view.group(occupation.group);
-  const submajor = view.submajor(occupation.submajor);
-  const synonyms = occupation.synonyms[script()];
-  const ilo = iloScore(occupation.ilo.score);
-  const model = occupation.llm;
-  const fact = (label, body) => `<div><dt>${label}</dt><dd>${body}</dd></div>`;
-  return `<article class="card">${crumbs(view, [group.code, submajor.code])}<h2>${nameOf(occupation.name)}</h2>` +
-    (occupation.name_source === "isco-en" ? `<p class="hint">${ui("noSerbianName")}</p>` : "") +
-    `<dl class="facts">${fact(ui("code"), occupation.code)}` +
-    (synonyms.length ? fact(ui("synonyms"), synonyms.map(escapeHtml).join(", ")) : "") +
-    fact(ui("cardIlo"), `<b>${ilo}</b> ${ui("of100")} · ILO <i class="swatch" style="background:${colorFor("ilo", ilo, 100)}"></i>` +
-      `<p>${escapeHtml(occupation.ilo.category_sr[script()])}</p>`) +
-    fact(ui("layerModel"), model
-      ? `<b>${model.score}</b> ${ui("of10")} · ${MODEL()}<p>${escapeHtml(model.rationale[script()])}</p>`
-      : `<p>${ui("cardNoModel")}</p>`) +
-    fact(ui("cardWage"), missing(group.wage_annual_mean) ? ui("notPublished")
-      : `<b>${wage(group.wage_annual_mean)}</b> ${ui("perYear")} · ${RZS()}` +
-        (group.wage_reliability === "low" ? ` · ${ui("lessReliable")}` : "") + `<p>${ui("wageCoverage")}</p>`) +
-    `</dl><div class="actions"><button class="primary" id="share">${ui("share")}</button>` +
-    `<a href="z/${occupation.code}.html">${ui("openPage")}</a></div><p class="status" id="share-status"></p></article>`;
-}
-
-
 // The marker that follows a flagged value in a table: no middle dot, the cell already separates them.
 const cellFlag = (low) => (low ? `<i class="flag">${ui("lessReliable")}</i>` : "");
+const cell = (value, absent, format) => (missing(value) ? absent : format(value));
+// A row of a sheet: the whole row carries the code, and the row of the open level is marked.
+const trOpen = (member, selection) =>
+  `<tr data-code="${member.code}"${member.code === selection ? " class=\"is-selected\"" : ""}>`;
+const nameButton = (member) => `<button type="button" class="name" data-code="${member.code}">${nameOf(member.name)}</button>`;
+// The values of both score layers, whatever the layer of the page: the sheets always show them.
+const scoreViews = (view) => {
+  const byLayer = (layer) => (layer === view.layer ? view : prepare(view.data, layer));
+  return { ilo: byLayer("ilo"), model: byLayer("model") };
+};
 
 // The sheet under the chart at the whole map: one row per major group, the marks in the column headings.
 function sheet(view) {
-  const cell = (value, absent, format) => (missing(value) ? absent : format(value));
-  const byLayer = (layer) => (layer === view.layer ? view : prepare(view.data, layer));
-  const views = { ilo: byLayer("ilo"), model: byLayer("model") };
+  const views = scoreViews(view);
   const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
     `<th scope="col" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
     `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
@@ -126,15 +83,52 @@ function sheet(view) {
   const rows = view.data.groups.map((member) => {
     const ilo = views.ilo.value(member);
     const model = views.model.value(member);
-    return `<tr><td class="n">${member.code}</td>` +
-      `<td><button type="button" class="name" data-code="${member.code}">${nameOf(member.name)}</button></td>` +
+    return trOpen(member, null) +
+      `<td class="n">${member.code}</td>` +
+      `<td>${nameButton(member)}</td>` +
       `<td class="n">${cell(member.employed, ui("notPublished"), employed)}${cellFlag(member.reliability === "low")}</td>` +
       `<td class="n">${cell(ilo, ui("noScore"), (value) => String(Math.round(value)))}</td>` +
       `<td class="n">${cell(model, ui("noModelScore"), decimal)}</td>` +
       `<td class="n">${cell(member.wage_annual_mean, ui("notPublished"), wage)}${cellFlag(member.wage_reliability === "low")}</td></tr>`;
   }).join("");
-  return `<table class="sheet"><caption>${figureNumber(ui("table"), null)}. ${ui("tableGroups")}</caption>${head}<tbody>${rows}</tbody></table>`;
+  return sheetHtml(null, ui("tableGroups"), head, rows);
 }
+
+// The sheet of a major group: its sub-major groups, the same without the wage.
+function groupSheet(view, group, selection) {
+  const views = scoreViews(view);
+  const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
+    `<th scope="col" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
+    `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
+    `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
+  const rows = view.submajorsOf(group.code).map((member) => {
+    const ilo = views.ilo.value(member);
+    const model = views.model.value(member);
+    return trOpen(member, selection) +
+      `<td class="n">${member.code}</td>` +
+      `<td>${nameButton(member)}</td>` +
+      `<td class="n">${cell(member.employed, ui("notPublished"), employed)}${cellFlag(member.reliability === "low")}</td>` +
+      `<td class="n">${cell(ilo, ui("noScore"), (value) => String(Math.round(value)))}</td>` +
+      `<td class="n">${cell(model, ui("noModelScore"), decimal)}</td></tr>`;
+  }).join("");
+  return sheetHtml(group.code, fill("tableSubmajors", { group: group.code }), head, rows);
+}
+
+// The sheet of a sub-major group: its occupations, sorted by the ILO score from the highest.
+function submajorSheet(view, submajor, selection) {
+  const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("occupationColumn")}</th>` +
+    `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
+    `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
+  const rows = view.occupationsOf(submajor.code).map((occupation) => trOpen(occupation, selection) +
+    `<td class="n">${occupation.code}</td>` +
+    `<td>${nameButton(occupation)}</td>` +
+    `<td class="n">${iloScore(occupation.ilo.score)}</td>` +
+    `<td class="n">${occupation.llm ? occupation.llm.score : ui("noModelScore")}</td></tr>`).join("");
+  return sheetHtml(submajor.code, fill("tableOccupations", { code: submajor.code }), head, rows);
+}
+
+const sheetHtml = (code, caption, head, rows) =>
+  `<table class="sheet"><caption>${figureNumber(ui("table"), code)}. ${caption}</caption>${head}<tbody>${rows}</tbody></table>`;
 
 // The counts of the classification, ruled, as the sketch shows them in the left column.
 export function countsHtml(data) {
@@ -169,24 +163,52 @@ export function chartNote(view, selection) {
   return `<b>${ui("chartNoteLabel")}.</b> ${fill(key, { rzs: mark("rzs"), ilo: mark("ilo"), model: mark("model") })}`;
 }
 
-// selection: null for the whole map, or the code of a major group, a sub-major group or an occupation.
+// The caption of the chart: its number is the path to it (D4), its words the level, the layer and the year.
+export function chartCaption(view, selection) {
+  const level = selection ? fill("chartSubmajors", { group: selection[0] }) : ui("chartGroups");
+  const byLayer = view.layer === "wage" ? ui("byWage") : view.layer === "model" ? ui("byModel") : ui("byIlo");
+  const year = view.layer === "wage" ? view.data.meta.wages.year : view.data.meta.lfs.year;
+  return `${figureNumber(ui("chart"), selection)}. ${level} ${byLayer}, ${year}.`;
+}
+
+// The entry of an occupation (D8): it takes the left column, where the other levels have their finding.
+export function card(view, occupation) {
+  const group = view.group(occupation.group);
+  const submajor = view.submajor(occupation.submajor);
+  const synonyms = occupation.synonyms[script()];
+  const ilo = iloScore(occupation.ilo.score);
+  const model = occupation.llm;
+  const fact = (label, body) => `<div><dt>${label}</dt><dd>${body}</dd></div>`;
+  const flag = (low) => (low ? `<i class="flag"> · ${ui("lessReliable")}</i>` : "");
+  return `<article class="entry">` +
+    `<nav class="crumbs" aria-label="${ui("crumbsLabel")}">` +
+      `<button data-code="${group.code}">${nameOf(group.name)}</button> › ` +
+      `<button data-code="${submajor.code}">${nameOf(submajor.name)}</button></nav>` +
+    `<h2>${nameOf(occupation.name)}</h2>` +
+    (occupation.name_source === "isco-en" ? `<p class="hint">${ui("noSerbianName")}</p>` : "") +
+    `<dl class="facts">${fact(ui("code"), occupation.code)}` +
+    (synonyms.length ? fact(ui("synonyms"), synonyms.map(escapeHtml).join(", ")) : "") +
+    fact(ui("cardIlo"), `${figure(String(ilo), "ilo")} ${ui("of100")}` +
+      `<p>${escapeHtml(occupation.ilo.category_sr[script()])}</p>`) +
+    fact(ui("layerModel"), model
+      ? `${figure(String(model.score), "model")} ${ui("of10")}<p>${escapeHtml(model.rationale[script()])}</p>`
+      : `<p>${ui("cardNoModel")}</p>`) +
+    fact(ui("cardWage"), missing(group.wage_annual_mean) ? ui("notPublished")
+      : `${figure(wage(group.wage_annual_mean), "rzs")} ${ui("perYear")}${flag(group.wage_reliability === "low")}`) +
+    `</dl><div class="actions"><button class="primary" id="share">${ui("share")}</button>` +
+    `<a href="z/${occupation.code}.html">${ui("openPage")}</a></div><p class="status" id="share-status"></p>` +
+    `<p class="back"><button data-code="${submajor.code}">${ui("back")}</button></p></article>`;
+}
+
+// selection: null for the whole map, a major group, a sub-major group, or an occupation, whose table
+// is the one of its sub-major group with its own row marked.
 export function panel(view, selection) {
   if (!selection) return sheet(view);
-  if (selection.length === 1) {
-    const group = view.group(selection);
-    return `<h2>${nameOf(group.name)}</h2>${figures(view, group)}<h3>${ui("submajorsHeading")}</h3>` +
-      `<ul class="list">${view.submajorsOf(selection).map((member) => row(view, member)).join("")}</ul>`;
-  }
+  if (selection.length === 1) return groupSheet(view, view.group(selection), null);
   const submajor = view.submajor(selection.slice(0, 2));
-  const heading = `<h2>${nameOf(submajor.name)}</h2>${figures(view, submajor)}`;
-  if (selection.length === 2) {
-    const list = view.occupationsOf(submajor.code);
-    return list.length
-      ? `${heading}<h3>${ui("occupationsHeading")}</h3><p class="hint">${ui("sortByIlo")}</p>${jobs(view, list)}`
-      : `${heading}<p class="hint">${ui("noOccupations")}</p>`;
-  }
-  return `${heading}<p class="back"><button data-code="${submajor.code}">&larr; ${ui("back")}</button></p>` +
-    card(view, view.occupation(selection));
+  return view.occupationsOf(submajor.code).length
+    ? submajorSheet(view, submajor, selection.length === 4 ? selection : null)
+    : `<p class="hint">${ui("noOccupations")}</p>`;
 }
 
 // What a tile says on hover and to a screen reader: its name, its number of employed, then the value of the layer.
