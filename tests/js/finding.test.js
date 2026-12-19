@@ -18,6 +18,8 @@ test("On the whole map the finding counts the employed and names the most expose
 test("In the wage layer the finding leads with the wage and its year", () => {
   const lines = finding(prepare(data, "wage"), null);
   assert.equal(text(lines[0]), "Najvišu prosečnu godišnju zaradu u 2022. imala je glavna grupa Stručnjaci i umetnici: 2.000.000 dinara.");
+  assert.equal((lines[0].match(/class="src"/g) || []).length, 1);  // the lead figure carries its one mark
+  assert.ok(lines[0].includes("fig-lead"));  // it is still the lead figure of the page
 });
 
 test("Inside a group the finding counts its people and says the average; what is missing says so", () => {

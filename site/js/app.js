@@ -1,10 +1,10 @@
 // The page: the bulletin's shell, the finding, the chart, and the wiring of every control.
 import { forCode, parent, parse } from "./address.js";
 import { CODE, footerHtml, methodHtml } from "./about.js";
-import { employed, missing } from "./format.js";
-import { figure, figureNumber, mark, noteHtml, SOURCE_OF } from "./figures.js";
+import { employed, iloScore, missing } from "./format.js";
+import { figure, mark, noteHtml, SOURCE_OF } from "./figures.js";
 import { finding } from "./finding.js";
-import { countsHtml, chartNote, escapeHtml, legendHtml, nameOf, panel, prepare, tooltipText } from "./panel.js";
+import { card, chartCaption, chartNote, countsHtml, escapeHtml, legendHtml, nameOf, panel, prepare, tooltipText } from "./panel.js";
 import { drawMap } from "./render.js";
 import { buildIndex, search } from "./search.js";
 import { currentScript, rememberScript, toCyrillic } from "./script.js";
@@ -24,8 +24,31 @@ let active = 0;  // the result marked in the search list
 let lastWidth = 0;
 let lastHeight = 0;
 let openNote = null;  // the mark whose source note is open
+let shownCode = null;  // the code the page currently shows, for the tween of the lead figure
 
 const motionOk = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The lead figure of the finding tweens from its previous value to the new one (D10): whole map to a
+// group, when the sentence keeps its shape. Reduced motion leaves the new value standing.
+const PRINTED = new Intl.NumberFormat("de-DE");  // thousands separated by a dot, as numbers are written in Serbian
+const parseFigure = (text) => Number(text.replace(/\./g, "").replace(",", "."));
+
+function tweenLead(fromText) {
+  const el = document.querySelector(".fig-lead");
+  if (!el || !motionOk()) return;
+  const from = parseFigure(fromText);
+  const to = parseFigure(el.textContent);
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return;
+  const print = (value) => (el.textContent.includes(",") ? value.toFixed(1).replace(".", ",") : PRINTED.format(Math.round(value)));
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / 400);
+    const eased = 1 - (1 - t) ** 3;  // exponential ease-out
+    el.textContent = print(from + (to - from) * eased);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 // The code in the address: an occupation, a sub-major group, a major group, or null for an unknown or empty address.
 function selection() {
@@ -66,9 +89,9 @@ const searchBlock = () => `<div class="find"><input id="search" type="search" au
   `<kbd aria-hidden="true">/</kbd><p class="hint" id="search-hint">${ui("searchHint")}</p>` +
   `<ul id="results" role="listbox" aria-label="${ui("searchLabel")}" hidden></ul></div>`;
 
-// The left column opens with the finding; an occupation has none, so its entry takes the column for now.
+// The left column opens with the finding; an occupation has none, so its entry takes the column.
 const columnHead = (view, code) => (code && code.length === 4
-  ? panel(view, code)
+  ? card(view, view.occupation(code))
   : `<div class="finding">${finding(view, code).map((line) => `<p>${line}</p>`).join("")}</div>`);
 
 // Under the chart, before the table: the three sources of the page with their marks and notes, what
@@ -128,29 +151,36 @@ function draw() {
 function render() {
   const view = prepare(data, layer);
   const code = selection();
+  // The lead figure tweens when the sentence keeps its shape (whole map to a group, D10); everything
+  // else fades in, by the stylesheet.
+  const prevLead = document.querySelector(".fig-lead");
+  const tweenFrom = shownCode === null && code && code.length === 1 && prevLead ? prevLead.textContent : null;
+  // The chart's svg survives the render: while the level of the chart stays, its rectangles keep
+  // their elements and the fill and stroke transition; when the level changes, they fade in.
+  const keep = document.getElementById("map")?.children ?? [];
   document.documentElement.lang = currentScript() === "cyr" ? "sr-Cyrl" : "sr-Latn";
   document.title = t(STRINGS.siteTitle);
   // The chart is the whole map, or the sub-major groups of a major group (also behind an occupation).
   const chartCode = code && code.length === 4 ? code.slice(0, 2) : code;
-  const chartLevel = chartCode ? fill("chartSubmajors", { group: chartCode[0] }) : ui("chartGroups");
-  const byLayer = layer === "wage" ? ui("byWage") : layer === "model" ? ui("byModel") : ui("byIlo");
-  const year = layer === "wage" ? data.meta.wages.year : data.meta.lfs.year;
   app.innerHTML = runningHead() +
     `<h1 class="title">${t(STRINGS.siteTitle)}</h1><p class="subtitle">${ui("subtitle")}</p>` +
     `<div class="folio"><aside class="column">${columnHead(view, code)}${searchBlock()}${legendHtml(view)}${countsHtml(data)}</aside>` +
     `<section class="figure">${crumbs(code)}` +
-    `<p class="ptitle">${figureNumber(ui("chart"), chartCode)}. ${chartLevel} ${byLayer}, ${year}.</p>` +
+    `<p class="ptitle">${chartCaption(view, chartCode)}</p>` +
     `<div id="map" class="map"></div><p class="chart-note">${chartNote(view, code)}</p>` +
     sourcesBlock() +
-    (code && code.length === 4 ? "" : `<div id="panel">${panel(view, code)}</div>`) +
+    `<div id="panel">${panel(view, code)}</div>` +
     `</section></div>` +
     `<footer class="notes"><p>${ui("areaNote")}</p></footer>` +
     `<section id="method" class="method" hidden aria-label="${ui("methodTitle")}">${methodHtml(data)}</section>` +
     footerHtml(data) +
     `<aside id="source-note" class="source-note" role="note" hidden></aside>`;
+  if (keep.length) document.getElementById("map").replaceChildren(...keep);
+  shownCode = code;
   document.getElementById("search").value = query;
   showResults();
   draw();
+  if (tweenFrom) tweenLead(tweenFrom);
 }
 
 // The note about a source: one sentence, opened beside the mark that called it.
@@ -183,10 +213,15 @@ function toggleNote(markEl) {
   requestAnimationFrame(() => el.classList.add("open"));
 }
 
+// The results are ruled rows: the name, then the code, the ILO score and, when a synonym matched, the synonym.
 function resultsHtml() {
   if (!hits.length) return query ? `<li class="empty">${ui("noResults")}</li>` : "";
-  return hits.map(({ code, via }, k) => `<li role="option" aria-selected="${k === active}"><button data-code="${code}" class="${k === active ? "active" : ""}">` +
-    `${nameOf(find(data.occupations, code).name)} <small>${code}${via ? " › " + escapeHtml(via) : ""}</small></button></li>`).join("");
+  return hits.map(({ code, via }, k) => {
+    const occupation = find(data.occupations, code);
+    return `<li role="option" aria-selected="${k === active}"><button data-code="${code}" class="${k === active ? "active" : ""}">` +
+      `<span class="hit-name">${nameOf(occupation.name)}</span>` +
+      `<small>${code} · ILO ${iloScore(occupation.ilo.score)}${via ? ` › ${escapeHtml(via)}` : ""}</small></button></li>`;
+  }).join("");
 }
 
 function showResults() {

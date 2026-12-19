@@ -74,11 +74,14 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .find input:focus { outline: none; }
 .find kbd { margin-left: auto; font: 700 12px/1 var(--sans); border: 1px solid var(--ink); padding: 3px 6px 2px; }
 .find .hint { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#results { position: absolute; z-index: 6; left: 0; right: 0; top: 100%; margin: 6px 0 0; padding: .25rem; list-style: none; background: var(--paper); border: 1px solid var(--ink); max-height: 20rem; overflow: auto; }
-#results li.empty { padding: .4rem .6rem; color: var(--ink-soft); }
-#results button { display: flex; justify-content: space-between; gap: .75rem; width: 100%; padding: .4rem .6rem; }
-#results button.active, #results button:hover { background: var(--neutral); }
-#results small { color: var(--ink-soft); }
+#results { position: absolute; z-index: 6; left: 0; right: 0; top: 100%; margin: 6px 0 0; padding: 0 .6rem; list-style: none; background: var(--paper); border: 1px solid var(--ink); max-height: 20rem; overflow: auto; }
+#results li { border-top: 1px solid var(--rule); }
+#results li:first-child { border-top: 0; }
+#results li.empty { padding: .4rem 0; color: var(--ink-soft); }
+#results button { display: block; width: 100%; padding: .4rem 0; }
+#results .hit-name, #results small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#results button.active, #results button:hover { color: var(--oxblood); }
+#results small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
 /* The legend that switches the layer: a row holds the layer button and the mark of its source */
 .legend { margin-top: 26px; font-family: var(--sans); }
@@ -158,8 +161,8 @@ button.src:hover, button.src:focus-visible { color: var(--oxblood); }
 .notes button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .notes button:hover, .notes button:focus-visible { color: var(--oxblood); }
 .method { margin: 16px var(--margin) 0; font-size: 14px; max-width: 46rem; }
-.method h2 { font-size: 22px; font-weight: 700; margin: 0 0 .5rem; }
-.method h3 { font-size: 16px; font-weight: 700; margin: 1rem 0 .25rem; }
+.method h3 { font-size: 22px; font-weight: 700; margin: 0 0 .5rem; }
+.method h4 { font-size: 16px; font-weight: 700; margin: 1rem 0 .25rem; }
 .method p { margin: .35rem 0; }
 .method .labels { margin: .5rem 0; }
 .method .labels div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .25rem .75rem; padding: .6rem 0; border-top: 1px solid var(--rule); }
@@ -170,39 +173,27 @@ footer:not(.notes) { margin: 24px var(--margin) 40px; padding-top: 12px; border-
 footer:not(.notes) p { margin: .35rem 0; }
 .error { margin: 2rem var(--margin); border: 1px solid var(--oxblood); padding: 1rem; }
 
-/* The branches of the panel that stay until the tables and the entry of Task 3 */
+/* The entry of an occupation, which takes the left column where the other levels have their finding */
 .hint { color: var(--ink-soft); font-size: .88rem; }
-#panel h2, .column h2 { margin: 0; font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
-#panel h3, .column h3 { margin: 1.1rem 0 .4rem; font-family: var(--sans); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
-#panel > h2, .column > h2 { margin-top: 28px; }
-.figures { display: flex; flex-wrap: wrap; gap: 0 .75rem; font-size: .85rem; color: var(--ink-soft); }
-.figures b { color: var(--ink); font-size: 1rem; }
-.list, .jobs { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .35rem; }
-.row { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; width: 100%; padding: .5rem .65rem .5rem .8rem; border: 1px solid var(--rule); border-left: .45rem solid var(--fill, var(--rule)); text-align: left; }
-.row:hover { border-color: var(--ink); border-left-color: var(--fill, var(--ink)); }
-.row-name { font-weight: 600; }
-.jobs { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
-.job { display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; width: 100%; min-height: 6rem; padding: .6rem; background: var(--fill); border: 1px solid rgba(28, 26, 23, .3); }
-.job:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
-.job-name { font-size: .85rem; line-height: 1.25; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.job-scores { display: flex; gap: .4rem; font-size: .75rem; }
-.job-scores span { padding: 0 .35rem; background: rgba(246, 241, 230, .72); color: var(--ink); }
-.card .crumbs { margin: 0 0 .5rem; }
+.column h2 { margin: 0; font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+.entry .crumbs { margin: 0 0 .5rem; }
+.entry .facts .fig { font-size: 1.5rem; font-weight: 700; color: var(--oxblood); font-variant-numeric: tabular-nums; margin-right: .2rem; }
+.entry .flag { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: .78em; white-space: nowrap; }
 .facts { margin: .75rem 0 0; }
 .facts div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .25rem .75rem; padding: .6rem 0; border-top: 1px solid var(--rule); }
 .facts dt { color: var(--ink-soft); font-size: .85rem; }
 .facts dd { margin: 0; }
-.facts dd b { font-size: 1.5rem; font-weight: 700; margin-right: .2rem; color: var(--oxblood); }
 .facts dd p { margin: .25rem 0 0; font-size: .9rem; }
-.swatch { display: inline-block; width: .8rem; height: .8rem; margin-left: .35rem; border: 1px solid var(--rule); vertical-align: -.1em; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .9rem; }
 .actions button, .actions a { padding: .45rem .85rem; border: 1px solid var(--ink); text-decoration: none; }
 .actions button:hover, .actions a:hover { border-color: var(--oxblood); color: var(--oxblood); }
 .actions .primary { background: var(--oxblood); color: var(--paper); border-color: var(--oxblood); }
 .actions .primary:hover { color: var(--paper); background: #5e1620; }
 .status { margin: .5rem 0 0; font-size: .85rem; color: var(--ink-soft); word-break: break-all; }
-.back { margin: 0 0 .5rem; }
-.back button { padding: 0; color: var(--oxblood); text-decoration: underline; text-underline-offset: .15em; }
+/* The way back of the entry: an underlined text button, no arrows (the typefaces have none) */
+.back { margin: .9rem 0 0; }
+.back button { padding: 0; color: var(--oxblood); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.back button:hover, .back button:focus-visible { color: var(--ink); }
 
 /* Motion (D10): one authored moment per change, all of it gone under reduced motion */
 @keyframes fade-in { from { opacity: 0; } }
@@ -212,7 +203,7 @@ footer:not(.notes) p { margin: .35rem 0; }
 @media (max-width: 1179.98px) {
   .folio { display: grid; grid-template-columns: minmax(0, 1fr); }
   .column, .figure { display: contents; }
-  .finding, .card { order: 1; margin: 0 var(--margin); }
+  .finding, .entry { order: 1; margin: 0 var(--margin); }
   .find { order: 2; margin: 26px var(--margin) 0; }
   .legend { order: 3; margin: 26px var(--margin) 0; }
   .crumbs { order: 4; margin: 32px var(--margin) 0; }

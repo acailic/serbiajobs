@@ -36,8 +36,10 @@ function wholeMap(view) {
       .sort((a, b) => b.wage_annual_mean - a.wage_annual_mean);
     if (!ranked.length) return [root(true)];
     const best = ranked[0];
+    // The named figure carries the one mark itself, so the lead rides without one (one mark per figure).
     return [say("findingTopWage", { wageYear: view.data.meta.wages.year,
-      value: named(best, lead(wage(best.wage_annual_mean), "rzs"), "rzs"), flag: lowWage(best) ? FLAG() : "" }), root()];
+      value: named(best, `<span class="fig-lead">${wage(best.wage_annual_mean)}</span>`, "rzs"),
+      flag: lowWage(best) ? FLAG() : "" }), root()];
   }
   const ranked = view.data.groups.map((group) => [group, view.value(group)]).filter(([, value]) => !missing(value))
     .sort((a, b) => b[1] - a[1]);

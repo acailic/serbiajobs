@@ -4,39 +4,65 @@ import { STRIP_WIDTH, layout } from "./treemap.js";
 // members: [{code, employed}] → one tile each, sized by the number of employed.
 // describe: {mapLabel, selected, fill(tile), label(tile), text(tile), strip}. The tile whose code is `selected`
 // is marked. onOpen(code) opens a tile.
+// The tiles are joined by their code: when the caller keeps the svg (same level of the chart), the
+// rectangles persist and their fill and stroke transition; new rectangles — a changed level — fade in,
+// both by the stylesheet (D10).
 export function drawMap(d3, container, members, describe, onOpen) {
   // The chart gets its height from the stylesheet (D3); the drawing follows the box it finds.
   const width = Math.max(300, container.clientWidth || 720);
   const height = Math.max(240, container.clientHeight || 420);
   const tiles = layout(d3, members.map((member) => ({ code: member.code, value: member.employed })), width, height);
-  container.replaceChildren();
-  const svg = d3.select(container).append("svg")
-    .attr("viewBox", `0 0 ${width} ${height}`).attr("class", "map-svg")
-    .attr("role", "group").attr("aria-label", describe.mapLabel);
-  svg.append("defs").append("pattern").attr("id", "stripes")
-    .attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")
-    .append("line").attr("y2", 6).attr("stroke", "rgba(28, 26, 23, .4)").attr("stroke-width", 2);
-  const tooltip = d3.select(container).append("div").attr("class", "tooltip").attr("hidden", "");
 
-  const tile = svg.selectAll("g.tile").data(tiles).join("g")
+  let svg = container.querySelector("svg.map-svg");
+  if (!svg) {
+    container.replaceChildren();
+    svg = d3.select(container).append("svg")
+      .attr("viewBox", `0 0 ${width} ${height}`).attr("class", "map-svg")
+      .attr("role", "group").attr("aria-label", describe.mapLabel).node();
+    d3.select(svg).append("defs").append("pattern").attr("id", "stripes")
+      .attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")
+      .append("line").attr("y2", 6).attr("stroke", "rgba(28, 26, 23, .4)").attr("stroke-width", 2);
+  } else {
+    d3.select(svg).attr("viewBox", `0 0 ${width} ${height}`).attr("aria-label", describe.mapLabel);
+  }
+  const tooltip = d3.select(container.querySelector(".tooltip") ??
+    d3.select(container).append("div").attr("class", "tooltip").attr("hidden", "").node());
+
+  const tile = d3.select(svg).selectAll("g.tile").data(tiles, (d) => d.code).join(
+    (enter) => {
+      const g = enter.append("g").attr("tabindex", 0).attr("role", "button");
+      g.append("rect");
+      g.append("foreignObject").append("xhtml:div").attr("class", "tile-label");
+      g.append("text").attr("class", "strip-label");
+      return g;
+    },
+    (update) => update,
+    (exit) => exit.remove()
+  )
     .attr("class", (d) => `tile${d.strip ? " strip" : ""}${d.code === describe.selected ? " selected" : ""}`)
     .attr("transform", (d) => `translate(${d.x},${d.y})`)
-    .attr("tabindex", 0).attr("role", "button").attr("aria-label", (d) => describe.text(d));
-  tile.append("rect").attr("width", (d) => d.width).attr("height", (d) => d.height).attr("fill", (d) => describe.fill(d));
+    .attr("aria-label", (d) => describe.text(d));
+
+  tile.select("rect").attr("width", (d) => d.width).attr("height", (d) => d.height).attr("fill", (d) => describe.fill(d));
   // A tile too small for its label has no label; the tooltip says everything on hover.
-  tile.filter((d) => !d.strip && d.width >= 72 && d.height >= 48).append("foreignObject")
-    .attr("x", 6).attr("y", 6).attr("width", (d) => d.width - 12).attr("height", (d) => d.height - 12)
-    .append("xhtml:div").attr("class", "tile-label")
-    .style("color", (d) => describe.ink(d))
-    .html((d) => describe.label(d));
-  tile.filter((d) => d.strip && d.height >= 120).append("text").attr("class", "strip-label")
-    .attr("transform", `translate(${STRIP_WIDTH - 3}, ${height - 8}) rotate(-90)`).text(describe.strip);
+  tile.select("foreignObject")
+    .attr("display", (d) => (!d.strip && d.width >= 72 && d.height >= 48 ? null : "none"))
+    .attr("x", 6).attr("y", 6)
+    .attr("width", (d) => Math.max(0, d.width - 12)).attr("height", (d) => Math.max(0, d.height - 12))
+    .select("div").style("color", (d) => describe.ink(d)).html((d) => describe.label(d));
+  tile.select("text")
+    .attr("display", (d) => (d.strip && d.height >= 120 ? null : "none"))
+    .attr("transform", `translate(${STRIP_WIDTH - 3}, ${height - 8}) rotate(-90)`)
+    .text(describe.strip);
 
   // A click or a key on the source mark inside a tile belongs to the mark, never to the tile:
   // the mark opens the note of its source, and the tile must not open with it — nor show its tooltip.
   const fromMark = (event) => Boolean(event.target.closest(".src"));
   const move = (event, d) => {
-    if (fromMark(event)) return;
+    if (fromMark(event)) {
+      tooltip.attr("hidden", "");  // over the mark the tile's tooltip hides, so the note can be read
+      return;
+    }
     const [x, y] = d3.pointer(event, container);
     tooltip.attr("hidden", null).text(describe.text(d))
       .style("left", x > width / 2 ? "" : `${x + 14}px`)
