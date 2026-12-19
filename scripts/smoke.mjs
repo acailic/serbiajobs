@@ -2,6 +2,7 @@
 // Run: NODE_PATH=$(npm root -g) node scripts/smoke.mjs        (needs the playwright package and a Chromium)
 import { spawn } from "node:child_process";
 import { readdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
@@ -17,6 +18,10 @@ const check = (name, ok, detail = "") => {
   results.push(ok);
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok || !detail ? "" : ` — ${detail}`}`);
 };
+// The published numbers, for the checks that compare the page against what the sources state.
+const DATA = JSON.parse(readFileSync(new URL("../site/data.json", import.meta.url), "utf8"));
+const PRINTED = new Intl.NumberFormat("de-DE");  // thousands separated by a dot, as numbers are written in Serbian
+const publishedEmployed = (member) => PRINTED.format(Math.round(member.employed / 100) * 100);
 
 // The newest Chromium in Playwright's cache, whichever version of Playwright put it there.
 // CHROMIUM_BUILD=chrome or CHROMIUM_BUILD=shell pins one of the two kinds; the headless shell of a
@@ -45,6 +50,19 @@ const watch = (page) => {
   page.on("pageerror", (error) => problems.push(String(error)));
   page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
 };
+// M2, on every page the smoke opens: the heading order from h1 skips no level (h1, then h2, then
+// h3 or h4 under it).
+const headingProblems = [];
+const headingOrder = (scope) => scope.evaluate(() => {
+  const levels = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => Number(h.tagName[1]));
+  let previous = null;
+  for (const level of levels) {
+    if (previous === null) { if (level !== 1) return `the first heading is h${level}`; }
+    else if (level > previous + 1) return `h${previous} is followed by h${level}`;
+    previous = level;
+  }
+  return levels.length ? null : "no headings at all";
+});
 // A goto whose target differs from the current address only by the fragment can be same-document in
 // Chromium and keep the old level, so the fragment the path asks for is pinned in the page itself.
 const open = async (page, path) => {
@@ -54,11 +72,22 @@ const open = async (page, path) => {
     if (location.hash !== fragment) location.hash = fragment;
   }, wanted);
   await page.waitForSelector(".tile", { timeout: 10000 });
+  const skipped = await headingOrder(page);
+  if (skipped) headingProblems.push(`${path}: ${skipped}`);
 };
 const hash = (page) => page.evaluate(() => location.hash);
 const text = (page, selector) => page.locator(selector).innerText();
 // The text as written: innerText applies the CSS uppercase of the running head and the legend rows.
 const rawText = (page, selector) => page.locator(selector).first().evaluate((el) => el.textContent);
+const waitLayer = (scope, layer) => scope.waitForFunction(
+  (l) => document.querySelector(`.legend-row.is-active .legend-layer[data-layer='${l}']`) !== null, layer);
+// M4: the note closes on a scroll of the window, and the browser's own scroll-into-view before a
+// click is such a scroll — so a check that opens or toggles a note brings its mark into view first,
+// while the note is closed, and lets the scroll settle before it clicks.
+const bringIntoView = async (scope, selector) => {
+  await scope.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: "center" }), selector);
+  await scope.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+};
 
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
@@ -110,20 +139,40 @@ try {
     });
   });
   const before = await page.textContent(".fig-lead");
+  const tileLabel = await page.locator(".tile >> nth=1").getAttribute("aria-label");
+  const expected = /([\d.]+) zaposlenih/.exec(tileLabel)?.[1] ?? "";  // the published number the lead must settle at
   await page.click(".tile >> nth=1");
-  const mid = await page.evaluate(async (start) => {
-    for (let waited = 0; waited <= 360; waited += 40) {
-      await new Promise((resolve) => setTimeout(resolve, 40));
+  const mid = await page.evaluate((start) => new Promise((resolve) => {
+    const t0 = performance.now();
+    let dim = 1, firstChanged = "";
+    const tick = () => {  // across the whole roll: the first changed text, the lowest opacity
+      const box = document.querySelector(".finding .fig.is-rolling");
+      if (box) dim = Math.min(dim, Number(getComputedStyle(box).opacity));
       const now = document.querySelector(".fig-lead")?.textContent ?? "";
-      if (now !== start) return now;
-    }
-    return document.querySelector(".fig-lead")?.textContent ?? "";
-  }, before);
+      if (!firstChanged && now !== start) firstChanged = now;
+      if (performance.now() - t0 < 400) requestAnimationFrame(tick);
+      else resolve({ text: firstChanged || now, dim });
+    };
+    requestAnimationFrame(tick);
+  }), before);
   await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel tr[data-code]").length === 6);
-  await page.waitForTimeout(450);  // the tween of the lead runs 400 ms
+  // No fixed wait (M7): the roll is over when the class goes, the dim when the opacity is back.
+  await page.waitForFunction(() => document.querySelector(".finding .fig.is-rolling") === null);
+  await page.waitForFunction(() => {
+    const box = document.querySelector(".finding .fig");
+    return box !== null && getComputedStyle(box).opacity === "1";
+  });
   const after = await page.textContent(".fig-lead");
   check("the lead figure tweens its digits when the sentence keeps its shape",
-    mid !== "" && mid !== before && mid !== after, `${before} → ${mid} → ${after}`);
+    mid.text !== "" && mid.text !== before && mid.text !== after, `${before} → ${mid.text} → ${after}`);
+  const settled = await page.evaluate(() => {
+    const box = document.querySelector(".finding .fig");
+    return { opacity: getComputedStyle(box).opacity, mark: Boolean(box.querySelector(".src")),
+      text: document.querySelector(".fig-lead").textContent };
+  });
+  check("while the digits roll the lead and its mark are dimmed; they settle at the published value, its mark present, both at full opacity (M7)",
+    mid.dim < 1 && settled.opacity === "1" && settled.mark && settled.text === expected,
+    `dim ${mid.dim.toFixed(2)}, settled ${JSON.stringify(settled)}, published ${expected}`);
   check("on a level change the chart's rectangles fade in from below full opacity and settle at 1",
     await page.evaluate(() => window.__fade));
 
@@ -214,6 +263,35 @@ try {
     (await page.evaluate(() => document.querySelector(".tile rect").getAttribute("fill"))) !== (await page.evaluate(() => window.__fill)) &&
     (await page.evaluate(() => window.__blend)));
   await page.click("[data-layer='ilo']");
+  // M3: on keyboard focus the darkest tile of each layer outlines itself at 2 px in its own label
+  // colour — the colour the label on that fill is set in — at full strength within one frame.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const layer of ["ilo", "model"]) {
+    await open(page, "index.html");
+    await page.click(`[data-layer='${layer}']`);
+    await waitLayer(page, layer);
+    const target = await page.evaluate(async (layerName) => {
+      const { STEPS, textColor } = await import("./js/treemap.js");
+      const order = STEPS[layerName];  // light → dark
+      let best = -1, bestStep = -1, ink = "";
+      [...document.querySelectorAll(".tile rect")].forEach((r, k) => {
+        const step = order.indexOf(r.getAttribute("fill"));
+        if (step > bestStep) { bestStep = step; best = k; ink = textColor(r.getAttribute("fill")); }
+      });
+      const rgb = (hex) => `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
+      return { index: best, ink: rgb(ink) };
+    }, layer);
+    await page.locator(".tile").nth(target.index).focus();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const ring = await page.evaluate(() => {
+      const c = getComputedStyle(document.querySelector(".tile:focus rect"));
+      return { stroke: c.stroke, width: c.strokeWidth, property: c.transitionProperty };
+    });
+    check(`on ${layer} the darkest tile at keyboard focus is outlined 2 px in its own label colour, without a stroke transition (M3)`,
+      ring.stroke === target.ink && ring.width === "2px" && !ring.property.includes("stroke"),
+      `expected ${target.ink}, got ${JSON.stringify(ring)}`);
+  }
+  await page.evaluate(() => document.activeElement?.blur?.());
 
   // The wage of group 6 is printed in parentheses in the bulletin: it is less reliable and says so everywhere.
   await open(page, "index.html");
@@ -251,9 +329,29 @@ try {
   check("the search finds a name in any script and without diacritics, and shows the synonym that matched",
     found.includes("2514") && found.includes("Programeri aplikacija") && found.includes("2512 · ILO") &&
     found.includes("› Programer"), found);
+  // I1: the input is the combobox of the list — expanded while results are shown, naming the active
+  // option, and the option the arrows move is the one aria-selected.
+  const combo = () => page.evaluate(() => {
+    const input = document.getElementById("search");
+    return { expanded: input.getAttribute("aria-expanded"), active: input.getAttribute("aria-activedescendant"),
+      selected: [...document.querySelectorAll("#results li")].filter((li) => li.dataset.code).map((li) => li.getAttribute("aria-selected")) };
+  });
+  const atOpen = await combo();
+  check("the open list is the search combobox's: expanded, its first option named and selected (I1)",
+    atOpen.expanded === "true" && atOpen.active === "result-0" && atOpen.selected[0] === "true", JSON.stringify(atOpen));
+  await page.keyboard.press("ArrowDown");
+  const second = await combo();
+  await page.keyboard.press("ArrowDown");
+  const third = await combo();
+  check("aria-activedescendant follows the active option through two ArrowDown presses (I1)",
+    second.active === "result-1" && third.active === "result-2" && third.selected[2] === "true",
+    JSON.stringify([second, third]));
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => location.hash.length > 2 && document.getElementById("results").hidden);
   check("Enter opens the first result and closes the list", (await hash(page)) !== "" && !(await page.locator("#results").isVisible()), await hash(page));
+  const closed = await combo();
+  check("with the list closed the combobox says so and names no option (I1)",
+    closed.expanded === "false" && closed.active === null, JSON.stringify(closed));
 
   // Every hit is a ruled row with the name, the code and the ILO score; "konobar" is found in both scripts.
   await open(page, "index.html");
@@ -263,6 +361,10 @@ try {
   const konobar = await text(page, "#results");
   check("the search finds konobar and shows its code and ILO score",
     konobar.includes("5131") && konobar.includes("ILO"), konobar);
+  // The option carries its own click (I1): no button sits inside it, so the click lands on the li.
+  await page.click("#results li[data-code] >> nth=0");
+  await page.waitForFunction(() => location.hash.length > 2 && document.getElementById("results").hidden);
+  check("a click on an option itself opens it, with no button inside the option", true, await hash(page));
   await open(page, "index.html?script=cyr");
   await page.keyboard.press("/");
   await page.keyboard.type(toCyrillic("konobar"));  // Cyrillic is generated, never typed by hand
@@ -281,6 +383,9 @@ try {
   check("behind the entry the table of the sub-major group stands, with the open occupation's row marked",
     (await text(page, "#panel caption")).startsWith("Tabela 1.25.") &&
     (await page.locator('#panel tr.is-selected[data-code="2512"]').count()) === 1);
+  // Missing check (5): behind an occupation the chart keeps the number of its sub-major group.
+  check("behind an occupation the chart's caption is Grafikon 1.<sub-major>",
+    (await text(page, ".ptitle")).startsWith("Grafikon 1.25."), await text(page, ".ptitle"));
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: ORIGIN });
   await page.click("#share");
   await page.waitForFunction(() => document.getElementById("share-status").textContent.length > 0);
@@ -295,6 +400,14 @@ try {
   check("Esc closes the card", true);
   await open(page, "index.html#/zzz");
   check("an unknown address shows the plain map", (await page.locator(".tile").count()) === 10 && (await page.locator(".crumbs").count()) === 0);
+
+  // From a level with a finding into an occupation: the entry replaces the finding, which has no
+  // lead to roll (F11) — the stale tween query must leave nothing behind on the page.
+  await open(page, "index.html#/25");
+  await page.click("#panel .name >> nth=0");
+  await page.waitForFunction(() => location.hash.length === 6 && document.querySelector(".column .entry") !== null);
+  check("opening an occupation from a level with a finding leaves no tween of the lead behind (the entry has none)",
+    await page.evaluate(() => document.querySelector(".is-tweened") === null), await hash(page));
 
   await page.click("#open-method");
   await page.waitForFunction(() => !document.getElementById("method").hidden);
@@ -342,7 +455,9 @@ try {
   await page.waitForFunction(() => !document.querySelector("#map .tooltip").hidden);
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => location.hash === "#/2" && document.querySelector("#panel .sheet") !== null);
-  await page.waitForTimeout(300);  // let the frame after the render settle
+  // No fixed wait (F10): the frames after the render settle the browser's synthetic re-dispatch,
+  // so two painted frames are the condition the state below relies on.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const tipState = await page.evaluate(() => {
     const tip = document.querySelector("#map .tooltip");
     return tip ? (tip.hidden ? "hidden" : `shown: ${tip.textContent.slice(0, 24)}`) : "no tooltip";
@@ -363,6 +478,7 @@ try {
 
   // The note on a source: it opens beside the mark and closes when the mark is tapped again.
   await open(page, "index.html");
+  await bringIntoView(page, ".sheet .src[data-source='rzs']");
   await page.click(".sheet .src[data-source='rzs']");
   await page.waitForFunction(() => !document.getElementById("source-note").hidden);
   const noteText = await text(page, "#source-note");
@@ -372,6 +488,42 @@ try {
   await page.click(".sheet .src[data-source='rzs']");
   await page.waitForFunction(() => document.getElementById("source-note").hidden);
   check("tapping the same mark again closes the note", true);
+
+  // M4: the note belongs to the mark's one place — a scroll of the window closes it, a resize only
+  // when the width changes (a phone's address bar changes the height alone).
+  await bringIntoView(page, ".sheet .src[data-source='rzs']");
+  await page.click(".sheet .src[data-source='rzs']");
+  await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+  await page.mouse.wheel(0, 120);
+  await page.waitForFunction(() => document.getElementById("source-note").hidden);
+  check("a scroll of the window closes the note about a source (M4)", true);
+  await bringIntoView(page, ".sheet .src[data-source='rzs']");
+  await page.click(".sheet .src[data-source='rzs']");
+  await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+  const box = await page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  await page.setViewportSize({ width: box.w, height: box.h + 120 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const keptOpen = await page.evaluate(() => !document.getElementById("source-note").hidden);
+  await page.setViewportSize({ width: box.w - 120, height: box.h + 120 });
+  await page.waitForFunction(() => document.getElementById("source-note").hidden);
+  check("a resize that changes only the height keeps the note open; a change of the width closes it (M4)",
+    keptOpen, `kept open after the height change: ${keptOpen}`);
+
+  // M5: with the focus in the search and an empty query, Escape goes on to the document's order —
+  // the note first; with a query it clears the query as before.
+  await bringIntoView(page, ".sheet .src[data-source='rzs']");
+  await page.click(".sheet .src[data-source='rzs']");
+  await page.waitForFunction(() => !document.getElementById("source-note").hidden);
+  await page.keyboard.press("/");
+  check("/ moves the focus to the search box", await page.evaluate(() => document.activeElement.id === "search"));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.getElementById("source-note").hidden);
+  check("Escape in an empty search closes an open note: the document's order goes on (M5)", true);
+  await page.keyboard.type("konobar");
+  await page.waitForFunction(() => !document.getElementById("results").hidden);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.getElementById("search").value === "" && document.getElementById("results").hidden);
+  check("Escape with a query clears the query and closes the list", true);
 
   // The first viewport at 1440 × 900 and the fonts of the site.
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -420,6 +572,8 @@ try {
   const own = [];  // the requests of one page at a time
   page.on("request", (request) => own.push(request.url()));
   await page.goto(`${ORIGIN}/z/2512.html`, { waitUntil: "networkidle" });
+  const staticSkipped = await headingOrder(page);
+  if (staticSkipped) headingProblems.push(`z/2512.html: ${staticSkipped}`);
   check("the static page has the title and the description, links to the map, and no button of a script",
     (await page.title()).endsWith("— AI i zanimanja u Srbiji") &&
     (await page.locator('meta[name="description"]').getAttribute("content")).includes("Izloženost po ILO-u") &&
@@ -488,9 +642,6 @@ try {
     }
     return bad.slice(0, 3);
   });
-
-  const waitLayer = (scope, layer) => scope.waitForFunction(
-    (l) => document.querySelector(`.legend-row.is-active .legend-layer[data-layer='${l}']`) !== null, layer);
 
   // The switch of the script offers the other script, written in that other script (fix round B1):
   // "Ćirilica" in Cyrillic letters on the Latin page, "Latinica" in Latin letters on the Cyrillic
@@ -723,8 +874,10 @@ try {
   }
 
   // The same layout in Cyrillic (fix round A4): the tile fit and the margins at a phone and at a
-  // desk, on the whole map and on a major group.
+  // desk, on the whole map and on a major group. The desk width of the full table is in the list
+  // (F3): the ZARADA clip of the Cyrillic headings lived exactly there.
   for (const [width, height, path] of [[360, 740, "index.html?script=cyr"], [1280, 900, "index.html?script=cyr"],
+    [1440, 900, "index.html?script=cyr"], [1440, 900, "index.html#/2?script=cyr"],
     [360, 740, "index.html#/2?script=cyr"], [1280, 900, "index.html#/2?script=cyr"]]) {
     await page.setViewportSize({ width, height });
     await open(page, path);
@@ -830,8 +983,13 @@ try {
   await page.evaluate(() => { location.hash = "#/2"; });
   await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel tr[data-code]").length === 6);
   for (let k = 0; k < 8; k++) { reducedLead.push(await page.textContent(".fig-lead")); await page.waitForTimeout(50); }
-  check("with reduced motion the lead figure shows its final value at once, without tweening",
-    new Set(reducedLead).size === 1 && reducedLead[0] !== "", reducedLead.join(" → "));
+  const reducedDim = await page.evaluate(() => {
+    const box = document.querySelector(".finding .fig");
+    return { rolling: document.querySelector(".finding .fig.is-rolling") !== null, opacity: box ? getComputedStyle(box).opacity : "" };
+  });
+  check("with reduced motion the lead figure shows its final value at once, without tweening, and nothing dims (M7)",
+    new Set(reducedLead).size === 1 && reducedLead[0] !== "" && !reducedDim.rolling && reducedDim.opacity === "1",
+    `${reducedLead.join(" → ")}; ${JSON.stringify(reducedDim)}`);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "index.html");  // a fresh page: the finding of the navigation above was tweened, not faded
   const timed = await page.evaluate(() => {
@@ -1014,6 +1172,17 @@ try {
     });
     check(`at ${width} the whole-map sheet is a table of columns (a panel of ${table.cw} px) and does not overflow`,
       table.heads.every((d) => d === "table-cell") && table.before === "none" && table.over <= 0, JSON.stringify(table));
+    if (width === 1280) {  // F6: the absence sentences read quieter than the figures beside them
+      const absent = await page.evaluate(() => {
+        const el = document.querySelector(".sheet td .absent");
+        if (!el) return null;
+        const c = getComputedStyle(el);
+        return { text: el.textContent, style: c.fontStyle, weight: c.fontWeight, color: c.color, size: c.fontSize };
+      });
+      check("at 1280 the compact table's absence sentences are italic, soft ink, not bold, quieter than the figures",
+        absent !== null && absent.style === "italic" && absent.weight === "400" && absent.color === "rgb(93, 87, 76)",
+        JSON.stringify(absent));
+    }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, "index.html");
@@ -1037,10 +1206,19 @@ try {
   await tp.tap(".tile .src >> nth=0");
   await tp.waitForFunction(() => !document.getElementById("source-note").hidden);
   const tappedMark = (await hash(tp)) === "" && (await tp.evaluate(() => document.getElementById("source-note").textContent.length)) > 0;
+  await tp.keyboard.press("/");
+  await tp.keyboard.type("konobar");
+  await tp.waitForFunction(() => !document.getElementById("results").hidden);
+  await tp.tap("#results li[data-code] >> nth=0");
+  await tp.waitForFunction(() => location.hash.length > 2 && document.getElementById("results").hidden);
+  const touchedResult = (await hash(tp)).length > 2;
   await touch.close();
-  check("a tap opens a tile with the tooltip hidden; a tap on a tile's mark opens the note and not the tile",
-    tipAfterTap && tappedMark, `tooltip hidden: ${tipAfterTap}, note without opening: ${tappedMark}`);
+  check("a tap opens a tile with the tooltip hidden; a tap on a tile's mark opens the note and not the tile; a tap on a result option opens it (I1)",
+    tipAfterTap && tappedMark && touchedResult, `tooltip hidden: ${tipAfterTap}, note without opening: ${tappedMark}, option opened: ${touchedResult}`);
 
+  // M2, the sweep's verdict: no page the smoke opened skipped a heading level from h1.
+  check("no page of the smoke skips a heading level from h1 (M2)", headingProblems.length === 0,
+    headingProblems.join(" | "));
   check("no error in the browser's console", problems.length === 0, problems.join(" | "));
 } finally {
   await browser.close();
