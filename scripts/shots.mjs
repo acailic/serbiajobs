@@ -52,15 +52,20 @@ const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "1
 await new Promise((resolve) => setTimeout(resolve, 800));
 
 // The newest Chromium in Playwright's cache, whichever version of Playwright put it there.
+// CHROMIUM_BUILD=chrome or CHROMIUM_BUILD=shell pins one of the two kinds; the headless shell of a
+// version sorts after the full browser of the same version, so the default prefers the shell.
+const BUILD = process.env.CHROMIUM_BUILD;
 async function chromiumPath() {
   const root = join(homedir(), ".cache", "ms-playwright");
   const folders = await readdir(root).catch(() => []);
-  const binaries = folders.flatMap((folder) => {
-    if (folder.startsWith("chromium_headless_shell-")) return [join(root, folder, "chrome-headless-shell-linux64/chrome-headless-shell")];
-    if (folder.startsWith("chromium-")) return [join(root, folder, "chrome-linux64/chrome")];
-    return [];
-  });
-  return binaries.sort().at(-1);
+  const shells = [], full = [];
+  for (const folder of folders) {
+    if (folder.startsWith("chromium_headless_shell-")) shells.push(join(root, folder, "chrome-headless-shell-linux64/chrome-headless-shell"));
+    if (folder.startsWith("chromium-")) full.push(join(root, folder, "chrome-linux64/chrome"));
+  }
+  if (BUILD === "chrome") return full.sort().at(-1);
+  if (BUILD === "shell") return shells.sort().at(-1);
+  return [...shells, ...full].sort().at(-1);
 }
 
 const browser = await chromium.launch({ executablePath: await chromiumPath() });

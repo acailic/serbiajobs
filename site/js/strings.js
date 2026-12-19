@@ -9,6 +9,7 @@ export const STRINGS = {
   tagline: "Mapa tržišta rada Srbije obojena po izloženosti veštačkoj inteligenciji.",
   searchLabel: "Pretraga zanimanja",
   searchPlaceholder: "Traži zanimanje, bilo kojim pismom…",
+  searchPlaceholderShort: "Traži zanimanje…",
   searchHint: "Kucaj „/“ za pretragu.",
   noResults: "Ništa ne odgovara.",
   layerLabel: "Boja pokazuje",

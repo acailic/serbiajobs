@@ -27,7 +27,7 @@ const word = (label, printed) => (printed.toLowerCase().includes(label.toLowerCa
 // One cell of a sheet: its printed value, its flag, and the word of its column for a phone.
 const cell = (value, absent, format, label, flag = "") => {
   const printed = missing(value) ? absent : format(value);
-  return `<td class="n"${word(label, printed)}>${printed}${flag}</td>`;
+  return `<td role="cell" class="n"${word(label, printed)}>${printed}${flag}</td>`;
 };
 const ILO = () => "ILO";  // the protected name stays Latin in both scripts
 
@@ -73,7 +73,7 @@ export function prepare(data, layer) {
 const cellFlag = (low) => (low ? `<i class="flag">${ui("lessReliable")}</i>` : "");
 // A row of a sheet: the whole row carries the code, and the row of the open level is marked.
 const trOpen = (member, selection) =>
-  `<tr data-code="${member.code}"${member.code === selection ? " class=\"is-selected\"" : ""}>`;
+  `<tr role="row" data-code="${member.code}"${member.code === selection ? " class=\"is-selected\"" : ""}>`;
 const nameButton = (member) => `<button type="button" class="name" data-code="${member.code}">${nameOf(member.name)}</button>`;
 // The values of both score layers, whatever the layer of the page: the sheets always show them.
 const scoreViews = (view) => {
@@ -84,21 +84,21 @@ const scoreViews = (view) => {
 // The sheet under the chart at the whole map: one row per major group, the marks in the column headings.
 function sheet(view) {
   const views = scoreViews(view);
-  const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
-    `<th scope="col" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
-    `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
-    `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th>` +
-    `<th scope="col" class="n">${ui("layerWage")} ${mark("rzs")}</th></tr></thead>`;
+  const head = `<thead><tr><th scope="col" role="columnheader">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerModel")} ${mark("model")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerWage")} ${mark("rzs")}</th></tr></thead>`;
   const rows = view.data.groups.map((member) => {
     const ilo = views.ilo.value(member);
     const model = views.model.value(member);
     return trOpen(member, null) +
-      `<td class="n">${member.code}</td>` +
-      `<td>${nameButton(member)}</td>` +
-      cell(member.employed, ui("notPublished"), employed, ui("employedColumn"), cellFlag(member.reliability === "low")) +
+      `<td role="cell" class="n">${member.code}</td>` +
+      `<td role="cell">${nameButton(member)}</td>` +
+      cell(member.employed, ui("notPublished"), employed, `${ui("employedColumn")} ${RZS()}`, cellFlag(member.reliability === "low")) +
       cell(ilo, ui("noScore"), (value) => String(Math.round(value)), ILO()) +
       cell(model, ui("noModelScore"), decimal, MODEL()) +
-      cell(member.wage_annual_mean, ui("notPublished"), wage, ui("layerWage"), cellFlag(member.wage_reliability === "low")) +
+      cell(member.wage_annual_mean, ui("notPublished"), wage, `${ui("layerWage")} ${RZS()}`, cellFlag(member.wage_reliability === "low")) +
       `</tr>`;
   }).join("");
   return sheetHtml(null, ui("tableGroups"), head, rows);
@@ -107,17 +107,17 @@ function sheet(view) {
 // The sheet of a major group: its sub-major groups, the same without the wage.
 function groupSheet(view, group, selection) {
   const views = scoreViews(view);
-  const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
-    `<th scope="col" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
-    `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
-    `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
+  const head = `<thead><tr><th scope="col" role="columnheader">${ui("code")}</th><th scope="col">${ui("name")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("employedColumn")} ${mark("rzs")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
   const rows = view.submajorsOf(group.code).map((member) => {
     const ilo = views.ilo.value(member);
     const model = views.model.value(member);
     return trOpen(member, selection) +
-      `<td class="n">${member.code}</td>` +
-      `<td>${nameButton(member)}</td>` +
-      cell(member.employed, ui("notPublished"), employed, ui("employedColumn"), cellFlag(member.reliability === "low")) +
+      `<td role="cell" class="n">${member.code}</td>` +
+      `<td role="cell">${nameButton(member)}</td>` +
+      cell(member.employed, ui("notPublished"), employed, `${ui("employedColumn")} ${RZS()}`, cellFlag(member.reliability === "low")) +
       cell(ilo, ui("noScore"), (value) => String(Math.round(value)), ILO()) +
       cell(model, ui("noModelScore"), decimal, MODEL()) +
       `</tr>`;
@@ -127,23 +127,26 @@ function groupSheet(view, group, selection) {
 
 // The sheet of a sub-major group: its occupations, sorted by the ILO score from the highest.
 function submajorSheet(view, submajor, selection) {
-  const head = `<thead><tr><th scope="col">${ui("code")}</th><th scope="col">${ui("occupationColumn")}</th>` +
-    `<th scope="col" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
-    `<th scope="col" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
+  const head = `<thead><tr><th scope="col" role="columnheader">${ui("code")}</th><th scope="col">${ui("occupationColumn")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerIlo")} ${mark("ilo")}</th>` +
+    `<th scope="col" role="columnheader" class="n">${ui("layerModel")} ${mark("model")}</th></tr></thead>`;
   const rows = view.occupationsOf(submajor.code).map((occupation) => {
     const ilo = String(iloScore(occupation.ilo.score));
     const model = occupation.llm ? String(occupation.llm.score) : ui("noModelScore");
     return trOpen(occupation, selection) +
       `<td class="n">${occupation.code}</td>` +
       `<td>${nameButton(occupation)}</td>` +
-      `<td class="n"${word(ILO(), ilo)}>${ilo}</td>` +
-      `<td class="n"${word(MODEL(), model)}>${model}</td></tr>`;
+      `<td role="cell" class="n"${word(ILO(), ilo)}>${ilo}</td>` +
+      `<td role="cell" class="n"${word(MODEL(), model)}>${model}</td></tr>`;
   }).join("");
   return sheetHtml(submajor.code, fill("tableOccupations", { code: submajor.code }), head, rows);
 }
 
+// The roles are written out, because the ruled rows of a phone set display: block on the table's
+// boxes and the explicit roles keep the table real for assistive technology (fix round B6).
 const sheetHtml = (code, caption, head, rows) =>
-  `<table class="sheet"><caption>${figureNumber(ui("table"), code)}. ${caption}</caption>${head}<tbody>${rows}</tbody></table>`;
+  `<table class="sheet" role="table"><caption>${figureNumber(ui("table"), code)}. ${caption}</caption>` +
+  `<thead role="rowgroup">${head}</thead><tbody role="rowgroup">${rows}</tbody></table>`;
 
 // The counts of the classification, ruled, as the sketch shows them in the left column.
 export function countsHtml(data) {

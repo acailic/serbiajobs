@@ -5,7 +5,7 @@ import { toCyrillic } from "../../site/js/script.js";
 import { both, sample } from "./sample.js";
 
 const data = sample();
-const rows = (html) => (html.match(/<tr data-code/g) || []).length;
+const rows = (html) => (html.match(/<tr[^>]*data-code/g) || []).length;
 
 test("Text from the data is escaped before it is put into the page", () => {
   assert.equal(escapeHtml(`<a href="x">&'`), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
@@ -30,7 +30,7 @@ test("The value of a tile is the mean of the occupations inside it; a wage belon
 
 test("The whole map lists the major groups in a sheet: one row per group, the sources in the headings", () => {
   const html = panel(prepare(data, "ilo"), null);
-  assert.ok(html.includes("<table class=\"sheet\">"));
+  assert.ok(html.includes("<table class=\"sheet\" role=\"table\">"));
   assert.ok(html.includes("Glavne grupe zanimanja: broj zaposlenih, ocene i zarada"));
   assert.ok(html.includes('data-code="2"') && html.includes("Stručnjaci i umetnici"));
   assert.equal(rows(html), 2);  // one row per major group
@@ -38,11 +38,11 @@ test("The whole map lists the major groups in a sheet: one row per group, the so
   assert.ok(html.includes(">55</td>"));    // the ILO average, a bare value
   assert.ok(html.includes("5,3</td>"));    // the model average, one decimal with a comma
   assert.ok(html.includes("2.000.000</td>"));
-  assert.ok(html.includes("<td class=\"n\" data-label=\"Zaposleni\">600<i class=\"flag\">manje pouzdano</i></td>"));  // group 9, flagged
+  assert.ok(html.includes("<td role=\"cell\" class=\"n\" data-label=\"Zaposleni RZS\">600<i class=\"flag\">manje pouzdano</i></td>"));  // group 9, flagged
   assert.ok(html.includes("bez ocene ILO-a</td>"));  // group 9 holds no occupation with a score
   assert.ok(html.includes("nije objavljeno</td>"));  // group 9 has no wage
   assert.equal((html.match(/class="src"/g) || []).length, 4);  // two RZS, one ILO, one model, in the headings
-  assert.ok(html.includes("<th scope=\"col\" class=\"n\">Zaposleni <button"));
+  assert.ok(html.includes("<th scope=\"col\" role=\"columnheader\" class=\"n\">Zaposleni <button"));
   assert.ok(!html.includes("is-selected"));  // nothing is open yet
 });
 
@@ -135,7 +135,7 @@ test("A wage the bulletin printed in parentheses is marked less reliable whereve
   const poor = sample();
   poor.groups[0].wage_reliability = "low";
   const wages = prepare(poor, "wage");
-  assert.ok(panel(wages, null).includes("<td class=\"n\" data-label=\"Zarada\">2.000.000<i class=\"flag\">manje pouzdano</i></td>"));  // the sheet
+  assert.ok(panel(wages, null).includes("<td role=\"cell\" class=\"n\" data-label=\"Zarada RZS\">2.000.000<i class=\"flag\">manje pouzdano</i></td>"));  // the sheet
   assert.ok(!panel(wages, "2").includes("2.000.000"));  // the table of a group has no wage column
   assert.equal(tooltipText(wages, wages.group("2")),
     "Stručnjaci i umetnici · 1.000 zaposlenih (RZS) · Zarada: 2.000.000 dinara godišnje (RZS, manje pouzdano)");
@@ -199,19 +199,20 @@ test("The note under the chart says what the surface and the colour are, with th
 
 // The stacked rows of a phone (carried item C): every figure carries the word that names it, the
 // same word as the column heading — except where the cell's own sentence already names its source.
-test("Each figure of a sheet carries the word of its column for the stacked rows of a phone", () => {
+test("Each figure of a sheet carries the word of its column for the stacked rows of a phone, with its source", () => {
   const html = panel(prepare(data, "ilo"), null);
-  assert.ok(html.includes('<td class="n" data-label="Zaposleni">1.000</td>'));
-  assert.ok(html.includes('<td class="n" data-label="ILO">55</td>'));
-  assert.ok(html.includes('<td class="n" data-label="model">5,3</td>'));
-  assert.ok(html.includes('<td class="n" data-label="Zarada">2.000.000</td>'));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="Zaposleni RZS">1.000</td>'));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="ILO">55</td>'));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="model">5,3</td>'));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="Zarada RZS">2.000.000</td>'));
   // A flagged figure keeps its flag beside it, and its word with it.
-  assert.ok(html.includes('<td class="n" data-label="Zaposleni">600<i class="flag">manje pouzdano</i></td>'));
-  // The absence sentences already name their source: no second word before them.
-  assert.ok(html.includes("<td class=\"n\">bez ocene ILO-a</td>"));
-  assert.ok(html.includes('<td class="n" data-label="Zarada">nije objavljeno</td>'));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="Zaposleni RZS">600<i class="flag">manje pouzdano</i></td>'));
+  // The absence sentences already name their source: no second word before them. The word of the
+  // employed and of the wage carries RZS as text, because the ruled rows have no heading marks.
+  assert.ok(html.includes("<td role=\"cell\" class=\"n\">bez ocene ILO-a</td>"));
+  assert.ok(html.includes('<td role="cell" class="n" data-label="Zarada RZS">nije objavljeno</td>'));
   const jobs = panel(prepare(data, "ilo"), "25");
-  assert.ok(jobs.includes('<td class="n" data-label="ILO">90</td>'));
-  assert.ok(jobs.includes('<td class="n" data-label="model">9</td>'));
-  assert.ok(jobs.includes("<td class=\"n\">model nije dao ocenu</td>"));  // 2511 has no model score
+  assert.ok(jobs.includes('<td role="cell" class="n" data-label="ILO">90</td>'));
+  assert.ok(jobs.includes('<td role="cell" class="n" data-label="model">9</td>'));
+  assert.ok(jobs.includes("<td role=\"cell\" class=\"n\">model nije dao ocenu</td>"));  // 2511 has no model score
 });

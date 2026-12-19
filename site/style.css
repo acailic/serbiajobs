@@ -102,7 +102,7 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 /* The mark's target is at least 24 × 24 (carried item B): padding grows the box around its glyphs
    and the negative margins hand the room straight back to the row, so the mark looks and sits as
    before, and its enlarged target covers no other control. */
-.legend-row .src { padding: 7px 6px; margin: -7px -5px; }
+.legend-row .src { padding: 7px 7px; margin: -7px -6px; }
 .legend-row.is-active { border-bottom-color: var(--oxblood); }
 .legend-row.is-active .legend-name { color: var(--oxblood); font-weight: 700; }
 .legend-layer:hover .legend-name, .legend-layer:focus-visible .legend-name { color: var(--oxblood); }
@@ -120,29 +120,43 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .sheet caption { text-align: left; font-size: 13.5px; font-style: italic; padding: 0 0 8px; }
 .sheet th { text-align: left; font-family: var(--sans); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 0 12px 6px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
 .sheet th .src { margin-left: .2em; padding: 6px 5px; margin-top: -6px; margin-bottom: -6px; }  /* a target of 24 × 24 */
+.sheet th.n { white-space: normal; }  /* a heading wraps; its figures stay on one line */
 .sheet td { border-top: 1px solid var(--rule); padding: 6px 12px 5px 0; }
 .sheet tr:first-child td { border-top: 0; }
 .sheet .n { white-space: nowrap; }
-.sheet .flag { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: .78em; margin-left: .35em; white-space: nowrap; }
-.sheet .name { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.sheet .flag { font-style: italic; font-weight: 400; color: var(--ink-soft); font-size: .78em; margin-left: .35em; }  /* the marker may wrap under its figure */
+.sheet .name { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; padding: 2px; margin: -2px; }
 .sheet .name:hover, .sheet .name:focus-visible { color: var(--oxblood); }
 .sheet tr.is-selected td { border-top: 2px solid var(--oxblood); }
-/* Where the table does not fit its box: one ruled row per group or occupation — the name (still
-   the button that opens the level), its code as a small second voice, then each figure beside the
-   word that names it, the word of its column. The table stays real for assistive technology: its
-   headings keep their words, only made invisible; their marks are gone, since the notes stay
-   reachable from the marks above the chart and no keyboard visitor tabs to hidden marks. */
-@container (max-width: 719.98px) {
-  .sheet { border-collapse: separate; border-spacing: 0; font-size: 14px; }
-  .sheet thead th { font-size: 0; line-height: 0; padding: 0; border-bottom: 0; }
+/* The sheet takes its form from its own box, by measurement (fix round B6): from 800 px of
+   container the table as today (its minimum is about 769 px); below 660 px of container it prints
+   as ruled rows (the compact table's own minimum measured 655 px on the shell build and 638 px on
+   the full one — the six honest columns cannot go lower), whose figures flow and wrap when the box
+   has room; in between a compact table of the same columns — headings allowed to wrap, cell
+   padding reduced. The ruled rows stay
+   real for assistive technology: the headings keep their words, only made invisible; their marks
+   are gone, since the notes stay reachable from the marks above the chart and no keyboard visitor
+   tabs to hidden marks. */
+@container (max-width: 799.98px) {
+  .sheet { font-size: 14px; }
+  .sheet th { font-size: 11px; letter-spacing: .06em; padding: 0 5px 4px 0; white-space: normal; }
+  .sheet td { padding: 5px 5px 4px 0; }
+  .sheet .flag { white-space: normal; }
+}
+@container (max-width: 659.98px) {
+  /* The table's boxes go block: left as table-internal elements, Chromium would fold the inline
+     figure cells into an anonymous table row that could not wrap. The roles written into the
+     markup keep the table real for assistive technology. */
+  .sheet, .sheet caption, .sheet thead, .sheet tbody, .sheet tbody tr { display: block; }
+  .sheet thead th { display: block; font-size: 0; line-height: 0; padding: 0; border-bottom: 0; }
   .sheet thead .src { display: none; }
-  .sheet tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; border-top: 1px solid var(--rule); padding: 10px 0 9px; }
+  .sheet tbody tr { border-top: 1px solid var(--rule); padding: 10px 0 9px; }
   .sheet tbody tr:first-child { border-top: 0; }
-  .sheet td { display: block; padding: 0; border-top: 0; }
-  .sheet td:nth-child(1) { grid-area: 1 / 2; justify-self: end; font-size: 12px; font-weight: 400; color: var(--ink-soft); }
-  .sheet td:nth-child(2) { grid-area: 1 / 1; padding-right: 12px; }
-  .sheet td:nth-child(n+3) { grid-column: 1 / -1; text-align: left; }
-  .sheet td[data-label]::before { content: attr(data-label); font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-right: 7px; }
+  .sheet td { display: inline-block; padding: 0; border-top: 0; }
+  .sheet td:nth-child(1) { float: right; font-size: 12px; font-weight: 400; color: var(--ink-soft); padding-left: 12px; }
+  .sheet td:nth-child(2) { display: flow-root; }  /* the name keeps clear of the floated code */
+  .sheet td:nth-child(n+3) { margin-right: 14px; }  /* inline-block: the figures flow and wrap */
+  .sheet td[data-label]::before { content: attr(data-label); font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-right: 7px; }
   .sheet .name { font-size: 16px; }
   .sheet tr.is-selected td { border-top: 0; }
   .sheet tr.is-selected { border-top: 2px solid var(--oxblood); }
@@ -160,7 +174,7 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 .tile:focus { outline: none; }
 .tile-label { display: flex; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; line-height: 1.15; pointer-events: none; }
 .tile-label .src { pointer-events: auto; }
-.tile-name { font-weight: 700; }
+.tile-name { font-weight: 700; overflow-wrap: anywhere; }
 .tile-figures { display: flex; flex-direction: column; align-items: flex-start; margin-top: .1em; }
 .tile-fig { font-weight: 700; line-height: 1.2; padding-bottom: .12em; }  /* the line, and the room its raised mark keeps below it */
 .tile-fig .fig .src { margin-left: .2em; }
@@ -179,12 +193,12 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: .88e
 /* The raised marks of the sources */
 /* The raised mark of a source. The box encloses its glyphs (a real line height and a little padding,
    so the hit target is the label's own size); vertical-align super keeps it raised at .52em. */
-.src { vertical-align: super; font-family: var(--sans); font-size: .52em; font-weight: 700; line-height: 1.2; padding: 2px 1px; margin-left: .25em; letter-spacing: .08em; color: inherit; border-bottom: 1px dotted currentcolor; }
+.src { vertical-align: super; font-family: var(--sans); font-size: max(.52em, 11px); font-weight: 700; line-height: 1.2; padding: 2px 1px; margin-left: .25em; letter-spacing: .08em; color: inherit; border-bottom: 1px dotted currentcolor; }
 button.src:hover, button.src:focus-visible { color: var(--oxblood); }
 .src:empty::after { content: attr(data-label); }
 
 /* The sources under the chart, the notes under the fold, the method, and the site footer */
-.sources { margin: 14px 0 0; border-top: 1px solid var(--ink); padding-top: 9px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.sources { margin: 2px 0 0; border-top: 1px solid var(--ink); padding-top: 9px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
 .sources p { margin: 0 0 2px; }
 .sources .src { color: var(--ink); }
 .sources button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
@@ -283,6 +297,7 @@ footer:not(.notes) p { margin: .35rem 0; }
 }
 @media (max-width: 400px) {
   .legend-row .ramp i { width: 16px; }
+  .map { height: calc(130vw - 52px); }  /* on a phone about 1.3 times the map's width (fix round B2) */
 }
 /* The running head of a phone (defect 5): the name and the two controls share the first line, the
    year takes the second, and no separator leads a line. */
@@ -290,7 +305,9 @@ footer:not(.notes) p { margin: .35rem 0; }
   .running { justify-content: flex-start; }
   .running .r { display: contents; }
   .running .r > * + *::before { content: none; }
-  .running .year { order: 3; }
+  .running .year { order: 1; }
+  .running #repo { order: 2; }
+  .running .year::after { content: "·"; margin-left: 1em; color: var(--ink-soft); }
   .running #script-toggle { margin-left: auto; }
 }
 

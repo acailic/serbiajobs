@@ -96,61 +96,88 @@ export function layout(d3, members, width, height) {
   return tiles;
 }
 
-// The label a tile can hold (D12, defect 4). Input: the tile's box, the length of its name and the
-// number of its figures. Output: the type sizes, the number of name lines, whether the figures
-// stand in a row, and how many figures stay — or null when not even one figure fits beside the
-// name. The ladder of the brief: the type steps down (to the readability floor of 12 and 14 px),
-// then a tile that is short and wide sets its figures in one row instead of a column, then the
-// name gives up lines, then all but one figure, then the tile shows no label at all. Where the
-// sketch's own sizes fit, they are returned unchanged.
+// The label a tile can hold (D12, defect 4; reworked in the fix round, B2). Input: the tile's box,
+// the name, and each figure with the mark it carries — every figure is measured by its own letters,
+// not by the widest of them. Output: the type sizes, the number of name lines, whether the figures
+// stand in a row, and how many figures stay — or null when not even the name fits. The ladder: the
+// type steps down (to the readability floor of 12 and 14 px), then a tile that is short and wide
+// sets its figures in one row instead of a column, then the name gives up lines, then all but one
+// figure, then the name alone, then nothing at all. Where the sketch's own sizes fit, they are
+// returned unchanged.
 const NAME_FLOOR = 12;   // px, the floor of the name
 const FIG_FLOOR = 14;    // px, the readability floor of a stepped-down figure
 const CHAR_EM = 0.56;    // the width of a name letter in em (PT Serif 700, measured)
-const FIG_EM = 6.2;      // the width of the widest figure with its mark in em ("2.009.371" RZS)
+const DIGIT_EM = 0.57;   // the width of a digit in em (PT Serif 700, measured on the canvas)
+const SEP_EM = 0.30;     // the width of the thousands dot or the decimal comma in em (measured)
+const GAP_EM = 0.35;     // the column gap between figures of one row, as the stylesheet sets it
+const MARK_MIN = 11;     // px, the marks are never set smaller than this (fix round B7)
+const MARK_EM = { rzs: 1.36, ilo: 1.13, model: 2.20 };  // each mark at its own font, measured
 const LINE = 1.15;       // the line height of the name
 const FIG_LINE = 1.32;   // one figure row: its 1.2 line and the room its raised mark keeps below it
 const FIG_GAP = 2;       // the gap between the name and its figures, in px
+const SAFETY = 1.1;      // the measured widths carry a tenth, for the other Chromium build's glyphs
 
-export function fitLabel(width, height, nameLength, figureCount) {
-  if (width < 72 || height < 48) return null;
+export function fitLabel(width, height, name, figures = []) {
   const round1 = (value) => Math.round(value * 10) / 10;
   const innerW = width - 12, innerH = height - 12;
+  if (innerW <= 0 || innerH <= 0) return null;
   const s = Math.sqrt(width * height);
   const baseName = round1(Math.max(NAME_FLOOR, Math.min(26, 0.0526 * s)));
   const baseFig = round1(Math.max(18, Math.min(56, 0.1057 * s)));
-  const linesFor = (size) => Math.max(1, Math.ceil(nameLength / Math.max(1, Math.floor(innerW / (CHAR_EM * size)))));
-  const heightOf = (size, fig, row, lines) => lines * LINE * size + (figureCount ? FIG_GAP : 0) +
-    (row ? FIG_LINE * fig : figureCount * FIG_LINE * fig);
-  const widthOf = (fig, row) => figureCount === 0 ? 0
-    : row ? figureCount * FIG_EM * fig + (figureCount - 1) * 3 : FIG_EM * fig;
-  // The largest type, stepped down from the sketch's sizes, whose label still holds the name on
-  // at most `maxLines` lines and the figures beside it.
-  const tryFit = (row, maxLines) => {
+  // A word may also break after its hyphen, so the longest unbreakable fragment is what counts.
+  const longestWord = name.split(/[\s-]+/).reduce((word, part) => Math.max(word, part.length), 1);
+  const linesFor = (size) => Math.max(1, Math.ceil(name.length / Math.max(1, Math.floor(innerW / (CHAR_EM * size)))));
+  // The mark rides at max(.52em of the figure, 11 px), with its padding, its border and its margin.
+  const markW = (fig, mark) => Math.max(0.52 * fig, MARK_MIN) * (MARK_EM[mark] ?? 1.36) + 2 + 0.2 * fig;
+  const textW = (text, fig) => [...text].reduce((sum, ch) => sum + (/[.,]/.test(ch) ? SEP_EM : DIGIT_EM) * fig, 0);
+  const figuresW = (texts, fig, row) => {
+    const one = (f) => textW(f.text, fig) + markW(fig, f.mark);
+    const wide = row
+      ? texts.reduce((sum, f) => sum + one(f), 0) + Math.max(0, texts.length - 1) * GAP_EM * fig
+      : texts.reduce((wide, f) => Math.max(wide, one(f)), 0);
+    return wide * SAFETY;
+  };
+  const heightOf = (count, size, fig, row, lines) => lines * LINE * size + (count ? FIG_GAP : 0) +
+    (row ? FIG_LINE * fig : count * FIG_LINE * fig);
+  // The largest type, stepped down from the sketch's sizes, whose label still holds the name — its
+  // longest word unbroken — on at most `maxLines` lines, and the figures beside it.
+  const tryFit = (texts, row, maxLines) => {
     const steps = Math.max(0, Math.round((baseFig - FIG_FLOOR) / 0.5));
     for (let step = 0; step <= steps; step++) {
       const fig = Math.max(FIG_FLOOR, baseFig - step * 0.5);
       const size = round1(Math.max(NAME_FLOOR, Math.min(baseName, (fig / baseFig) * baseName)));
+      if (longestWord * CHAR_EM * size > innerW) continue;  // the name would break mid-word
       const lines = Math.min(linesFor(size), maxLines);
-      if (heightOf(size, fig, row, lines) <= innerH && widthOf(fig, row) <= innerW)
-        return { nameSize: size, figSize: round1(fig), nameLines: lines, figureRow: row };
+      if (heightOf(texts.length, size, fig, row, lines) <= innerH &&
+          (texts.length === 0 || figuresW(texts, fig, row) <= innerW))
+        return { nameSize: size, figSize: round1(fig), nameLines: lines, figureRow: row, figures: texts.length };
     }
     return null;
   };
-  const orientations = innerW > innerH ? [false, true] : [false];
-  let found;
-  for (const row of orientations) { found = tryFit(row, Infinity); if (found) break; }  // the type steps down
-  if (!found) {
-    for (const row of orientations) {                                                    // the name gives up lines
-      for (let maxLines = linesFor(NAME_FLOOR) - 1; maxLines >= 1; maxLines--) {
-        found = tryFit(row, maxLines);
+  const ladder = (texts) => {
+    const orientations = innerW > innerH ? [false, true] : [false];
+    let found;
+    for (const row of orientations) { found = tryFit(texts, row, Infinity); if (found) break; }  // the type steps down
+    if (!found) {
+      for (const row of orientations) {                                                    // the name gives up lines
+        for (let maxLines = linesFor(NAME_FLOOR) - 1; maxLines >= 1; maxLines--) {
+          found = tryFit(texts, row, maxLines);
+          if (found) break;
+        }
         if (found) break;
       }
-      if (found) break;
     }
+    return found;
+  };
+  const fit = ladder(figures) ?? ladder(figures.slice(0, 1)) ?? ladder([]);
+  if (fit) return fit;
+  // The last resort before nothing (fix round B2): the name alone, its long word soft-broken by
+  // the stylesheet's overflow-wrap — but only on a box that still gives the letters room. The
+  // two narrowest tiles of a 360 px map are named this way; anything narrower stays unlabeled.
+  const innerLines = Math.floor((innerH - FIG_GAP) / (LINE * NAME_FLOOR));
+  if (name.length && innerW >= 8 * CHAR_EM * NAME_FLOOR && innerLines >= 1) {
+    const lines = Math.min(linesFor(NAME_FLOOR), innerLines);
+    return { nameSize: NAME_FLOOR, figSize: round1(baseFig), nameLines: lines, figureRow: false, figures: 0 };
   }
-  if (!found && figureCount > 1) {                                                       // one figure beside the name
-    const one = fitLabel(width, height, nameLength, 1);
-    return one ? { ...one, figures: 1 } : null;
-  }
-  return found ? { ...found, figures: figureCount } : null;
+  return null;
 }

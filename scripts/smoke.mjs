@@ -19,21 +19,27 @@ const check = (name, ok, detail = "") => {
 };
 
 // The newest Chromium in Playwright's cache, whichever version of Playwright put it there.
+// CHROMIUM_BUILD=chrome or CHROMIUM_BUILD=shell pins one of the two kinds; the headless shell of a
+// version sorts after the full browser of the same version, so the default prefers the shell.
+const BUILD = process.env.CHROMIUM_BUILD;
 async function chromiumPath() {
   const root = join(homedir(), ".cache", "ms-playwright");
   const folders = await readdir(root).catch(() => []);
-  const binaries = folders.flatMap((folder) => {
-    if (folder.startsWith("chromium_headless_shell-")) return [join(root, folder, "chrome-headless-shell-linux64/chrome-headless-shell")];
-    if (folder.startsWith("chromium-")) return [join(root, folder, "chrome-linux64/chrome")];
-    return [];
-  });
-  return binaries.sort().at(-1);
+  const shells = [], full = [];
+  for (const folder of folders) {
+    if (folder.startsWith("chromium_headless_shell-")) shells.push(join(root, folder, "chrome-headless-shell-linux64/chrome-headless-shell"));
+    if (folder.startsWith("chromium-")) full.push(join(root, folder, "chrome-linux64/chrome"));
+  }
+  if (BUILD === "chrome") return full.sort().at(-1);
+  if (BUILD === "shell") return shells.sort().at(-1);
+  return [...shells, ...full].sort().at(-1);
 }
 
 const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1", "--directory", "site"], { stdio: "ignore" });
 await new Promise((resolve) => setTimeout(resolve, 800));
 
 const browser = await chromium.launch({ executablePath: await chromiumPath() });
+console.log(`INFO chromium build: ${BUILD ?? "newest in cache"} → ${(await chromiumPath()).split("/").slice(-3, -1).join("/")}`);
 const problems = [];
 const watch = (page) => {
   page.on("pageerror", (error) => problems.push(String(error)));
@@ -120,6 +126,37 @@ try {
     mid !== "" && mid !== before && mid !== after, `${before} → ${mid} → ${after}`);
   check("on a level change the chart's rectangles fade in from below full opacity and settle at 1",
     await page.evaluate(() => window.__fade));
+
+  // D10.1 pinned (fix round A8): the tween is time-based, so its last frame lands about 400 ms
+  // after the click, whatever the frame rate of a busy page. The sampler runs alone.
+  await page.click(".crumbs button >> nth=0");
+  await page.waitForFunction(() => location.hash === "");
+  await page.waitForTimeout(500);
+  const t0 = await page.evaluate(() => performance.now());
+  await page.evaluate((start) => {
+    window.__lead = new Promise((resolve) => {
+      const samples = [];
+      const tick = () => {
+        samples.push([performance.now(), document.querySelector(".fig-lead")?.textContent ?? ""]);
+        if (performance.now() - start < 1100) requestAnimationFrame(tick); else resolve(samples);
+      };
+      requestAnimationFrame(tick);
+    });
+  }, t0);
+  const leadBefore = await page.textContent(".fig-lead");
+  await page.click(".tile >> nth=1");
+  const samples = await page.evaluate(() => window.__lead);
+  const moved = samples.filter(([, v]) => v && v !== leadBefore);
+  // The tween's own frames are its changes; the render's first frame may briefly show the final
+  // value before the first tween frame rewrites it, so the end is the last change, not the first
+  // sample that equals it.
+  const changes = [];
+  for (let k = 1; k < moved.length; k++) if (moved[k][1] !== moved[k - 1][1]) changes.push(moved[k]);
+  const endAt = changes.length ? changes[changes.length - 1][0] : -1;
+  const distinct = new Set(moved.map(([, v]) => v)).size;
+  check("the lead figure's tween takes about its 400 ms",
+    distinct >= 3 && endAt - t0 >= 360 && endAt - t0 <= 620,
+    `${distinct} values, last change ${(endAt - t0).toFixed(0)} ms from the click`);
   await page.click(".tile >> nth=2");
   await page.waitForFunction(() => location.hash.length === 4 &&
     document.querySelector("#panel caption")?.textContent.startsWith(`Tabela 1.${location.hash.slice(2)}`));
@@ -425,10 +462,6 @@ try {
     ["index.html#/43", "submajor"], ["index.html#/2512", "occupation"],
   ];
 
-  // The page's own side margin, read from the running head, which every width keeps.
-  const pageMargin = (scope) => scope.evaluate(() =>
-    parseFloat(getComputedStyle(document.querySelector(".running")).marginLeft));
-
   // Everything outside the chart whose right edge crosses the viewport.
   const beyondRight = (scope) => scope.evaluate(() => {
     const vw = window.innerWidth, bad = [];
@@ -459,6 +492,87 @@ try {
   const waitLayer = (scope, layer) => scope.waitForFunction(
     (l) => document.querySelector(`.legend-row.is-active .legend-layer[data-layer='${l}']`) !== null, layer);
 
+  // The switch of the script offers the other script, written in that other script (fix round B1):
+  // "Ćirilica" in Cyrillic letters on the Latin page, "Latinica" in Latin letters on the Cyrillic
+  // page, and the lang attribute follows the letters.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "index.html");
+  const offer = await page.evaluate(() => {
+    const b = document.getElementById("script-toggle");
+    return { text: b.textContent, lang: b.getAttribute("lang") };
+  });
+  check("on the Latin page the switch offers Ćirilica, written in Cyrillic, with lang=sr-Cyrl",
+    offer.text === toCyrillic("Ćirilica") && offer.lang === "sr-Cyrl", JSON.stringify(offer));
+  await page.click("#script-toggle");
+  await page.waitForFunction(() => document.documentElement.lang === "sr-Cyrl", null, { timeout: 8000 }).catch(() => {});
+  const turned = await page.evaluate(() => {
+    const b = document.getElementById("script-toggle");
+    return { text: b.textContent, lang: b.getAttribute("lang"), search: location.search, h1: document.querySelector("h1").textContent };
+  });
+  check("after the click the page reads in Cyrillic and the switch now offers Latinica, written in Latin",
+    turned.text === "Latinica" && turned.lang === "sr-Latn" && turned.search === "?script=cyr" &&
+    turned.h1 === toCyrillic("Veštačka inteligencija i zanimanja u Srbiji"), JSON.stringify(turned));
+  await open(page, "index.html?script=cyr");
+  const offerCyr = await page.evaluate(() => {
+    const b = document.getElementById("script-toggle");
+    return { text: b.textContent, lang: b.getAttribute("lang") };
+  });
+  check("on the Cyrillic page the switch offers Latinica, written in Latin, with lang=sr-Latn",
+    offerCyr.text === "Latinica" && offerCyr.lang === "sr-Latn", JSON.stringify(offerCyr));
+  await page.click("#script-toggle");
+  await page.waitForFunction(() => document.documentElement.lang === "sr-Latn", null, { timeout: 8000 }).catch(() => {});
+  const back = await page.evaluate(() => location.search);
+  check("after the click on the Cyrillic page the address carries script=lat", back === "?script=lat", back);
+  await open(page, "index.html");  // back to Latin for everything below
+
+  // The placeholder of the search fits its box on a phone, in both scripts (fix round B3).
+  for (const [width, path] of [[360, "index.html"], [390, "index.html"], [414, "index.html"], [360, "index.html?script=cyr"]]) {
+    await page.setViewportSize({ width, height: 740 });
+    await open(page, path);
+    const fits = await page.evaluate(() => {
+      const input = document.getElementById("search");
+      const c = document.createElement("canvas").getContext("2d");
+      c.font = getComputedStyle(input).font;
+      return { text: c.measureText(input.placeholder).width, box: input.getBoundingClientRect().width, ph: input.placeholder };
+    });
+    check(`the search placeholder fits its ${width} px box${path.includes("cyr") ? " in Cyrillic" : ""}`,
+      fits.text <= fits.box + 0.5, `"${fits.ph}" measured ${fits.text.toFixed(0)} in ${fits.box.toFixed(0)}`);
+  }
+
+  // The tiles of a phone keep their names (fix round B2): a label steps down, turns its figures or
+  // keeps the name alone, but a decent tile is not left nameless.
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [path, minimum] of [["index.html", 8], ["index.html#/2", 5]]) {
+    await open(page, path);
+    const named = await page.evaluate(() => {
+      let n = 0, boxes = 0;
+      for (const g of document.querySelectorAll("g.tile")) {
+        const label = g.querySelector(".tile-label");
+        if (!label || !label.getBoundingClientRect().width) continue;
+        boxes++;
+        if (label.querySelector(".tile-name")?.textContent.trim()) n++;
+      }
+      return { n, boxes };
+    });
+    check(`at 360 on ${path} at least ${minimum} tiles carry a name`, named.n >= minimum,
+      `${named.n} named, ${named.boxes} with a label box`);
+  }
+
+  // One page margin on both sides of every block of the list (defect 1), as a function of its page.
+  const marginProblems = (scope) => scope.evaluate(() => {
+    const vw = window.innerWidth;
+    const margin = parseFloat(getComputedStyle(document.querySelector(".running")).marginLeft);
+    const bad = [];
+    for (const sel of [".finding", ".entry", ".find", ".legend", ".figure .crumbs", "#map", ".chart-note", ".sources", ".counts", "#panel"]) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (Math.abs(r.left - margin) > 0.75) bad.push(`${sel} left ${Math.round(r.left)} ≠ ${margin}`);
+      if (Math.abs(vw - r.right - margin) > 0.75) bad.push(`${sel} right ${Math.round(vw - r.right)} ≠ ${margin}`);
+    }
+    return bad;
+  });
+
   // The sweep: every width of the list, the whole map, two major groups, a sub-major group and an
   // occupation, all three layers: one margin on both sides (defect 1), nothing sideways, the sheet
   // inside its box (carried C), every tile label inside its tile (defect 4).
@@ -488,19 +602,7 @@ try {
         problems.length === 0, problems.join(" | "));
 
       if (width <= 1179) {  // one column: one page margin on both sides (defect 1)
-        const bad = await page.evaluate(() => {
-          const vw = window.innerWidth;
-          const margin = parseFloat(getComputedStyle(document.querySelector(".running")).marginLeft);
-          const bad = [];
-          for (const sel of [".finding", ".entry", ".find", ".legend", ".figure .crumbs", "#map", ".chart-note", ".sources", ".counts", "#panel"]) {
-            const el = document.querySelector(sel);
-            if (!el) continue;
-            const r = el.getBoundingClientRect();
-            if (Math.abs(r.left - margin) > 0.75) bad.push(`${sel} left ${Math.round(r.left)} ≠ ${margin}`);
-            if (Math.abs(vw - r.right - margin) > 0.75) bad.push(`${sel} right ${Math.round(vw - r.right)} ≠ ${margin}`);
-          }
-          return bad;
-        });
+        const bad = await marginProblems(page);
         check(`at ${width} × ${height} on ${path}: every block keeps one page margin on both sides`,
           bad.length === 0, bad.join(" | "));
       }
@@ -604,11 +706,39 @@ try {
             if (before && before !== "none" && before !== "normal") starters.push(`${part.tagName}:${before}`);
           }
         }
-        return { lines, starters };
+        return { lines, starters, order: (() => {
+          const year = document.querySelector(".running .year").getBoundingClientRect();
+          const repo = document.querySelector(".running #repo").getBoundingClientRect();
+          return year.y < repo.y || (Math.abs(year.y - repo.y) < 8 && year.x < repo.x);
+        })() };
       });
-      check(`at ${width} the running head takes at most two lines and no line begins with a separator`,
-        head.lines <= 2 && head.starters.length === 0, JSON.stringify(head));
+      check(`at ${width} the running head takes at most two lines, no line begins with a separator, the date before GitHub`,
+        head.lines <= 2 && head.starters.length === 0 && head.order, JSON.stringify(head));
     }
+  }
+
+  // The same layout in Cyrillic (fix round A4): the tile fit and the margins at a phone and at a
+  // desk, on the whole map and on a major group.
+  for (const [width, height, path] of [[360, 740, "index.html?script=cyr"], [1280, 900, "index.html?script=cyr"],
+    [360, 740, "index.html#/2?script=cyr"], [1280, 900, "index.html#/2?script=cyr"]]) {
+    await page.setViewportSize({ width, height });
+    await open(page, path);
+    const problems = [];
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (scroll !== await page.evaluate(() => window.innerWidth)) problems.push(`scrollWidth ${scroll}`);
+    const cyrTiles = await tileLabelsFit(page);
+    if (cyrTiles.length) problems.push(`labels: ${cyrTiles.join(" | ")}`);
+    const cyrPanel = await page.evaluate(() => {
+      const p = document.getElementById("panel");
+      return p ? p.scrollWidth - p.clientWidth : 0;
+    });
+    if (cyrPanel > 0) problems.push(`the sheet overflows its box by ${cyrPanel}px`);
+    if (width <= 1179) {
+      const bad = await marginProblems(page);
+      if (bad.length) problems.push(bad.join(" | "));
+    }
+    check(`at ${width} × ${height} in Cyrillic on ${path}: nothing scrolls sideways, every tile label sits in its tile, the sheet fits its box${width <= 1179 ? ", one margin on both sides" : ""}`,
+      problems.length === 0, problems.join(" | "));
   }
 
   // The first viewport (the composition contract, D12): the running head, the title, the finding,
@@ -656,7 +786,11 @@ try {
       if (box.width === 0 || box.height === 0) continue;
       seen++;
       const w = rect.width.baseVal.value, h = rect.height.baseVal.value;
-      const fit = fitLabel(w, h, name.textContent.length, g.querySelectorAll(".tile-fig").length);
+      const figs = [...label.querySelectorAll(".tile-fig")].map((f) => ({
+        text: f.querySelector(".fig")?.childNodes[0].textContent ?? "",
+        mark: f.querySelector(".src")?.dataset.source ?? "rzs",
+      }));
+      const fit = fitLabel(w, h, name.textContent, figs);
       const shownName = parseFloat(name.style.fontSize);
       const shownFig = parseFloat(g.querySelector(".tile-fig")?.style.fontSize ?? "0");
       if (Math.abs(shownName - fit.nameSize) > 0.06 || Math.abs(shownFig - fit.figSize) > 0.06)
@@ -666,8 +800,8 @@ try {
     }
     return { bad, keptBase, seen };
   });
-  check("at 1440 × 900 every label is the fit's own sizes, and the tiles that fit keep the sketch's sizes",
-    deskFit.bad.length === 0 && deskFit.keptBase >= 4,
+  check("at 1440 × 900 every label is the fit's own sizes, and at least 8 tiles keep the sketch's sizes",
+    deskFit.bad.length === 0 && deskFit.keptBase >= 8,
     `${deskFit.bad.join(" | ")} (${deskFit.keptBase} of ${deskFit.seen} at the sketch's size)`);
 
   // Reduced motion (D10.4): nothing on the page takes time, and the lead never tweens.
@@ -753,16 +887,15 @@ try {
       firstTile > layerAt[2] + 1 &&
       seq.slice(firstTile, lastTile + 1).every((stop) => stop.d.startsWith("g.tile") || stop.d === "button.src") &&
       seq.every((stop) => stop.visible);
-    let crumbsOk = true;
-    let crumbsNote = "";
-    if (path.includes("2512")) {
-      const between = seq.slice(layerAt[2] + 2, firstTile);
-      crumbsNote = `; between the legend and the chart: ${between.map((s) => s.d).join(", ") || "nothing"}`;
-      crumbsOk = between.some((s) => s.d.startsWith("button"));
-    }
+    // Nothing but the recorded order may sit between the wage mark and the first rectangle; behind
+    // an occupation exactly the three buttons of the way back sit there, in their order.
+    const between = seq.slice(layerAt[2] + 2, firstTile).map((s) => s.d);
+    const okBetween = path.includes("2512")
+      ? between.length === 3 && between.join("|") === "button|button[2]|button[25]"
+      : between.length === 0;
     check(`Tab at ${width} × ${height} on ${path} reaches script, search, layers with their marks, then the rectangles${path.includes("2512") ? ", the way back between the legend and the chart" : ""}`,
-      ok && crumbsOk,
-      `${seq.map((s) => s.d).join(" → ")}${crumbsNote}`);
+      ok && okBetween,
+      `${seq.map((s) => s.d).join(" → ")}; between wage mark and first tile: ${between.join(", ") || "nothing"}`);
   }
   // Esc and the left arrow at a phone, and "/" for the search.
   await page.setViewportSize({ width: 360, height: 740 });
@@ -827,36 +960,64 @@ try {
       }
       return { problems, small: [...new Set(small)] };
     });
+    const legendSizes = await page.evaluate(() =>
+      [...document.querySelectorAll(".legend-row .src")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return `${el.dataset.source} ${r.width.toFixed(2)}x${r.height.toFixed(2)}`;
+      }).join(", "));
+    console.log(`INFO legend marks at ${width}: ${legendSizes}`);
     console.log(`INFO controls under 24 px at ${width}: ${hits.small.join("; ") || "none"}`);
     check(`at ${width} the three legend marks carry targets of 24 × 24 and cover no other control`,
       hits.problems.length === 0, hits.problems.join(" | "));
   }
 
-  // The sheet of a phone prints as ruled rows (carried C): a real table still, its words in the rows.
+  // The sheet takes its form from its own box (fix round B6): ruled rows on a phone, a compact
+  // table in between, the full table from 800 px of container. The ruled rows keep the honesty
+  // rule (fix round B5): the word of the employed and of the wage carries RZS as text, ILO and
+  // model name themselves, so every figure's line names exactly one source.
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page, "index.html");
-  const stacked = await page.evaluate(() => {
+  const ruled = await page.evaluate(() => {
     const sheet = document.querySelector(".sheet");
     const row = sheet.querySelector("tbody tr");
-    const rowDisplay = getComputedStyle(row).display;
     const nameSize = parseFloat(getComputedStyle(sheet.querySelector(".name")).fontSize);
-    const sheetSize = parseFloat(getComputedStyle(sheet.querySelector("td[data-label]")).fontSize);
-    const label = getComputedStyle(sheet.querySelector("td[data-label]"), "::before").content;
-    const headMark = sheet.querySelector("thead .src");
-    const headMarkGone = getComputedStyle(headMark).display === "none";
-    const names = [...document.querySelectorAll(".sheet .name")].filter((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    }).length;
-    return { rowDisplay, nameSize, sheetSize, label, headMarkGone, names, caption: getComputedStyle(sheet.querySelector("caption")).fontSize };
+    const figCell = sheet.querySelector("td[data-label]");
+    const labelSize = parseFloat(getComputedStyle(figCell, "::before").fontSize);
+    const headDisplay = getComputedStyle(sheet.querySelector("thead th")).display;
+    const words = [...sheet.querySelectorAll("tbody td:nth-child(n+3)")].map((td) => {
+      const before = getComputedStyle(td, "::before").content.replace(/^"|"$/g, "");
+      const found = ((before + td.innerText).match(/rzs|ilo|model/gi) || []).map((s) => s.toLowerCase());
+      return [...new Set(found)].length;
+    });
+    const p = document.getElementById("panel");
+    return { rowDisplay: getComputedStyle(row).display, figDisplay: getComputedStyle(figCell).display,
+      headDisplay, nameSize, labelSize, words, oneSource: words.every((n) => n === 1),
+      over: p.scrollWidth - p.clientWidth };
   });
-  check("at 360 the sheet prints as ruled rows: the words beside the figures, a 16 px name, a real table with its headings for a screen reader",
-    stacked.rowDisplay === "grid" && stacked.nameSize >= 16 && stacked.sheetSize >= 14 &&
-    stacked.label && stacked.label !== "none" && stacked.headMarkGone && stacked.names > 0, JSON.stringify(stacked));
+  check("at 360 the sheet prints as ruled rows, every figure's word names exactly one source, the words at 12 px, the name at 16 px, the headings kept for a screen reader",
+    ruled.rowDisplay === "block" && ruled.figDisplay === "inline-block" && ruled.headDisplay !== "none" &&
+    ruled.nameSize >= 16 && ruled.labelSize >= 12 && ruled.oneSource && ruled.over <= 0, JSON.stringify(ruled));
+  for (const width of [1180, 1280, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "index.html");
+    const table = await page.evaluate(() => {
+      const sheet = document.querySelector(".sheet");
+      const heads = [...sheet.querySelectorAll("th")].map((th) => getComputedStyle(th).display);
+      const before = getComputedStyle(sheet.querySelector("td[data-label]"), "::before").content;
+      const p = document.getElementById("panel");
+      return { heads: [...new Set(heads)], before, over: p.scrollWidth - p.clientWidth, cw: p.clientWidth };
+    });
+    check(`at ${width} the whole-map sheet is a table of columns (a panel of ${table.cw} px) and does not overflow`,
+      table.heads.every((d) => d === "table-cell") && table.before === "none" && table.over <= 0, JSON.stringify(table));
+  }
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, "index.html");
-  const tableMode = await page.evaluate(() => getComputedStyle(document.querySelector(".sheet tbody tr")).display);
-  check("at 1440 the sheet is still a ruled table of columns", tableMode === "table-row", tableMode);
+  const tableMode = await page.evaluate(() => ({
+    row: getComputedStyle(document.querySelector(".sheet tbody tr")).display,
+    nameH: document.querySelector(".sheet .name").getBoundingClientRect().height,
+  }));
+  check("at 1440 the sheet is a ruled table of columns whose name buttons carry targets 24 px tall",
+    tableMode.row === "table-row" && tableMode.nameH >= 24, JSON.stringify(tableMode));
 
   // A phone has no hover: a tap opens a tile, a tap on a mark opens the note and not the tile.
   const touch = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 740 } });

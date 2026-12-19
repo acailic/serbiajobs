@@ -28,6 +28,14 @@ let shownCode = null;  // the code the page currently shows
 let shownLayer = null;  // the layer of the shown page: the lead tweens only when it keeps its kind
 
 const motionOk = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Below 480 px the search shows a shorter placeholder, so it never clips (fix round B3); the
+// listener keeps it true when the visitor rotates the phone.
+const narrow = matchMedia("(max-width: 479.98px)");
+const placeholder = () => {
+  const input = document.getElementById("search");
+  if (input) input.placeholder = ui(narrow.matches ? "searchPlaceholderShort" : "searchPlaceholder");
+};
+narrow.addEventListener?.("change", placeholder);
 
 // The lead figure of the finding tweens from its previous value to the new one (D10) whenever the
 // navigation keeps its kind; a layer switch or an entry fades instead. Reduced motion leaves the new
@@ -67,10 +75,12 @@ const openResult = (code) => { query = ""; hits = []; showResults(); open(code);
 // The running head of the bulletin: the name on the left; the year, the script and the code on the right.
 // The year is a span of its own so a phone can set it alone on the second line (defect 5).
 function runningHead() {
-  const other = currentScript() === "cyr" ? "cyr" : "lat";
+  const other = currentScript() === "cyr" ? "lat" : "cyr";
+  // Each name is shown in its own script: Cyrillic letters for Ćirilica, Latin for Latinica (B1).
+  const otherName = other === "cyr" ? toCyrillic(SCRIPT_NAME.cyr) : SCRIPT_NAME.lat;
   return `<header class="running"><span>${ui("bulletin")}</span>` +
     `<span class="r"><span class="year">${fill("dataFor", { year: String(data.meta.lfs.year) })}</span>` +
-    `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${toCyrillic(SCRIPT_NAME[other])}</button>` +
+    `<button id="script-toggle" lang="${other === "cyr" ? "sr-Cyrl" : "sr-Latn"}">${otherName}</button>` +
     `<a id="repo" href="${CODE}" aria-label="${ui("repoLabel")}">GitHub</a></span></header>`;
 }
 
@@ -110,14 +120,15 @@ const sourcesBlock = () => `<div class="sources">` +
 // `code` is the code in the address; inside a group, the sub-major group it names is marked.
 function describe(view, group, code) {
   const member = (tile) => find(group ? view.data.submajors : view.data.groups, tile.code);
-  // The figures a tile prints at its bottom: the value of the layer, then the number of the employed.
+  // The figures a tile prints at its bottom: the value of the layer, then the number of the
+  // employed — as raw texts with their marks, so the fit can measure each of them (fix round B2).
   const figuresOf = (tile) => {
     const m = member(tile);
     const list = [];
     if (!(view.layer === "wage" && m.group) && !missing(view.value(m))) {
-      list.push(figure(valueText(view.layer, view.value(m)), SOURCE_OF[view.layer]));
+      list.push({ text: valueText(view.layer, view.value(m)), mark: SOURCE_OF[view.layer] });
     }
-    if (!missing(m.employed)) list.push(figure(employed(m.employed), "rzs"));
+    if (!missing(m.employed)) list.push({ text: employed(m.employed), mark: "rzs" });
     return list;
   };
   return {
@@ -129,15 +140,17 @@ function describe(view, group, code) {
     label: (tile) => {
       const m = member(tile);
       // What fits in this tile (D12, defect 4): the type steps down, a short wide tile sets its
-      // figures in a row, the name is clamped to its lines, a smaller tile keeps one figure, and a
-      // tile too small for even that shows no label (the tooltip says everything).
-      const fit = fitLabel(tile.width, tile.height, textOf(m.name).length, figuresOf(tile).length);
+      // figures in a row, the name is clamped to its lines, a smaller tile keeps one figure, a
+      // smaller one the name alone, and a tile too small for even that shows no label (the tooltip
+      // says everything).
+      const figures = figuresOf(tile);
+      const fit = fitLabel(tile.width, tile.height, textOf(m.name), figures);
       if (!fit) return "";
-      const figures = figuresOf(tile).slice(0, fit.figures).map((f) =>
-        `<span class="tile-fig" style="font-size:${fit.figSize.toFixed(1)}px">${f}</span>`).join("");
+      const shown = figures.slice(0, fit.figures).map((f) =>
+        `<span class="tile-fig" style="font-size:${fit.figSize.toFixed(1)}px">${figure(f.text, f.mark)}</span>`).join("");
       return `<span class="tile-name" style="font-size:${fit.nameSize.toFixed(1)}px;` +
         `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${fit.nameLines};overflow:hidden">${nameOf(m.name)}</span>` +
-        `<span class="tile-figures"${fit.figureRow ? ' style="flex-direction:row;column-gap:.35em"' : ""}>${figures}</span>`;
+        `<span class="tile-figures"${fit.figureRow ? ' style="flex-direction:row;column-gap:.35em"' : ""}>${shown}</span>`;
     },
     text: (tile) => {
       const m = member(tile);
@@ -195,6 +208,7 @@ function render() {
   shownCode = code;
   shownLayer = layer;
   document.getElementById("search").value = query;
+  placeholder();
   showResults();
   draw();
   if (tweenFrom) {

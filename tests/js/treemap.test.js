@@ -114,44 +114,63 @@ test("Layout: nothing without a value means no strip; nothing with a value means
   assert.deepEqual(only.map((tile) => tile.code), ["95"]);
 });
 
-// The fit of a tile's label (D12, defect 4): the label a tile can hold, or nothing. The ladder of
-// the brief: the type steps down, then a short wide tile puts its figures in one row, then the
-// name gives up lines, then all but one figure, then the tile shows no label at all.
+// The fit of a tile's label (D12, defect 4; fix round B2): the label a tile can hold, or nothing.
+// Input: the tile's box, the name, and each figure with the mark it carries, because every figure
+// is measured by its own letters. The ladder: the type steps down (to the readability floor of 12
+// and 14 px), then a tile that is short and wide sets its figures in one row, then the name gives
+// up lines, then all but one figure, then the name alone, then nothing at all.
+const ILO_FIG = (text) => ({ text, mark: "ilo" });
+const RZS_FIG = (text) => ({ text, mark: "rzs" });
+
 test("A label keeps the sketch's sizes on a tile where they fit, at both floors and both ceilings", () => {
   // sqrt(300*220) = 256.9: name .0526*s = 13.5, figure .1057*s = 27.2, everything fits by far.
-  const roomy = fitLabel(300, 220, 21, 2);
-  assert.deepEqual(roomy, { nameSize: 13.5, figSize: 27.2, nameLines: 1, figureRow: false, figures: 2 });
-  assert.deepEqual(fitLabel(1000, 800, 8, 2), { nameSize: 26, figSize: 56, nameLines: 1, figureRow: false, figures: 2 });
+  assert.deepEqual(fitLabel(300, 220, "Stručnjaci i umetnici", [ILO_FIG("39"), RZS_FIG("539.500")]),
+    { nameSize: 13.5, figSize: 27.2, nameLines: 1, figureRow: false, figures: 2 });
+  assert.deepEqual(fitLabel(1000, 800, "Zanatlije i srodni", [ILO_FIG("17"), RZS_FIG("328.700")]),
+    { nameSize: 26, figSize: 56, nameLines: 1, figureRow: false, figures: 2 });
   // The floors of the sketch hold in a tile that is small but still roomy enough.
-  assert.deepEqual(fitLabel(140, 110, 15, 2), { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 2 });
+  assert.deepEqual(fitLabel(140, 110, "Vojna zanimanja", [ILO_FIG("17"), RZS_FIG("20.300")]),
+    { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 2 });
 });
 
-test("A label steps its type down when the sketch's sizes would not fit", () => {
-  // 162x61 is the tile whose figures were cut at 1280x720 (defect 4): two figures at the floor no
-  // longer hold, so the tile keeps its name and the layer's figure — one figure, never a cut.
-  assert.deepEqual(fitLabel(162, 61, 12, 2), { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 1 });
-  // A tile too short for even the stepped-down column turns its figures into one row.
-  const flattened = fitLabel(200, 52, 12, 2);
-  assert.equal(flattened.figureRow, true);
-  assert.equal(flattened.figSize < 18 && flattened.figSize >= 14, true, String(flattened.figSize));
-  assert.equal(flattened.nameSize, 12);
+test("A label steps its type down, or turns its figures into a row, when the sketch's sizes do not fit", () => {
+  // The 92x154 tile whose figures went unnamed before the fix round: "434.100" and its mark step
+  // below the figure floor to 14 px and both figures stay, in a column.
+  assert.deepEqual(fitLabel(92, 154, "Uslužna i trgovačka zanimanja", [ILO_FIG("26"), RZS_FIG("434.100")]),
+    { nameSize: 12, figSize: 14, nameLines: 3, figureRow: false, figures: 2 });
+  // 162x61, the tile that was cut at 1280x720 (defect 4): the column no longer holds, so the two
+  // figures stand in one row.
+  assert.deepEqual(fitLabel(162, 61, "Rukovođenje", [ILO_FIG("63"), RZS_FIG("551.100")]),
+    { nameSize: 12, figSize: 18, nameLines: 1, figureRow: true, figures: 2 });
   // A tall narrow tile keeps the column of figures.
-  const tall = fitLabel(110, 320, 20, 2);
+  const tall = fitLabel(110, 320, "Zanatlije i srodni", [ILO_FIG("17"), RZS_FIG("328.700")]);
   assert.equal(tall.figureRow, false);
-  assert.equal(tall.figSize <= 18 && tall.figSize >= 14, true, String(tall.figSize));
+  assert.equal(tall.figSize >= 14 && tall.figSize < 20, true, String(tall.figSize));
 });
 
-test("A label gives up name lines, then keeps one figure, then gives up entirely", () => {
+test("A label gives up name lines, then keeps one figure, then the name alone, then nothing", () => {
   // A long name on a small tile: the name is clamped before anything is cut by the box.
-  const clamped = fitLabel(120, 90, 60, 2);
-  assert.equal(clamped.nameLines < Math.ceil(60 / Math.floor(108 / (0.56 * 12))), true, JSON.stringify(clamped));
+  const long = "Rukovođenje (direktori, funkcioneri i zakonodavci)";
+  const clamped = fitLabel(120, 90, long, [ILO_FIG("17"), RZS_FIG("328.700")]);
   assert.ok(clamped, "a 120x90 tile still holds a name and two figures");
-  // One figure beside the name is the last rung before no label.
-  const one = fitLabel(130, 55, 40, 2);
-  assert.deepEqual(one, { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 1 });
-  // Nothing at all: below the 72x48 box the label is hidden, as today.
-  assert.equal(fitLabel(60, 200, 20, 2), null);
-  assert.equal(fitLabel(100, 40, 20, 2), null);
+  assert.equal(clamped.nameLines < Math.ceil(long.length / Math.floor(108 / (0.56 * 12))), true, JSON.stringify(clamped));
+  // One figure beside the name comes before the name alone.
+  assert.deepEqual(fitLabel(130, 55, "Zanatlije i srodni", [ILO_FIG("17"), RZS_FIG("2.009.371")]),
+    { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 1 });
+  // The name alone: the figures and their marks are wider than the tile, the name and its longest
+  // word are not — the tile is named, with no figures.
+  assert.deepEqual(fitLabel(96, 160, long, [RZS_FIG("2.269.852"), RZS_FIG("114.500")]),
+    { nameSize: 12, figSize: 18, nameLines: 5, figureRow: false, figures: 0 });
+  // The last resort: a wide-enough box names itself with the long word soft-broken (the
+  // stylesheet's overflow-wrap), 78x202 being one of the two narrowest tiles of a 360 px map.
+  assert.deepEqual(fitLabel(78, 202, "Rukovaoci mašinama i postrojenjima, montieri i vozači", [ILO_FIG("20"), RZS_FIG("347.600")]),
+    { nameSize: 12, figSize: 18, nameLines: 6, figureRow: false, figures: 0 });
+  // Nothing at all: not even the longest word of the name fits the width, or one line of the name
+  // the height — on such a tile the label is hidden, as today.
+  assert.equal(fitLabel(46, 200, "Zanatlije i srodni", []), null);
+  assert.equal(fitLabel(45, 200, "Zanatlije i srodni", []), null);
+  assert.equal(fitLabel(100, 25, "Rukovođenje (direktori, funkcioneri i zakonodavci)", []), null);
   // A tile with no figures keeps a bare name, or nothing.
-  assert.deepEqual(fitLabel(120, 90, 12, 0), { nameSize: 12, figSize: 18, nameLines: 1, figureRow: false, figures: 0 });
+  assert.deepEqual(fitLabel(120, 90, "Zanatlije i srodni", []),
+    { nameSize: 12, figSize: 18, nameLines: 2, figureRow: false, figures: 0 });
 });
