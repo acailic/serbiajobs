@@ -34,14 +34,15 @@ Every one of the 427 occupations with a Serbian name, on one map: the area is th
 - Wages are shown only at the level of the ten major groups.
 - Nothing is copied from karpathy/jobs, which has no licence; it is named as the inspiration.
 - At runtime the site asks nothing from any other server. It has no build step.
-- Redesign of 2026-12-18, confirmed by the user: everything except the content may change — look, structure, motion. The data, the source labels, both scripts and every function of the map stay (layers, search, addresses, cards).
+- Visual world since 2026-12-18: Bilten, a statistical bulletin that became a living page (direction contract in `.impeccable/surfaces/site-index-html.md`). The visible title of the map is 'Veštačka inteligencija i zanimanja u Srbiji'; the name used by `<title>` and by shared links stays 'AI i zanimanja u Srbiji'.
 - **Open decision:** the sizes of the sub-major groups come from Eurostat's table of the office's own survey, with the office's database as a cross-check. The user was asked once and has not answered; everything else about the nested map is confirmed.
-- **Open decision:** no accessibility standard has been set. The keyboard operation the page has today (the `/` key for search, `Esc`, the left arrow) and both scripts stay.
+- **Open decision:** no accessibility standard has been set. The keyboard operation the page has today (the `/` key for search, `Esc`, the left arrow) and both scripts stay. What the build verified on 2026-12-19: the keyboard focus order, reduced motion, the 24 px target size of the legend's marks, the contrast of the ruled rows' words (6.36 : 1, computed once with the WCAG formula), and the page at widths from 360 to 2560 px. No full audit against a standard was made.
 
 ## Brand Commitments
 
 - Name: serbiajobs. Title of the site: "AI i zanimanja u Srbiji".
 - Voice: plain Serbian, short sentences, no alarm ("the score is not a prediction that the job will disappear").
+- Tone of the page: the calm of a printed bulletin; one accent (oxblood); every figure with its source beside it.
 - Attribution is part of the product: the Statistical Office's figures carry its name and link, the ILO's work carries its citation and both disclaimers its licence asks for, the model's score is called an opinion.
 
 ## Evidence on Hand

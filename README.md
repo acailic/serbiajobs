@@ -10,17 +10,34 @@ Svako zanimanje ima svoju stranicu sa ocenom i obrazloženjem na srpskom.
 
 ## Šta mapa pokazuje
 
+Stranica je uređena kao statistički bilten: glava nosi natpis „Statistički bilten“ i godinu podataka, ispod naslova
+stoji nalaz, uz njega grafikon sa napomenom, pa tabele, a svaki broj na stranici nosi oznaku svog izvora.
+
+- **Nalaz.** Levo pored grafikona stoji jedna rečenica sa glavnim brojem nivoa. Taj broj je tamnocrven, nosi oznaku
+  izvora i rečenica se menja sa svakim korakom puta i sa svakim slojem. Kad se otvori zanimanje, umesto rečenice u
+  koloni staje njegov unos.
+- **Grafikon i tabele.** Grafikon i tabele nose broj po putu do njih: „Grafikon 1“ je cela mapa, „Grafikon 1.4“
+  glavna grupa, „Grafikon 1.43“ podgrupa; isto rade tabele („Tabela 1“, „Tabela 1.2“, „Tabela 1.43“). Iznad
+  grafikona stoji put do otvorenog nivoa („Sve grupe › …“), a ispod njega napomena o tome šta pokazuju površina i
+  boja pravougaonika. Na užem ekranu se list štampa kao redovi u kojima svaki broj stoji uz svoj naziv, pa kao
+  zbijena tabela, a na širokom kao puna tabela.
+- **Unos zanimanja.** Klik na zanimanje otvara njegov unos u levoj koloni: obe ocene sa oznakama, obrazloženje
+  modela, prosečna godišnja zarada njegove glavne grupe, taster „Podeli“ i veza „Stranica zanimanja“.
 - **Grupe i podgrupe.** Klik na glavnu grupu otvara njene podgrupe, čija je površina broj zaposlenih. Podgrupa za
   koju broj nije objavljen nacrtana je kao uzak trag sa natpisom „nije objavljeno“.
 - **Tri sloja boje.** „Izloženost po ILO-u“ i „Ocena modela“ idu od svetle (nisko) do tamnocrvene (visoko). Boja
   pločice je prosek ocena zanimanja u njoj, bez obzira na to koliko je ljudi u njima zaposleno. „Zarada“ je
-  prosečna godišnja zarada glavne grupe, u zelenom.
-- **Zanimanja.** Klik na podgrupu izlistava njena zanimanja, poredana po izloženosti po ILO-u, sa obe ocene. Klik na
-  zanimanje otvara karticu sa obe ocene, obrazloženjem modela i zaradom svoje grupe.
+  prosečna godišnja zarada glavne grupe, u zelenom. Legenda su tri reda: svaki red je taster koji prebacuje sloj i
+  nosi oznaku svog izvora.
+- **Oznake izvora.** Svaki broj na stranici nosi oznaku izvora — RZS, ILO ili model. Diranje oznake otvara
+  napomenu od jedne rečenice o tom izvoru.
+- **Zanimanja.** Klik na podgrupu otvara tabelu njenih zanimanja, poredanih po izloženosti po ILO-u, sa obe ocene.
 - **Pretraga.** Traži po nazivu i po drugim nazivima, u bilo kom pismu, sa dijakritikom ili bez nje. Taster `/`
   prebacuje kursor u polje za pretragu.
-- **Pismo.** Latinica ili ćirilica, po izboru; izbor se pamti. Adresa `?script=cyr` ili `?script=lat` ga određuje.
-- **Tasteri.** `Esc` zatvara karticu zanimanja, strelica levo vraća na nivo iznad.
+- **Pismo.** Latinica ili ćirilica, po izboru; izbor se pamti. Prekidač u glavi nudi drugo pismo, napisano njegovim
+  slovima. Adresa `?script=cyr` ili `?script=lat` je takođe određuje.
+- **Tasteri.** `Esc` zatvara, tim redom: napomenu o izvoru, pa odeljak „Odakle brojevi“, pa otvoreno zanimanje
+  vraća na njegovu podgrupu. Strelica levo vraća jedan nivo više, sa bilo kog nivoa.
 - **Adrese.** `index.html#/2512` je zanimanje, `#/25` podgrupa, `#/2` glavna grupa.
 
 ## Odakle brojevi
@@ -42,8 +59,8 @@ Anketa o radnoj snazi i Istraživanje o strukturi zarada ne pokrivaju Kosovo i M
 firme sa 10 i više zaposlenih.
 
 Ocena izloženosti opisuje koliki deo zadataka jednog zanimanja veštačka inteligencija može da preuzme. Nije
-predviđanje da će posao nestati. Ceo postupak je opisan u [docs/METHOD.md](docs/METHOD.md), a panel „Odakle brojevi?“
-na mapi daje kratko objašnjenje.
+predviđanje da će posao nestati. Ceo postupak je opisan u [docs/METHOD.md](docs/METHOD.md), a na mapi taster
+„Odakle brojevi?“ otvara odeljak sa kratkim objašnjenjem.
 
 ## Pokretanje
 
@@ -70,8 +87,10 @@ node --test "tests/js/**/*.test.js"
 ```
 
 Jedan JavaScript test poredi ćiriličke nazive u `site/data.json` sa onim što stranica sama izračunava; preskače se
-dok ta datoteka nije izgrađena. Ponašanje stranice u čitaču bez glave proverava `scripts/smoke.mjs` (27 provera, sa
-slikama u `docs/images/`), a slike pravi `scripts/shots.mjs`; oba traži da je Playwright instaliran globalno i da je `python3` na raspolaganju:
+dok ta datoteka nije izgrađena. Ponašanje stranice u čitaču bez glave proverava `scripts/smoke.mjs` — 210 provera,
+ista na svakom od dva Chromiumova izdanja koja Playwright drži (drugo se bira uz `CHROMIUM_BUILD=chrome`); slike u
+`docs/images/` pravi `scripts/shots.mjs`, čiji režim `review` piše i pregledni skup u `.impeccable/review/`. Oba
+traže da je Playwright instaliran globalno i da je `python3` na raspolaganju:
 
 ```
 NODE_PATH=$(npm root -g) node scripts/smoke.mjs
@@ -81,18 +100,20 @@ NODE_PATH=$(npm root -g) node scripts/shots.mjs
 ## Sadržaj
 
 ```
-pipeline/   preuzimanje izvora, obrada, izrada sajta i provere
-site/       statički sajt: index.html, js/, vendor/, data.json i stranice zanimanja u z/
-tests/      Python testovi i, u tests/js/, JavaScript testovi
-scripts/    smoke.mjs i shots.mjs za čitač bez glave
-docs/       METHOD.md, build-report.md (generisan), images/, LAUNCH.md
+pipeline/    preuzimanje izvora, obrada, izrada sajta i provere
+site/        statički sajt: index.html, style.css, fonts.css, js/, vendor/, data.json i stranice zanimanja u z/
+site/fonts/  pisma sajta: PT Serif i PT Sans Narrow, deset .woff2 i dve OFL licence
+tests/       Python testovi i, u tests/js/, JavaScript testovi
+scripts/     smoke.mjs i shots.mjs za čitač bez glave
+docs/        METHOD.md, build-report.md (generisan), images/, LAUNCH.md
 ```
 
 ## Licenca i izvori
 
-Kod je pod [licencom MIT](LICENSE). Ocene izloženosti pripadaju Međunarodnoj organizaciji rada i preuzete su pod
-licencom CC BY 4.0; podaci o zaposlenima i zaradama su Republičkog zavoda za statistiku. Puni spisak izvora,
-licenci i izjava nalazi se u [NOTICE.md](NOTICE.md).
+Kod je pod [licencom MIT](LICENSE). Pisma sajta, PT Serif i PT Sans Narrow, su pod licencom SIL Open Font License,
+a teksti tih licenci stoje pored datoteka pisma u `site/fonts/`. Ocene izloženosti pripadaju Međunarodnoj
+organizaciji rada i preuzete su pod licencom CC BY 4.0; podaci o zaposlenima i zaradama su Republičkog zavoda za
+statistiku. Puni spisak izvora, licenci i izjava nalazi se u [NOTICE.md](NOTICE.md).
 
 ## English
 
@@ -100,7 +121,9 @@ serbiajobs is an interactive map of Serbia's labour market coloured by each occu
 major groups and 43 sub-major groups are sized by the number of employed (Labour Force Survey 2025, from the
 Statistical Office of the Republic of Serbia and Eurostat), 427 occupations carry an ILO exposure score and a 0–10
 score with a Serbian rationale from a language model, and each major group carries its mean annual wage (Structure
-of Earnings Survey 2022). The interface is in Serbian, Latin or Cyrillic. Build with
+of Earnings Survey 2022). The page is set as a statistical bulletin: a finding that rewrites itself at every step,
+a chart and tables numbered by the path, and a source mark beside every figure. The interface is in Serbian, Latin
+or Cyrillic, and the two typefaces are served with the site. Build with
 `uv run python -m pipeline all --data-only`, `score`, `build` and `check`; serve with `serve`. The design and the
 plans are in `docs/superpowers/`, the method in `docs/METHOD.md`.
 
