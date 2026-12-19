@@ -121,32 +121,37 @@ def missing_as_ranges(missing):
 
 
 def check_file(path, wanted_per_set):
+    # The whole inspection sits in the try (F7): a file that opens but breaks on its tables is as
+    # unreadable as one TTFont refuses, and the run reports it and carries on.
+    font = None
     try:
         font = TTFont(str(path))
+        cmap = font.getBestCmap()
+        glyph_count = font["maxp"].numGlyphs
+        tnum = tnum_tables(font)
+        name = family_name(font)
+        covered = set(cmap)
+
+        print(f"{path}")
+        print(f"  family: {name}")
+        print(f"  glyphs: {glyph_count}")
+        print(f"  tnum in: {', '.join(tnum) if tnum else 'none'}")
+
+        failed = False
+        for set_name, wanted in wanted_per_set.items():
+            missing = wanted - covered
+            if missing:
+                failed = True
+                print(f"  missing {set_name}: {missing_as_ranges(missing)}")
+            else:
+                print(f"  missing {set_name}: none")
+        return not failed
     except Exception as error:  # noqa: BLE001 - report any unreadable file
         print(f"{path}\n  UNREADABLE: {error}", file=sys.stderr)
         return False
-
-    cmap = font.getBestCmap()
-    glyph_count = font["maxp"].numGlyphs
-    tnum = tnum_tables(font)
-    covered = set(cmap)
-
-    print(f"{path}")
-    print(f"  family: {family_name(font)}")
-    print(f"  glyphs: {glyph_count}")
-    print(f"  tnum in: {', '.join(tnum) if tnum else 'none'}")
-
-    failed = False
-    for name, wanted in wanted_per_set.items():
-        missing = wanted - covered
-        if missing:
-            failed = True
-            print(f"  missing {name}: {missing_as_ranges(missing)}")
-        else:
-            print(f"  missing {name}: none")
-    font.close()
-    return not failed
+    finally:
+        if font is not None:
+            font.close()
 
 
 def main():

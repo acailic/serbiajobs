@@ -22,3 +22,7 @@ class FontsTest(unittest.TestCase):
     def test_the_licence_travels_with_the_files(self):
         self.assertTrue((SITE / "fonts" / "OFL-PTSerif.txt").is_file())
         self.assertTrue((SITE / "fonts" / "OFL-PTSansNarrow.txt").is_file())
+
+    def test_the_licence_files_carry_no_byte_order_mark(self):
+        for name in ("OFL-PTSerif.txt", "OFL-PTSansNarrow.txt"):
+            self.assertFalse((SITE / "fonts" / name).read_bytes().startswith(b"\xef\xbb\xbf"), name)
