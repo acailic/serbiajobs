@@ -20,7 +20,11 @@ def strings_values(*keys):
     """The values `keys` carry in site/js/strings.js: the sentences the map and the pages share."""
     text = (Path(build.config.SITE) / "js" / "strings.js").read_text(encoding="utf-8")
     pattern = "|".join(re.escape(key) for key in keys)
-    found = dict(re.findall(rf'({pattern}):\s*"([^"]*)"', text))
+    found = {}
+    for key, value in re.findall(rf"\b({pattern}):\s*\"([^\"]*)\"", text):
+        if key in found:
+            raise AssertionError(f"site/js/strings.js defines {key} more than once")
+        found[key] = value
     missing = sorted(set(keys) - set(found))
     if missing:
         raise AssertionError(f"site/js/strings.js does not define: {missing}")
@@ -92,6 +96,25 @@ class BuildTests(unittest.TestCase):
         data["occupations"][0]["name_source"] = "isco-en"
         self.assertIn("RZS nema srpski naziv za ovo zanimanje; prikazan je naziv na engleskom.",
                       build.page_html(data, data["occupations"][0]))
+
+    def test_the_page_escapes_everything_that_comes_from_the_data(self):
+        """Codes and scores are text from the data: hostile values enter markup only escaped."""
+        data = built(sample_data.scores())
+        occupation = data["occupations"][0]
+        occupation.update(code='1<1"0', group="<1", submajor='1"1')
+        next(g for g in data["groups"] if g["code"] == "1")["code"] = "<1"
+        next(s for s in data["submajors"] if s["code"] == "11")["code"] = '1"1'
+        occupation["llm"] = {"score": '5"><', "rationale": {"lat": "rationale", "cyr": "образложење"}}
+        page = build.page_html(data, occupation)
+        self.assertIn('<span class="fig">5&quot;&gt;&lt;<span class="src">model</span></span> od 10', page)
+        self.assertIn('<dt>Šifra</dt><dd>1&lt;1&quot;0</dd>', page)
+        self.assertEqual(page.count('href="../index.html#/1&lt;1&quot;0"'), 2)  # the canonical and the back link
+        self.assertIn('href="../index.html#/&lt;1"', page)
+        self.assertIn('href="../index.html#/1&quot;1"', page)
+        # no raw `<` of these values reaches the markup
+        self.assertNotIn('1<1"0', page)
+        self.assertNotIn('5"><', page)
+        self.assertNotIn('<1', page)
 
     def test_a_wage_that_is_not_published_says_so_on_the_page(self):
         files = sample_data.interim()

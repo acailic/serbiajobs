@@ -163,7 +163,7 @@ def page_html(data: dict, occupation: dict) -> str:
                       f"<p>{escape(occupation['ilo']['category_sr']['lat'])}</p>"))
     if occupation["llm"]:
         facts.append(fact(escape(UI["layerModel"]),
-                          f'<span class="fig">{occupation["llm"]["score"]}'
+                          f'<span class="fig">{escape(str(occupation["llm"]["score"]))}'
                           f'<span class="src">model</span></span> {escape(UI["of10"])}'
                           f"<p>{escape(occupation['llm']['rationale']['lat'])}</p>"))
     else:
@@ -179,8 +179,8 @@ def page_html(data: dict, occupation: dict) -> str:
     hint = (f'<p class="hint">{escape(UI["noSerbianName"])}</p>'
             if occupation["name_source"] != "rzs" else "")
     crumbs = (f'<nav class="crumbs" aria-label="{escape(UI["crumbsLabel"])}">'
-              f'<a href="../index.html#/{group["code"]}">{escape(group["name"]["lat"])}</a> › '
-              f'<a href="../index.html#/{submajor["code"]}">{escape(submajor["name"]["lat"])}</a></nav>')
+              f'<a href="../index.html#/{escape(group["code"])}">{escape(group["name"]["lat"])}</a> › '
+              f'<a href="../index.html#/{escape(submajor["code"])}">{escape(submajor["name"]["lat"])}</a></nav>')
     sources = "".join(f"<p>{line}</p>" for line in (
         '<span class="src">RZS</span> ' + escape(NOTES["noteRzs"].format(
             rzs=UI["rzsName"], lfs=data["meta"]["lfs"]["year"], wages=data["meta"]["wages"]["year"])),
@@ -189,7 +189,7 @@ def page_html(data: dict, occupation: dict) -> str:
     ))
     return PAGE.format(
         title=escape(f"{occupation['name']['lat']} — {SITE_TITLE}"), description=escape(describe(occupation)),
-        map=f"../index.html#/{occupation['code']}", site_title=escape(SITE_TITLE),
+        map=f"../index.html#/{escape(occupation['code'])}", site_title=escape(SITE_TITLE),
         running=escape(RUNNING.format(bulletin=UI["bulletin"], code=occupation["code"])),
         name=escape(occupation["name"]["lat"]), name_cyr=escape(occupation["name"]["cyr"]),
         crumbs=crumbs, hint=hint, facts="".join(facts),
