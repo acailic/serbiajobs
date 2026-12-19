@@ -62,13 +62,14 @@ Posao objavljuje ono što je komitovano u `site/`: `data.json` i `z/` moraju bit
 
 Fontovi su datoteke sajta: deset `.woff2` datoteka u `site/fonts/`, ukupno 134.588 bajtova — dve familije, PT Serif
 i PT Sans Narrow, svaka podeljena po pismu na latiničke i ćiriličke podskupove. Deklariše ih `site/fonts.css`, a
-tekstovi njihove licence SIL Open Font License stoje pored njih (`OFL-PTSerif.txt`, `OFL-PTSansNarrow.txt`). Akcija
-objave šalje ih sa ostalim datotekama: ništa se ne instalira i nijedan font ne stiže sa drugog servera.
+tekstovi njihove licence SIL Open Font License stoje pored njih (`OFL-PTSerif.txt`, `OFL-PTSansNarrow.txt`). Samo
+latinički podskupovi se preuzimaju unapred; fontovi drugog pisma učitavaju se kad ih stranica prvi put zatraži.
+Akcija objave šalje ih sa ostalim datotekama: ništa se ne instalira i nijedan font ne stiže sa drugog servera.
 
 ## 4. Provera posle objave
 
 Lokalno, pre objave, sve osim samog domena proverava `scripts/smoke.mjs`, naredbom iz dela „Testovi“ u README-u;
-broj svojih provera ispisuje na kraju svakog rada. Posle objave otvoriti:
+broj svojih provera ispisuje na kraju svakog pokretanja. Posle objave otvoriti:
 
 - Sajt: <https://acailic.github.io/serbiajobs/>
 - Zanimanje: <https://acailic.github.io/serbiajobs/#/2512>

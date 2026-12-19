@@ -89,8 +89,9 @@ node --test "tests/js/**/*.test.js"
 
 Jedan JavaScript test poredi ćiriličke nazive u `site/data.json` sa onim što stranica sama izračunava; preskače se
 dok ta datoteka nije izgrađena. Ponašanje stranice u čitaču bez glave proverava `scripts/smoke.mjs`; broj svojih
-provera ispisuje na kraju svakog rada. Jedan rad proverava jedno Chromiumovo izdanje: podrazumevano ono bez glave,
-a pun čitač se bira uz `CHROMIUM_BUILD=chrome`. Slike u `docs/images/` pravi `scripts/shots.mjs`, čiji režim
+provera ispisuje na kraju svakog pokretanja. Jedno pokretanje proverava jedno Chromiumovo izdanje: podrazumevano
+ono bez glave, a pun čitač se bira uz `CHROMIUM_BUILD=chrome`. Slike u `docs/images/` pravi `scripts/shots.mjs`,
+čiji režim
 `review` piše i pregledni skup u `.impeccable/review/`. Oba traže da je Playwright instaliran globalno i da je
 `python3` na raspolaganju:
 
