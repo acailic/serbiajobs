@@ -69,9 +69,12 @@ try {
     (await page.locator(".sources a[href^='https://data.stat.gov.rs']").count()) === 1);
 
   await page.click(".tile >> nth=1");
-  await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel .row").length === 6);
-  check("clicking a major group opens it: its sub-major groups on the map and in the panel",
-    (await page.locator(".tile").count()) === 6 && (await page.locator("#panel .row").count()) === 6);
+  await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel tr[data-code]").length === 6);
+  check("clicking a major group opens it: its sub-major groups on the map and in a numbered table",
+    (await page.locator(".tile").count()) === 6 && (await page.locator("#panel tr[data-code]").count()) === 6 &&
+    (await text(page, ".ptitle")).startsWith("Grafikon 1.2.") &&
+    (await text(page, "#panel caption")).startsWith("Tabela 1.2.") &&
+    (await text(page, "#panel caption")).includes("Podgrupe glavne grupe 2: broj zaposlenih i ocene"));
   check("the path above the caption names the way back",
     (await text(page, ".crumbs")).includes("Sve grupe") &&
     (await text(page, ".crumbs")).includes("Stručnjaci i umetnici") &&
@@ -79,15 +82,38 @@ try {
   await page.click(".crumbs button >> nth=0");
   await page.waitForFunction(() => location.hash === "" && document.querySelectorAll(".tile").length === 10);
   check("Sve grupe returns to the whole map", (await page.locator(".crumbs").count()) === 0);
+  // D10: opening a group keeps the sentence's shape, so the lead figure tweens to its new value.
+  const before = await page.textContent(".fig-lead");
   await page.click(".tile >> nth=1");
-  await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel .row").length === 6);
+  const mid = await page.evaluate(() => new Promise((resolve) => setTimeout(() => resolve(document.querySelector(".fig-lead")?.textContent ?? ""), 150)));
+  await page.waitForFunction(() => location.hash === "#/2" && document.querySelectorAll("#panel tr[data-code]").length === 6);
+  await page.waitForTimeout(450);  // the tween of the lead runs 400 ms
+  const after = await page.textContent(".fig-lead");
+  check("the lead figure tweens its digits when the sentence keeps its shape",
+    mid !== "" && mid !== before && mid !== after, `${before} → ${mid} → ${after}`);
   await page.click(".tile >> nth=2");
-  await page.waitForFunction(() => location.hash.length === 4 && document.querySelectorAll("#panel .job").length > 0);
-  check("clicking a sub-major group lists its occupations sorted by ILO score", (await page.locator(".job").count()) > 0 &&
-    (await page.locator(".tile.selected").count()) === 1, await hash(page));
-  const scores = await page.locator(".job-scores span:first-child").allInnerTexts();
-  const numbers = scores.map((line) => Number(line.replace("ILO ", "")));
+  await page.waitForFunction(() => location.hash.length === 4 &&
+    document.querySelector("#panel caption")?.textContent.startsWith(`Tabela 1.${location.hash.slice(2)}`));
+  check("clicking a sub-major group outlines it and lists its occupations sorted by ILO score",
+    (await page.locator("#panel tbody tr").count()) > 0 && (await page.locator(".tile.selected").count()) === 1 &&
+    (await text(page, "#panel caption")).startsWith("Tabela 1."), await hash(page));
+  const numbers = await page.$$eval("#panel tbody tr", (rows) => rows.map((r) => Number(r.cells[2].textContent)));
   check("occupations are listed from the highest ILO score down", numbers.every((n, k) => k === 0 || numbers[k - 1] >= n), numbers.join(","));
+
+  // The numbered figures of the brief: the chart and the table of group 4 and of its sub-major group 43.
+  await open(page, "index.html#/4");
+  check("at a major group the chart is Grafikon 1.4 and the table Tabela 1.4 of its sub-major groups",
+    (await text(page, ".ptitle")).startsWith("Grafikon 1.4.") &&
+    (await text(page, "#panel caption")).startsWith("Tabela 1.4.") &&
+    (await page.locator("#panel tr[data-code]").count()) === 4, await text(page, "#panel caption"));
+  await open(page, "index.html#/43");
+  check("at a sub-major group the table is Tabela 1.43 of occupations sorted by ILO score, and the tile is outlined",
+    (await text(page, "#panel caption")).startsWith("Tabela 1.43.") &&
+    (await text(page, "#panel caption")).includes("poredana po izloženosti po ILO-u, od najviše") &&
+    (await page.locator(".tile.selected").count()) === 1, await text(page, "#panel caption"));
+  const numbers43 = await page.$$eval("#panel tbody tr", (rows) => rows.map((r) => Number(r.cells[2].textContent)));
+  check("the occupations of 43 are listed from the highest ILO score down",
+    numbers43.every((n, k) => k === 0 || numbers43[k - 1] >= n), numbers43.join(","));
 
   await page.click("[data-layer='wage']");
   const legend = await rawText(page, ".legend");
@@ -95,6 +121,18 @@ try {
     legend.includes("zarada podgrupe nije objavljena"));
   await page.click("[data-layer='model']");
   check("the model layer is there", (await rawText(page, ".legend")).includes("Ocena modela"));
+  const topStep = () => page.locator(".legend-row.is-active .ramp i").last().getAttribute("style");
+  check("the layers switch the ramp of five steps", (await topStep()).includes("6b1a26"));
+  await page.click("[data-layer='ilo']");
+  check("the ILO layer is blue again", (await topStep()).includes("14355e"));
+  // D10: a layer switch keeps the chart's rectangles and transitions their fill on the same elements.
+  await page.evaluate(() => { window.__chart = document.querySelector("#map svg"); window.__fill = document.querySelector(".tile rect").getAttribute("fill"); });
+  await page.click("[data-layer='model']");
+  await page.waitForTimeout(320);
+  check("a layer switch keeps the chart's rectangles and transitions their fill",
+    (await page.evaluate(() => document.querySelector("#map svg") === window.__chart)) &&
+    (await page.evaluate(() => document.querySelector(".tile rect").getAttribute("fill"))) !== (await page.evaluate(() => window.__fill)));
+  await page.click("[data-layer='ilo']");
 
   // The wage of group 6 is printed in parentheses in the bulletin: it is less reliable and says so everywhere.
   await open(page, "index.html");
@@ -104,13 +142,13 @@ try {
     (await marked.count()) === 1 && (await marked.getAttribute("aria-label")).includes("Zarada:") &&
     (await page.locator(".sheet td .flag", { hasText: "manje pouzdano" }).count()) === 1);
   await open(page, "index.html#/6111");
-  const wageLine = "dinara godišnje · RZS · manje pouzdano";
-  const card6 = await text(page, ".column .card");  // the page opens in the ILO layer
+  const wageLine = "dinara godišnje · manje pouzdano";
+  const entry6 = await text(page, ".column .entry");  // the page opens in the ILO layer
   await page.click("[data-layer='wage']");
-  const inWage = await text(page, ".column .card");
+  const inWage = await text(page, ".column .entry");
   await page.click("[data-layer='model']");
-  check("the card of an occupation of that group marks the wage in every layer",
-    card6.includes(wageLine) && inWage.includes(wageLine) && (await text(page, ".column .card")).includes(wageLine));
+  check("the entry of an occupation of that group marks the wage in every layer",
+    entry6.includes(wageLine) && inWage.includes(wageLine) && (await text(page, ".column .entry")).includes(wageLine));
 
   await open(page, "index.html?script=cyr");
   check("script=cyr shows the page in Cyrillic", (await text(page, "h1")) === toCyrillic("Veštačka inteligencija i zanimanja u Srbiji") &&
@@ -130,17 +168,38 @@ try {
   await page.waitForFunction(() => document.getElementById("results").innerText.includes("2512"));
   const found = await text(page, "#results");
   check("the search finds a name in any script and without diacritics, and shows the synonym that matched",
-    found.includes("2514") && found.includes("Programeri aplikacija") && found.includes("2512 › Programer"), found);
+    found.includes("2514") && found.includes("Programeri aplikacija") && found.includes("2512 · ILO") &&
+    found.includes("› Programer"), found);
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => location.hash.length > 2 && document.getElementById("results").hidden);
   check("Enter opens the first result and closes the list", (await hash(page)) !== "" && !(await page.locator("#results").isVisible()), await hash(page));
 
+  // Every hit is a ruled row with the name, the code and the ILO score; "konobar" is found in both scripts.
+  await open(page, "index.html");
+  await page.keyboard.press("/");
+  await page.keyboard.type("konobar");
+  await page.waitForFunction(() => !document.getElementById("results").hidden);
+  const konobar = await text(page, "#results");
+  check("the search finds konobar and shows its code and ILO score",
+    konobar.includes("5131") && konobar.includes("ILO"), konobar);
+  await open(page, "index.html?script=cyr");
+  await page.keyboard.press("/");
+  await page.keyboard.type("конобар");
+  await page.waitForFunction(() => !document.getElementById("results").hidden);
+  check("the search finds конобар in the Cyrillic script", (await page.locator("#results li:not(.empty)").count()) >= 1);
+
   await open(page, "index.html#/2512");
-  const card = await text(page, ".column .card");
-  check("#/2512 opens the card of the occupation: both scores, the wage with RZS, the share button and the page",
-    (await page.locator(".column .card").count()) === 1 &&
-    ["Izloženost po ILO-u", "Ocena modela", "RZS", "Podeli"].every((word) => card.includes(word)) &&
-    (await page.locator('.column a[href="z/2512.html"]').count()) === 1);
+  const entry = await text(page, ".column .entry");
+  check("#/2512 opens the entry of the occupation: both scores with their marks, the wage with RZS, the share button and the page",
+    (await page.locator(".column .entry").count()) === 1 && (await page.locator(".finding").count()) === 0 &&
+    (await page.locator('.column .entry .src[data-source="ilo"]').count()) === 1 &&
+    (await page.locator('.column .entry .src[data-source="model"]').count()) === 1 &&
+    (await page.locator('.column .entry .src[data-source="rzs"]').count()) === 1 &&
+    ["Izloženost po ILO-u", "Ocena modela", "RZS", "Podeli", "Nazad na podgrupu"].every((word) => entry.includes(word)) &&
+    (await page.locator('.column a[href="z/2512.html"]').count()) === 1, entry);
+  check("behind the entry the table of the sub-major group stands, with the open occupation's row marked",
+    (await text(page, "#panel caption")).startsWith("Tabela 1.25.") &&
+    (await page.locator('#panel tr.is-selected[data-code="2512"]').count()) === 1);
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: ORIGIN });
   await page.click("#share");
   await page.waitForFunction(() => document.getElementById("share-status").textContent.length > 0);
@@ -161,9 +220,11 @@ try {
   const method = await text(page, "#method");
   check("the method section explains the three labels, the coverage, the model and what a score does not mean",
     ["RZS", "ILO", "model", "ne pokriva Kosovo i Metohiju", "Nije predviđanje", "Gmyrek, P."].every((word) => method.includes(word)));
+  check("the button says the method section is open", (await page.locator("#open-method").getAttribute("aria-expanded")) === "true");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.getElementById("method").hidden);
-  check("Esc hides the method section", true);
+  check("Esc hides the method section and the button says so",
+    (await page.locator("#open-method").getAttribute("aria-expanded")) === "false");
 
   // The mark inside a tile belongs to itself: clicking it, or pressing Enter on it, opens the note
   // of the source and never the tile.
@@ -180,6 +241,15 @@ try {
   check("Enter on a focused tile mark opens the note and leaves the tile closed", (await hash(page)) === "");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.getElementById("source-note").hidden);
+
+  // Moving the pointer from a tile onto one of its marks hides the tile's tooltip, so a note can be read.
+  const tileBox = await page.locator(".tile").nth(1).boundingBox();
+  await page.mouse.move(tileBox.x + tileBox.width / 2, tileBox.y + tileBox.height / 2);
+  await page.waitForFunction(() => !document.querySelector("#map .tooltip").hidden);
+  const markBox = await page.locator(".tile").nth(1).locator(".src").first().boundingBox();
+  await page.mouse.move(markBox.x + markBox.width / 2, markBox.y + markBox.height / 2);
+  check("moving the pointer from a tile onto its source mark hides the tile's tooltip",
+    await page.evaluate(() => document.querySelector("#map .tooltip").hidden));
 
   // A strip exists only for a member whose employed is not published; a group without a score in the
   // layer is a regular rectangle and says its employed.
@@ -242,7 +312,7 @@ try {
   watch(phone);
   await open(phone, "index.html#/2512");
   const map = await phone.locator("#map").boundingBox();
-  const cardBox = await phone.locator(".column .card").boundingBox();
+  const cardBox = await phone.locator(".column .entry").boundingBox();
   check("at 360 pixels the entry comes before the chart and nothing scrolls sideways",
     map.width <= 360 && cardBox.y + cardBox.height <= map.y && (await phone.evaluate(() => document.documentElement.scrollWidth)) <= 360,
     `map ${map.width}×${map.height}, card y ${cardBox.y}`);
